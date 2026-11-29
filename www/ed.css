@@ -606,6 +606,12 @@ main {
   margin-bottom: 0;
 }
 
+.footer-content .lang-switch {
+  margin-top: var(--spacing-sm);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* ===== Alerts & Messages ===== */
 .alert {
   padding: var(--spacing-lg);

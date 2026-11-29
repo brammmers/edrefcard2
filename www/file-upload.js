@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    // Texts in the page's language, set by the template on the drop zone
+    const msg = (key, english) => dropZone.dataset[key] || english;
+
     // Highlight drop zone when dragging over it
     ['dragenter', 'dragover'].forEach(eventName => {
         dropZone.addEventListener(eventName, (e) => {
@@ -78,16 +81,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Check extension
         if (!file.name.toLowerCase().endsWith('.binds')) {
-            errors.push('Invalid file type. Please select a .binds file.');
+            errors.push(msg('msgType', 'Invalid file type. Please select a .binds file.'));
         }
 
         // Check size (500KB limit)
         if (file.size > 512000) {
-            errors.push('File too large. Maximum size is 500KB.');
+            errors.push(msg('msgSize', 'File too large. Maximum size is 500KB.'));
         }
 
         if (errors.length > 0) {
-            showErrorUI(errors.join('<br>'));
+            showErrorUI(errors);
             return false;
         }
 
@@ -95,11 +98,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     }
 
-    function showErrorUI(message) {
+    function showErrorUI(messages) {
         dropZone.classList.add('error');
         const textElement = dropZone.querySelector('.file-upload-text');
         if (textElement) {
-            textElement.innerHTML = `<div class="error-message">${message}</div>`;
+            const box = document.createElement('div');
+            box.className = 'error-message';
+            messages.forEach((text, i) => {
+                if (i) box.appendChild(document.createElement('br'));
+                box.appendChild(document.createTextNode(text));
+            });
+            textElement.replaceChildren(box);
         }
         // Hide preview if exists
         if (previewContainer) previewContainer.style.display = 'none';
@@ -115,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (textElement) {
             // textContent: the file name comes from the user's disk, never as HTML
             const title = document.createElement('strong');
-            title.textContent = 'Ready to upload';
+            title.textContent = msg('msgReady', 'Ready to upload');
             const name = document.createElement('span');
             name.textContent = filename;
             textElement.replaceChildren(title, name);
@@ -134,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const presetMatch = content.match(/PresetName="([^"]+)"/);
             const majorMatch = content.match(/MajorVersion="([^"]+)"/);
 
-            let presetName = presetMatch ? presetMatch[1] : 'Custom / Unnamed';
+            let presetName = presetMatch ? presetMatch[1] : msg('msgUnnamed', 'Custom / Unnamed');
             let version = majorMatch ? majorMatch[1] : '?';
 
             showPreviewUI(presetName, version);
@@ -162,11 +171,12 @@ document.addEventListener('DOMContentLoaded', () => {
         previewEl.innerHTML = `
             <div class="preview-badge">
                 <div class="preview-info">
-                    <span class="preview-title">Preset detected</span>
+                    <span class="preview-title"></span>
                     <span class="preview-value"></span>
                 </div>
             </div>
         `;
+        previewEl.querySelector('.preview-title').textContent = msg('msgPreset', 'Preset detected');
         // the preset name is read from the file: insert it as text
         previewEl.querySelector('.preview-value').textContent = `${presetName} (v${version})`;
         previewEl.style.display = 'block';

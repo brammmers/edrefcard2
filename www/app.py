@@ -147,6 +147,10 @@ bot_block.register(app)
 canonical_host.register(app)
 staging_gate.register(app)
 
+# Language of the public pages (off until I18N_LANGUAGES lists several).
+import i18n  # noqa: E402
+i18n.register(app)
+
 
 # Register CLI commands
 app.cli.add_command(clean_cache_command)

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang|default('en') }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Maintenance - EDRefCard</title>
+    <title>{{ _('Maintenance - EDRefCard') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;500&display=swap"
@@ -167,15 +167,14 @@
     <div class="container">
         <div class="logo">EDRefCard</div>
         <div class="icon">🔧</div>
-        <h1>System Maintenance</h1>
+        <h1>{{ _('System Maintenance') }}</h1>
         <p class="message">
-            {{ message|default("We're performing scheduled maintenance to improve your experience. The service will be
-            back online shortly.") }}
+            {{ message or _("We're performing scheduled maintenance to improve your experience. The service will be back online shortly.") }}
         </p>
 
         <div class="status-bar">
             <div class="status-dot"></div>
-            <span class="status-text">Maintenance in progress...</span>
+            <span class="status-text">{{ _('Maintenance in progress...') }}</span>
         </div>
     </div>
 </body>

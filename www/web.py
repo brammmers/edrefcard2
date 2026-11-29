@@ -2,7 +2,7 @@ import os
 import tempfile
 from pathlib import Path
 from flask import Blueprint, render_template, request, url_for, send_from_directory, current_app, abort, redirect
-from markupsafe import escape
+from markupsafe import Markup, escape
 from extensions import limiter
 from scripts import (
     Config,
@@ -19,6 +19,7 @@ from scripts import (
     slugify
 )
 from scripts import database
+from i18n import _
 
 
 
@@ -271,13 +272,21 @@ def generate_legacy_images(physical_keys, modifiers, devices, config, public,
     return created_images, unsupported_devices
 
 
+def _error_html(title, detail=None):
+    """Error page message: translated text, escaped values (the error template
+    renders its message as HTML)."""
+    message = Markup('<h1>%s</h1>') % title
+    if detail:
+        message += Markup('<p>%s</p>') % detail
+    return message
+
+
 def _config_not_found(run_id=None):
-    """404 page for an unknown or malformed config id (id escaped: the error
-    template renders its message as HTML)."""
+    """404 page for an unknown or malformed config id."""
     if run_id is None:
-        message = '<h1>Configuration not found</h1>'
+        message = _error_html(_('Configuration not found'))
     else:
-        message = f'<h1>Configuration "{escape(run_id)}" not found</h1>'
+        message = _error_html(_('Configuration "%(ref)s" not found', ref=run_id))
     return render_template('error.html', error_message=message), 404
 
 
@@ -326,7 +335,7 @@ def _home_devices_label(device_names, names):
         if d and names.get(d, d) not in shown:
             shown.append(names.get(d, d))
     shown.sort(key=lambda d: (d.lower() == 'keyboard', d.lower()))
-    return ', '.join(shown) if shown else 'Unknown'
+    return ', '.join(shown)  # empty: the template says "Unknown" in the visitor's language
 
 
 def _home_date(created_at):
@@ -371,11 +380,11 @@ def _home_data():
     data['controllers'] = len([n for n in supportedDevices if n.lower() != 'keyboard']) + len(data['community'])
 
     try:
-        recent, _ = database.list_configurations(page=1, per_page=100, public_only=True)
+        recent, _total = database.list_configurations(page=1, per_page=100, public_only=True)
         for row in recent:
             item = {
                 'url': url_for('web.show_binds', run_id=row['id']),
-                'title': row.get('description') or 'Untitled',
+                'title': row.get('description') or '',  # empty: "Untitled" in the template
                 'devices': _home_devices_label(row.get('device_names'), names),
                 'date': _home_date(row.get('created_at')),
             }
@@ -442,22 +451,21 @@ def generate():
     description = request.form.get('description', '')
     if len(description) > 0 and not description[0].isalnum():
         return render_template('error.html', 
-                               error_message='That is not a valid description. Leading punctuation is not allowed.')
+                               error_message=_('That is not a valid description. Leading punctuation is not allowed.'))
     
     # Check for uploaded file
+    no_file = _error_html(_('No bindings file supplied; please go back and select your binds file as per the instructions.'))
     if 'bindings' not in request.files:
-        return render_template('error.html',
-                               error_message='<h1>No bindings file supplied; please go back and select your binds file as per the instructions.</h1>')
+        return render_template('error.html', error_message=no_file)
     
     file = request.files['bindings']
     if not file or not file.filename:
-        return render_template('error.html',
-                               error_message='<h1>No bindings file supplied; please go back and select your binds file as per the instructions.</h1>')
+        return render_template('error.html', error_message=no_file)
     
     # Enhanced file validation
     if not file.filename.endswith('.binds'):
         return render_template('error.html',
-                               error_message='<h1>Only .binds files are allowed</h1>')
+                               error_message=_error_html(_('Only .binds files are allowed')))
     
     try:
         # Read one byte past the limit at most: the global MAX_CONTENT_LENGTH
@@ -466,20 +474,20 @@ def generate():
         xml_bytes = file.read(512001)
         if len(xml_bytes) > 512000:
             return render_template('error.html',
-                                   error_message='<h1>File too large. Maximum size is 500KB</h1>')
+                                   error_message=_error_html(_('File too large. Maximum size is 500KB')))
         
         xml = xml_bytes.decode('utf-8')
         if xml.count('<!ENTITY') > 10:
             return render_template('error.html',
-                                   error_message='<h1>Invalid XML structure detected</h1>')
+                                   error_message=_error_html(_('Invalid XML structure detected')))
         
     except UnicodeDecodeError:
         return render_template('error.html',
-                               error_message='<h1>Invalid file encoding. UTF-8 required</h1>')
+                               error_message=_error_html(_('Invalid file encoding. UTF-8 required')))
     except Exception as e:
         logError(f"File validation error: {e}\n")
         return render_template('error.html',
-                               error_message='<h1>File validation failed</h1>')
+                               error_message=_error_html(_('File validation failed')))
     
     # Parse form options
     display_groups = parseFormData(request.form)
@@ -723,8 +731,8 @@ def list_configs():
 
         configs.append({
             'url': url_for('web.show_binds', run_id=config['id'], _external=True),
-            'description': config.get('description', 'Untitled'),
-            'controllers': ', '.join(sorted(controllers_list)) if controllers_list else 'Unknown',
+            'description': config.get('description') or '',  # empty: "Untitled" in the template
+            'controllers': ', '.join(sorted(controllers_list)),
             'date': date_str,
         })
     
@@ -794,7 +802,7 @@ def show_binds(run_id):
 
     except (ValueError):
         return render_template('error.html',
-                               error_message=f'<h1>Configuration "{escape(run_id)}" invalid</h1>'), 404
+                               error_message=_error_html(_('Configuration "%(ref)s" invalid', ref=run_id))), 404
     
     created_images = []
     keyboard_layout_image = False
@@ -984,12 +992,12 @@ def show_device(device_name):
         createBlockImage(device_name)
     except KeyError:
         return render_template('error.html',
-                               error_message=f'<h1>{escape(device_name)} is not a supported controller.</h1>'), 404
+                               error_message=_error_html(_('%(device)s is not a supported controller.', device=device_name))), 404
     except Exception as e:
         # e.g. missing/corrupt template image: 500s leaked here before
         logError(f'show_device {device_name}: {e}\n')
         return render_template('error.html',
-                               error_message=f'<h1>{escape(device_name)} does not have a visual layout yet.</h1>'), 404
+                               error_message=_error_html(_('%(device)s does not have a visual layout yet.', device=device_name))), 404
     
     return render_template('refcard.html',
                            run_id='',
@@ -1167,11 +1175,12 @@ def download_pdf(run_id):
             )
         else:
              return render_template('error.html',
-                                    error_message='<h1>No images found to generate PDF</h1>'
-                                                  '<p>Open the reference card page first, then retry.</p>'), 404
+                                    error_message=_error_html(
+                                        _('No images found to generate PDF'),
+                                        _('Open the reference card page first, then retry.'))), 404
     except Exception as e:
         logError(f"PDF Gen Error: {e}")
-        return render_template('error.html', error_message='<h1>Error generating PDF</h1>'), 500
+        return render_template('error.html', error_message=_error_html(_('Error generating PDF'))), 500
 
 @web_bp.route('/configs/<path:path>')
 def serve_config(path):

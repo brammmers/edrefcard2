@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}EDRefCard - Public Configurations{% endblock %}
+{% block title %}{{ _('EDRefCard - Public Configurations') }}{% endblock %}
 
 {% block content %}
 <div id="container">
     <div id="list">
-        <h1>📋 Public Configurations</h1>
-        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="Return to homepage">✕</a>
+        <h1>📋 {{ _('Public Configurations') }}</h1>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
     </div>
 
     <div id="content">
@@ -15,19 +15,19 @@
             <div style="display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap;">
                 <div style="flex: 1; min-width: 250px;">
                     <label for="search" style="display: block; margin-bottom: 0.5rem; color: var(--ed-orange);">
-                        🔍 Search
+                        🔍 {{ _('Search') }}
                     </label>
                     <input type="text" name="search" id="search" value="{{ request.args.get('search', '') }}"
-                        placeholder="Search by description or controller..."
+                        placeholder="{{ _('Search by description or controller...') }}"
                         style="width: 100%; padding: 0.5rem; border: 1px solid var(--ed-orange); background: #1a1a2e; color: var(--ed-text); border-radius: 4px;"
                         maxlength="100">
                     <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.25rem;">
-                        e.g. "VKB", "warthog", "my config"
+                        {{ _('e.g. "VKB", "warthog", "my config"') }}
                     </p>
                 </div>
                 <div>
                     <label for="deviceFilter" style="display: block; margin-bottom: 0.5rem; color: var(--ed-orange);">
-                        Filter by Controller
+                        {{ _('Filter by Controller') }}
                     </label>
                     <select name="deviceFilter" id="deviceFilter" multiple size="5">
                         {% for controller in controllers %}
@@ -37,15 +37,15 @@
                         {% endfor %}
                     </select>
                     <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.25rem;">
-                        Ctrl/Cmd + click for multiple
+                        {{ _('Ctrl/Cmd + click for multiple') }}
                     </p>
                 </div>
                 <div style="padding-top: 1.75rem;">
-                    <input type="submit" value="🔍 Search">
+                    <input type="submit" value="🔍 {{ _('Search') }}">
                     {% if request.args.get('search') or request.args.getlist('deviceFilter') %}
                     <a href="{{ url_for('web.list_configs') }}"
                         style="margin-left: 0.5rem; padding: 0.5rem 1rem; background: #444; color: var(--ed-text); text-decoration: none; border-radius: 4px;">
-                        ✕ Clear
+                        ✕ {{ _('Clear') }}
                     </a>
                     {% endif %}
                 </div>
@@ -56,25 +56,25 @@
     {% if items %}
     <div id="content" style="margin-top: 1.5rem;">
         <p style="margin-bottom: 1rem; color: var(--ed-orange);">
-            Showing {{ items|length }} of {{ total }} configurations
-            {% if total > per_page %} (Page {{ page }}){% endif %}
+            {% trans count=total, shown=items|length, total=total|number %}Showing {{ shown }} of {{ total }} configuration{% pluralize %}Showing {{ shown }} of {{ total }} configurations{% endtrans %}
+            {% if total > per_page %} ({{ _('Page %(page)s', page=page) }}){% endif %}
         </p>
         <table>
             <thead>
                 <tr>
-                    <th class="description">Description</th>
-                    <th class="controllers">Controllers</th>
-                    <th class="date">Date</th>
+                    <th class="description">{{ _('Description') }}</th>
+                    <th class="controllers">{{ _('Controllers') }}</th>
+                    <th class="date">{{ _('Date') }}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in items %}
                 <tr>
                     <td class="description">
-                        <a href="{{ item.url }}">{{ item.description }}</a>
+                        <a href="{{ item.url }}">{{ item.description or _('Untitled') }}</a>
                     </td>
                     <td class="controllers">
-                        {{ item.controllers }}
+                        {{ item.controllers or _('Unknown') }}
                     </td>
                     <td class="date">
                         {{ item.date }}
@@ -89,18 +89,18 @@
             {% if page > 1 %}
             <a href="{{ url_for('web.list_configs', page=page-1, deviceFilter=request.args.getlist('deviceFilter'), search=request.args.get('search')) }}"
                 style="padding: 0.5rem 1rem; background: var(--ed-orange); color: #000; text-decoration: none; border-radius: 4px;">
-                ← Previous
+                ← {{ _('Previous') }}
             </a>
             {% endif %}
 
             <span style="color: var(--ed-text);">
-                Page {{ page }} of {{ ((total - 1) // per_page) + 1 }}
+                {{ _('Page %(page)s of %(pages)s', page=page, pages=((total - 1) // per_page) + 1) }}
             </span>
 
             {% if page * per_page < total %} <a
                 href="{{ url_for('web.list_configs', page=page+1, deviceFilter=request.args.getlist('deviceFilter'), search=request.args.get('search')) }}"
                 style="padding: 0.5rem 1rem; background: var(--ed-orange); color: #000; text-decoration: none; border-radius: 4px;">
-                Next →
+                {{ _('Next') }} →
                 </a>
                 {% endif %}
         </div>
@@ -108,7 +108,7 @@
     </div>
     {% else %}
     <div id="content" style="margin-top: 1.5rem; text-align: center;">
-        <p class="text-muted">No configurations found matching your criteria.</p>
+        <p class="text-muted">{{ _('No configurations found matching your criteria.') }}</p>
     </div>
     {% endif %}
 </div>

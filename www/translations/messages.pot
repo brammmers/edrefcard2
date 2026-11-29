@@ -1,0 +1,861 @@
+msgid "Please choose what your message is about."
+msgstr ""
+
+msgid ""
+"This email address does not look valid. Leave it empty if you do not want"
+" a reply."
+msgstr ""
+
+msgid ""
+"This is not a card reference: only letters, digits, \"-\" and \"_\", for "
+"example custom-4-2-s8j5. Leave it empty if you have no card."
+msgstr ""
+
+msgid "Please write a message (a few words at least)."
+msgstr ""
+
+#, python-format
+msgid "Your message is too long (%(length)s characters, %(max)s at most)."
+msgstr ""
+
+msgid "This form has expired. Please send it again."
+msgstr ""
+
+msgid "That was very quick. Please check your message and send it again."
+msgstr ""
+
+msgid ""
+"Your message could not be sent right now. Please try again later, or post"
+" it on the forum thread."
+msgstr ""
+
+msgid "Unknown controller detected"
+msgstr ""
+
+#, python-format
+msgid ""
+"You have a device that is not supported at this time. Please report it "
+"with the link below (your card reference \"%(ref)s\" is filled in for "
+"you) and we will attempt to add support for it."
+msgstr ""
+
+msgid "Incomplete controller card:"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(device)s has bound inputs not covered by its template: %(inputs)s. "
+"These commands are missing from the card. Please report this "
+"configuration reference."
+msgstr ""
+
+msgid "Virtual Warthog device detected"
+msgstr ""
+
+msgid ""
+"This bindings file refers to a combined virtual Warthog device, commonly "
+"created by Thrustmaster TARGET. This does not establish which software is"
+" currently running. If controls are missing, check the virtual-device "
+"mapping and the in-game bindings."
+msgstr ""
+
+msgid "System Error"
+msgstr ""
+
+msgid "Unexpected System Error"
+msgstr ""
+
+msgid ""
+"An unexpected error occurred while processing your request. Please try "
+"again later."
+msgstr ""
+
+msgid ""
+"The file supplied does not have any bindings for a supported controller "
+"or keyboard."
+msgstr ""
+
+msgid "Source file missing."
+msgstr ""
+
+msgid ""
+"The .binds file for this configuration is missing from the server. "
+"Showing archived images if available."
+msgstr ""
+
+msgid "Configuration not found"
+msgstr ""
+
+#, python-format
+msgid "Configuration \"%(ref)s\" not found"
+msgstr ""
+
+msgid "That is not a valid description. Leading punctuation is not allowed."
+msgstr ""
+
+msgid ""
+"No bindings file supplied; please go back and select your binds file as "
+"per the instructions."
+msgstr ""
+
+msgid "Only .binds files are allowed"
+msgstr ""
+
+msgid "File too large. Maximum size is 500KB"
+msgstr ""
+
+msgid "Invalid XML structure detected"
+msgstr ""
+
+msgid "Invalid file encoding. UTF-8 required"
+msgstr ""
+
+msgid "File validation failed"
+msgstr ""
+
+#, python-format
+msgid "Configuration \"%(ref)s\" invalid"
+msgstr ""
+
+#, python-format
+msgid "%(device)s is not a supported controller."
+msgstr ""
+
+#, python-format
+msgid "%(device)s does not have a visual layout yet."
+msgstr ""
+
+msgid "No images found to generate PDF"
+msgstr ""
+
+msgid "Open the reference card page first, then retry."
+msgstr ""
+
+msgid "Error generating PDF"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Report a translation error"
+msgstr ""
+
+msgid ""
+"Generate printable reference cards for your Elite: Dangerous keyboard and"
+" controller bindings"
+msgstr ""
+
+#, python-format
+msgid "Version %(version)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Please direct questions, suggestions and support requests to <a "
+"href=\"%(forum)s\">the thread on the official Elite: Dangerous "
+"forums</a>."
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Privacy Policy & Legal Notice"
+msgstr ""
+
+msgid "Contact - EDRefCard"
+msgstr ""
+
+msgid ""
+"A missing controller, a wrong card, anything else: write to the "
+"maintainers"
+msgstr ""
+
+msgid "Return to homepage"
+msgstr ""
+
+msgid "Message sent, thank you."
+msgstr ""
+
+msgid "We read every message. If you left an address, we will reply by email."
+msgstr ""
+
+msgid "Back to the home page"
+msgstr ""
+
+msgid "The contact form is unavailable at the moment."
+msgstr ""
+
+#, python-format
+msgid ""
+"Please post your message on <a href=\"%(forum)s\">the thread on the "
+"official Elite: Dangerous forums</a> instead."
+msgstr ""
+
+msgid "Some fields need a correction: see the message in red below."
+msgstr ""
+
+msgid "One field needs a correction: see the message in red below."
+msgstr ""
+
+msgid "What is it about?"
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Missing controller"
+msgstr ""
+
+msgid "Wrong card"
+msgstr ""
+
+msgid "Translation error"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Card reference"
+msgstr ""
+
+msgid "(optional)"
+msgstr ""
+
+msgid ""
+"The end of your card's address "
+"(edrefcard.info/binds/<strong>custom-4-2-s8j5</strong>). With it we can "
+"read your bindings file and your controller's hardware IDs, so there is "
+"nothing to attach."
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Which controller, what looks wrong on the card, what you expected…"
+msgstr ""
+
+msgid "Your email"
+msgstr ""
+
+msgid "(optional, only if you want a reply)"
+msgstr ""
+
+msgid "Leave this field empty"
+msgstr ""
+
+msgid "Send message"
+msgstr ""
+
+#, python-format
+msgid ""
+"Your message, your address and your IP address go to the maintainers' "
+"mailbox and are only used to answer you. See the <a "
+"href=\"%(privacy)s\">privacy policy</a>."
+msgstr ""
+
+msgid "EDRefCard - Supported Devices"
+msgstr ""
+
+msgid "Supported Devices"
+msgstr ""
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr ""
+
+msgid "Configurations using this device"
+msgstr ""
+
+#, python-format
+msgid "Device IDs: %(ids)s"
+msgstr ""
+
+msgid "EDRefCard supports the following controllers and input devices:"
+msgstr ""
+
+msgid "Search configurations using this device"
+msgstr ""
+
+#, python-format
+msgid ""
+"Don't see your device? <a href=\"%(forum)s\">Request support on the "
+"forums</a>."
+msgstr ""
+
+msgid "EDRefCard - Error"
+msgstr ""
+
+msgid "Go back home"
+msgstr ""
+
+msgid "EDRefCard - Elite: Dangerous Reference Card Generator"
+msgstr ""
+
+msgid "Main"
+msgstr ""
+
+msgid "Generate"
+msgstr ""
+
+msgid "Published cards"
+msgstr ""
+
+msgid "Supported devices"
+msgstr ""
+
+msgid "Stats"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Introduction"
+msgstr ""
+
+msgid "Every binding.<br><em>One printed sheet.</em>"
+msgstr ""
+
+msgid ""
+"Upload your Elite: Dangerous <b>.binds</b> file and get a reference card "
+"for each of your controllers, ready to print and pin next to your HOTAS."
+msgstr ""
+
+msgid "cards generated"
+msgstr ""
+
+msgid "shared by CMDRs"
+msgstr ""
+
+msgid "controllers"
+msgstr ""
+
+msgid "Load your bindings"
+msgstr ""
+
+msgid "Your custom <b>.binds</b> file, straight from the game folder."
+msgstr ""
+
+msgid "Invalid file type. Please select a .binds file."
+msgstr ""
+
+msgid "File too large. Maximum size is 500KB."
+msgstr ""
+
+msgid "Ready to upload"
+msgstr ""
+
+msgid "Custom / Unnamed"
+msgstr ""
+
+msgid "Preset detected"
+msgstr ""
+
+msgid "Drop your .binds file"
+msgstr ""
+
+msgid "or click to browse"
+msgstr ""
+
+msgid "Found in"
+msgstr ""
+
+msgid "Choose what goes on the card"
+msgstr ""
+
+msgid "All 13 categories are on by default."
+msgstr ""
+
+msgid "Control categories"
+msgstr ""
+
+msgid "Ship"
+msgstr ""
+
+msgid "SRV"
+msgstr ""
+
+msgid "Scanners"
+msgstr ""
+
+msgid "Fighter"
+msgstr ""
+
+msgid "On foot"
+msgstr ""
+
+msgid "Multicrew"
+msgstr ""
+
+msgid "Head look"
+msgstr ""
+
+msgid "UI"
+msgstr ""
+
+msgid "Galaxy map"
+msgstr ""
+
+msgid "Camera"
+msgstr ""
+
+msgid "Settlement"
+msgstr ""
+
+msgid "Holo-Me"
+msgstr ""
+
+msgid "Misc"
+msgstr ""
+
+msgid "Set up the print"
+msgstr ""
+
+msgid "Colour coding"
+msgstr ""
+
+msgid "By modifier"
+msgstr ""
+
+msgid "By type"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Text list"
+msgstr ""
+
+msgid "Visual ANSI 104 keyboard, QWERTY key labels"
+msgstr ""
+
+msgid "Visual ISO 105 keyboard, AZERTY key labels"
+msgstr ""
+
+msgid "Text list works with every layout. QWERTZ is not available yet."
+msgstr ""
+
+msgid "Card title"
+msgstr ""
+
+msgid "e.g. My HOTAS setup for combat"
+msgstr ""
+
+msgid ""
+"List it in the public catalogue so other CMDRs can borrow ideas. Untick "
+"to keep it unlisted: only people with the link will see it. Titles are "
+"curated."
+msgstr ""
+
+msgid "Generate my cards"
+msgstr ""
+
+msgid "Fresh from the catalogue"
+msgstr ""
+
+#, python-format
+msgid "Browse %(count)s cards"
+msgstr ""
+
+msgid "Browse cards"
+msgstr ""
+
+msgid "Untitled"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Supported controllers"
+msgstr ""
+
+msgid "controllers mapped, button by button"
+msgstr ""
+
+msgid "Cyan: mapped by the community."
+msgstr ""
+
+msgid "Missing your stick?"
+msgstr ""
+
+msgid "Tell us."
+msgstr ""
+
+msgid "See all supported devices."
+msgstr ""
+
+msgid "open source, run by CMDRs for CMDRs"
+msgstr ""
+
+msgid ""
+"Elite Dangerous © Frontier Developments plc. Game imagery used for non-"
+"commercial purposes."
+msgstr ""
+
+msgid "Forum thread"
+msgstr ""
+
+msgid "Privacy & legal notice"
+msgstr ""
+
+msgid "EDRefCard - Public Configurations"
+msgstr ""
+
+msgid "Public Configurations"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search by description or controller..."
+msgstr ""
+
+msgid "e.g. \"VKB\", \"warthog\", \"my config\""
+msgstr ""
+
+msgid "Filter by Controller"
+msgstr ""
+
+msgid "Ctrl/Cmd + click for multiple"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+#, python-format
+msgid "Showing %(shown)s of %(total)s configuration"
+msgid_plural "Showing %(shown)s of %(total)s configurations"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Page %(page)s"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Controllers"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No configurations found matching your criteria."
+msgstr ""
+
+msgid "Maintenance - EDRefCard"
+msgstr ""
+
+msgid "System Maintenance"
+msgstr ""
+
+msgid ""
+"We're performing scheduled maintenance to improve your experience. The "
+"service will be back online shortly."
+msgstr ""
+
+msgid "Maintenance in progress..."
+msgstr ""
+
+msgid "Privacy Policy & Legal Notice - EDRefCard"
+msgstr ""
+
+msgid "Information about data processing and hosting"
+msgstr ""
+
+msgid "Legal Notice (Mentions Légales)"
+msgstr ""
+
+msgid ""
+"In accordance with the French law \"Loi pour la Confiance dans l'Économie"
+" Numérique\" (LCEN) for private, non-commercial individuals, the "
+"publisher of this website has chosen to remain anonymous. The contact "
+"details of the publisher have been securely communicated to the hosting "
+"provider."
+msgstr ""
+
+msgid "Website Hosting Provider:"
+msgstr ""
+
+msgid "Germany"
+msgstr ""
+
+msgid "Privacy Policy (GDPR Compliance)"
+msgstr ""
+
+msgid ""
+"This website is a free, community-driven tool provided without any "
+"commercial interest. We are committed to minimizing data collection to "
+"respect your privacy."
+msgstr ""
+
+msgid "1. What data do we collect?"
+msgstr ""
+
+msgid ""
+"<strong>Absolutely no personal identifying information is collected, "
+"stored, or processed</strong> beyond what is strictly necessary for the "
+"technical operation of the service and security, and what you choose to "
+"send us through the contact form (see section 3)."
+msgstr ""
+
+msgid ""
+"<strong>No tracking:</strong> We do not use Google Analytics, tracking "
+"pixels, or any third-party marketing tools."
+msgstr ""
+
+msgid ""
+"<strong>No cookies:</strong> We do not set any tracking cookies on your "
+"device."
+msgstr ""
+
+msgid ""
+"If you pick a language at the bottom of a page, a single functional "
+"cookie named <code>lang</code> remembers that choice for a year. It holds"
+" nothing else."
+msgstr ""
+
+msgid ""
+"<strong>Uploaded files:</strong> The <code>.binds</code> files you upload"
+" are parsed to generate reference cards and do not intrinsically contain "
+"personal data. By uploading them, you agree to make the configurations "
+"publicly accessible on this site and its API. <em>Please ensure you do "
+"not manually write personal data into your bindings descriptions.</em>"
+msgstr ""
+
+msgid "2. Server Logs and IP Addresses"
+msgstr ""
+
+msgid ""
+"Like all web servers, our infrastructure temporarily logs connection data"
+" (including IP addresses, browser User-Agent, and requested URLs) in "
+"server access logs."
+msgstr ""
+
+msgid ""
+"This processing is based on <strong>Legitimate Interest (Article 6(1)(f) "
+"GDPR)</strong> for the sole purposes of:"
+msgstr ""
+
+msgid "Ensuring the security and availability of the infrastructure."
+msgstr ""
+
+msgid ""
+"Preventing abuse through rate limiting (e.g., preventing automated "
+"spamming or brute-force attacks)."
+msgstr ""
+
+msgid "Troubleshooting technical errors."
+msgstr ""
+
+msgid ""
+"These temporary logs are not shared with any third party and are "
+"automatically rotated and deleted after a short period."
+msgstr ""
+
+msgid "3. Contact Form"
+msgstr ""
+
+#, python-format
+msgid ""
+"When you write to us through the <a href=\"%(contact)s\">contact "
+"form</a>, we receive by email your message, the card reference if you "
+"give one, your email address if you choose to give it (it is optional), "
+"and your IP address and browser User-Agent (to fight spam and abuse)."
+msgstr ""
+
+msgid ""
+"<strong>Purpose:</strong> answering your message and fixing the problem "
+"you report (for example adding support for your controller). Nothing "
+"else: no newsletter, no profiling, no sharing with third parties."
+msgstr ""
+
+msgid ""
+"<strong>Storage:</strong> the message is only kept in the maintainers' "
+"mailboxes. It is not stored in the website's database."
+msgstr ""
+
+msgid ""
+"<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR),"
+" and your consent for the optional email address."
+msgstr ""
+
+msgid ""
+"<strong>Retention:</strong> as long as needed to handle your request; you"
+" can ask for its deletion at any time through the same form."
+msgstr ""
+
+msgid "4. Your Rights"
+msgstr ""
+
+msgid ""
+"Under the General Data Protection Regulation (GDPR), you have the right "
+"to access, rectify, or erase any personal data concerning you. However, "
+"since we do not require account creation and do not associate uploaded "
+"configurations with identifiable individuals (we do not collect names, "
+"and an email address only when you give one in the contact form), we "
+"generally cannot identify which data belongs to you."
+msgstr ""
+
+#, python-format
+msgid ""
+"If you wish to have a configuration you uploaded removed, please contact "
+"the administrators through the <a href=\"%(contact)s\">contact form</a> "
+"or the community forums linked in the footer, providing the unique "
+"6-character ID of the configuration to prove it is the one you wish to "
+"delete."
+msgstr ""
+
+msgid "Return to Home"
+msgstr ""
+
+msgid "EDRefCard - Reference Card"
+msgstr ""
+
+msgid "Report this controller through the contact form"
+msgstr ""
+
+msgid ""
+"<strong>Unlisted card</strong>: it will not appear in the public "
+"catalogue. Only people with the link can view it, so keep the URL below "
+"if you want to find it again."
+msgstr ""
+
+msgid "Unsupported Controller(s) Detected:"
+msgstr ""
+
+#, python-format
+msgid ""
+"These controllers do not have a visual layout yet. Please report them <a "
+"href=\"%(contact)s\">through the contact form</a> (your card reference is"
+" filled in for you) so we can add support for them."
+msgstr ""
+
+#, python-format
+msgid "%(device)s reference card"
+msgstr ""
+
+#, python-format
+msgid "%(device)s reference card (%(index)s)"
+msgstr ""
+
+msgid "Controller reference card"
+msgstr ""
+
+msgid "Keyboard visual layout"
+msgstr ""
+
+#, python-format
+msgid "%(device)s block diagram"
+msgstr ""
+
+msgid "Tools"
+msgstr ""
+
+msgid ""
+"No reference card could be generated for this file yet, so the sharing "
+"and PDF tools are unavailable. You can still retrieve your file:"
+msgstr ""
+
+msgid "Download .binds"
+msgstr ""
+
+#, python-format
+msgid ""
+"Something wrong on this card? A missing button, a wrong label, a "
+"controller drawn wrong: <a href=\"%(contact)s\">tell us</a>, your card "
+"reference is filled in for you."
+msgstr ""
+
+msgid "Export & Tools"
+msgstr ""
+
+msgid "Direct Link"
+msgstr ""
+
+msgid "Copy to Clipboard"
+msgstr ""
+
+msgid "Download PDF"
+msgstr ""
+
+msgid "A4 Format"
+msgstr ""
+
+msgid "Letter Format"
+msgstr ""
+
+msgid "Post to Forum"
+msgstr ""
+
+msgid "Post"
+msgstr ""
+
+msgid "Copy Link"
+msgstr ""
+
+msgid "Show QR Code"
+msgstr ""
+
+msgid "QR Code"
+msgstr ""
+
+msgid "Scan to open on mobile"
+msgstr ""
+
+msgid ""
+"You can replace your existing custom binds file with the downloaded "
+".binds file to use these controls."
+msgstr ""
+
+msgid "Copied!"
+msgstr ""
+
+msgid "EDRefCard - Global Statistics"
+msgstr ""
+
+msgid "Global Analytics"
+msgstr ""
+
+msgid "Total Configurations"
+msgstr ""
+
+msgid "Public Configs"
+msgstr ""
+
+msgid "Last 30 Days"
+msgstr ""
+
+msgid "Activity (Last 30 Days)"
+msgstr ""
+
+msgid "Most Popular Controllers"
+msgstr ""
+
+msgid "Recent Popular Controllers"
+msgstr ""
+
+msgid "Device Name"
+msgstr ""
+
+msgid "Usage Count"
+msgstr ""
+
+msgid "New Configurations"
+msgstr ""
+

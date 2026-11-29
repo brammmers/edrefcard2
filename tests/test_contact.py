@@ -8,6 +8,7 @@ from unittest.mock import patch
 from flask import Blueprint, Flask
 
 import contact
+import i18n
 from extensions import limiter
 
 TEMPLATES = Path(__file__).resolve().parents[1] / 'www' / 'templates'
@@ -32,6 +33,7 @@ def make_app():
     app.register_blueprint(web)
     app.register_blueprint(contact.contact_bp)
     app.context_processor(lambda: {'version': 'test'})
+    i18n.register(app)
     limiter.init_app(app)
     return app
 
@@ -116,6 +118,19 @@ class ContactTests(unittest.TestCase):
         self.assertIsNone(msg['Reply-To'])
         self.assertEqual(msg['Subject'], '[EDRefCard] Missing controller')
         self.assertNotIn('/binds/', msg.get_content())
+
+    def test_french_visitor_reads_french_and_the_mail_stays_english(self):
+        with patch.dict(os.environ, {'I18N_LANGUAGES': 'en,de,fr'}):
+            page = self.post(email='nope', headers={**ORIGIN, 'Accept-Language': 'fr-FR'})
+            self.assertIn('ne semble pas valide', page.get_data(as_text=True))
+            self.post(headers={**ORIGIN, 'Accept-Language': 'fr-FR'})
+        msg = self.sent()
+        self.assertEqual(msg['Subject'], '[EDRefCard] Missing controller (custom-4-2-s8j5)')
+        self.assertIn('Language: fr', msg.get_content())
+
+    def test_translation_error_subject(self):
+        self.post(subject='translation', card='')
+        self.assertEqual(self.sent()['Subject'], '[EDRefCard] Translation error')
 
     def test_pasted_card_link_is_reduced_to_its_reference(self):
         self.post(card='https://edrefcard.info/binds/custom-4-2-s8j5?x=1')
