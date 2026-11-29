@@ -326,7 +326,7 @@ def _home_devices_label(device_names, names):
         if d and names.get(d, d) not in shown:
             shown.append(names.get(d, d))
     shown.sort(key=lambda d: (d.lower() == 'keyboard', d.lower()))
-    return ', '.join(shown) if shown else 'Unknown'
+    return ', '.join(shown)  # empty: the template says "Unknown" in the visitor's language
 
 
 def _home_date(created_at):
@@ -375,7 +375,7 @@ def _home_data():
         for row in recent:
             item = {
                 'url': url_for('web.show_binds', run_id=row['id']),
-                'title': row.get('description') or 'Untitled',
+                'title': row.get('description') or '',  # empty: "Untitled" in the template
                 'devices': _home_devices_label(row.get('device_names'), names),
                 'date': _home_date(row.get('created_at')),
             }
@@ -723,8 +723,8 @@ def list_configs():
 
         configs.append({
             'url': url_for('web.show_binds', run_id=config['id'], _external=True),
-            'description': config.get('description', 'Untitled'),
-            'controllers': ', '.join(sorted(controllers_list)) if controllers_list else 'Unknown',
+            'description': config.get('description') or '',  # empty: "Untitled" in the template
+            'controllers': ', '.join(sorted(controllers_list)),
             'date': date_str,
         })
     

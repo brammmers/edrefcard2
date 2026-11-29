@@ -2,10 +2,13 @@
 # See the docstring of www/i18n.py to refresh it.
 msgid ""
 msgstr ""
-"Project-Id-Version: EDRefCard\n"
-"POT-Creation-Date: 2026-11-29 10:43+0100\n"
-"PO-Revision-Date: 2026-11-29 10:43+0100\n"
+"Project-Id-Version: EDRefCard \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 11:07+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
 "Language: fr\n"
+"Language-Team: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -41,6 +44,230 @@ msgstr "Contact"
 msgid "Privacy Policy & Legal Notice"
 msgstr "Confidentialité et mentions légales"
 
+msgid "EDRefCard - Supported Devices"
+msgstr "EDRefCard - Périphériques pris en charge"
+
+msgid "Supported Devices"
+msgstr "Périphériques pris en charge"
+
+msgid "Return to homepage"
+msgstr "Retour à l’accueil"
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr "<strong>Ajoutés récemment</strong> (décrits par la communauté avec le nouveau moteur) :"
+
+msgid "Configurations using this device"
+msgstr "Configurations qui utilisent ce périphérique"
+
+#, python-format
+msgid "Device IDs: %(ids)s"
+msgstr "Identifiants : %(ids)s"
+
+msgid "EDRefCard supports the following controllers and input devices:"
+msgstr "EDRefCard prend en charge les manettes et périphériques suivants :"
+
+msgid "Search configurations using this device"
+msgstr "Chercher les configurations qui utilisent ce périphérique"
+
+#, python-format
+msgid "Don't see your device? <a href=\"%(forum)s\">Request support on the forums</a>."
+msgstr ""
+"Votre périphérique n’apparaît pas ? <a href=\"%(forum)s\">Demandez sa prise en charge sur le "
+"forum</a>."
+
+msgid "EDRefCard - Error"
+msgstr "EDRefCard - Erreur"
+
+msgid "Go back home"
+msgstr "Retour à l’accueil"
+
+msgid "EDRefCard - Elite: Dangerous Reference Card Generator"
+msgstr "EDRefCard - Cartes de référence pour Elite: Dangerous"
+
+msgid "Main"
+msgstr "Menu principal"
+
+msgid "Generate"
+msgstr "Générer"
+
+msgid "Published cards"
+msgstr "Cartes publiées"
+
+msgid "Supported devices"
+msgstr "Périphériques pris en charge"
+
+msgid "Stats"
+msgstr "Statistiques"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Introduction"
+msgstr "Présentation"
+
+msgid "Every binding.<br><em>One printed sheet.</em>"
+msgstr "Toutes vos commandes.<br><em>Une seule feuille imprimée.</em>"
+
+msgid ""
+"Upload your Elite: Dangerous <b>.binds</b> file and get a reference card for each of your "
+"controllers, ready to print and pin next to your HOTAS."
+msgstr ""
+"Envoyez votre fichier <b>.binds</b> d’Elite: Dangerous et obtenez une carte de référence pour "
+"chacune de vos manettes, prête à imprimer et à afficher à côté de votre HOTAS."
+
+msgid "cards generated"
+msgstr "cartes générées"
+
+msgid "shared by CMDRs"
+msgstr "partagées par des CMDR"
+
+msgid "controllers"
+msgstr "manettes"
+
+msgid "Load your bindings"
+msgstr "Chargez vos commandes"
+
+msgid "Your custom <b>.binds</b> file, straight from the game folder."
+msgstr "Votre fichier <b>.binds</b> personnalisé, tel quel depuis le dossier du jeu."
+
+msgid "Drop your .binds file"
+msgstr "Déposez votre fichier .binds"
+
+msgid "or click to browse"
+msgstr "ou cliquez pour le choisir"
+
+msgid "Found in"
+msgstr "Emplacement :"
+
+msgid "Choose what goes on the card"
+msgstr "Choisissez le contenu de la carte"
+
+msgid "All 13 categories are on by default."
+msgstr "Les 13 catégories sont cochées par défaut."
+
+msgid "Control categories"
+msgstr "Catégories de commandes"
+
+msgid "Ship"
+msgstr "Vaisseau"
+
+msgid "SRV"
+msgstr "VRS"
+
+msgid "Scanners"
+msgstr "Scanners"
+
+msgid "Fighter"
+msgstr "Chasseur"
+
+msgid "On foot"
+msgstr "À pied"
+
+msgid "Multicrew"
+msgstr "Multi-équipage"
+
+msgid "Head look"
+msgstr "Vue libre"
+
+msgid "UI"
+msgstr "Interface"
+
+msgid "Galaxy map"
+msgstr "Carte de la galaxie"
+
+msgid "Camera"
+msgstr "Caméra"
+
+msgid "Settlement"
+msgstr "Colonie"
+
+msgid "Holo-Me"
+msgstr "Holo-Me"
+
+msgid "Misc"
+msgstr "Divers"
+
+msgid "Set up the print"
+msgstr "Réglez l’impression"
+
+msgid "Colour coding"
+msgstr "Code couleur"
+
+msgid "By modifier"
+msgstr "Par modificateur"
+
+msgid "By type"
+msgstr "Par type"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Keyboard"
+msgstr "Clavier"
+
+msgid "Text list"
+msgstr "Liste texte"
+
+msgid "Visual ANSI 104 keyboard, QWERTY key labels"
+msgstr "Clavier ANSI 104 dessiné, touches en QWERTY"
+
+msgid "Visual ISO 105 keyboard, AZERTY key labels"
+msgstr "Clavier ISO 105 dessiné, touches en AZERTY"
+
+msgid "Text list works with every layout. QWERTZ is not available yet."
+msgstr "La liste texte fonctionne avec toutes les dispositions. Le QWERTZ n’est pas encore disponible."
+
+msgid "Card title"
+msgstr "Titre de la carte"
+
+msgid "e.g. My HOTAS setup for combat"
+msgstr "par ex. Mon HOTAS pour le combat"
+
+msgid ""
+"List it in the public catalogue so other CMDRs can borrow ideas. Untick to keep it unlisted: only"
+" people with the link will see it. Titles are curated."
+msgstr ""
+"La publier dans le catalogue public pour que d’autres CMDR s’en inspirent. Décochez pour la "
+"garder non répertoriée : seules les personnes qui ont le lien la verront. Les titres sont "
+"modérés."
+
+msgid "Generate my cards"
+msgstr "Générer mes cartes"
+
+msgid "Fresh from the catalogue"
+msgstr "Tout juste publiées"
+
+#, python-format
+msgid "Browse %(count)s cards"
+msgstr "Parcourir les %(count)s cartes"
+
+msgid "Browse cards"
+msgstr "Parcourir les cartes"
+
+msgid "Untitled"
+msgstr "Sans titre"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Supported controllers"
+msgstr "Manettes prises en charge"
+
+msgid "controllers mapped, button by button"
+msgstr "manettes décrites bouton par bouton"
+
+msgid "Cyan: mapped by the community."
+msgstr "En cyan : décrites par la communauté."
+
+msgid "Missing your stick?"
+msgstr "Votre manette n’y est pas ?"
+
+msgid "Tell us."
+msgstr "Dites-le-nous."
+
+msgid "See all supported devices."
+msgstr "Voir tous les périphériques pris en charge."
+
 msgid "open source, run by CMDRs for CMDRs"
 msgstr "open source, géré par des CMDR pour des CMDR"
 
@@ -52,4 +279,218 @@ msgstr "Fil du forum"
 
 msgid "Privacy & legal notice"
 msgstr "Confidentialité et mentions légales"
+
+msgid "EDRefCard - Public Configurations"
+msgstr "EDRefCard - Configurations publiques"
+
+msgid "Public Configurations"
+msgstr "Configurations publiques"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search by description or controller..."
+msgstr "Rechercher par description ou par manette…"
+
+msgid "e.g. \"VKB\", \"warthog\", \"my config\""
+msgstr "par ex. « VKB », « warthog », « ma config »"
+
+msgid "Filter by Controller"
+msgstr "Filtrer par manette"
+
+msgid "Ctrl/Cmd + click for multiple"
+msgstr "Ctrl/Cmd + clic pour en choisir plusieurs"
+
+msgid "Clear"
+msgstr "Effacer"
+
+#, python-format
+msgid "Showing %(shown)s of %(total)s configuration"
+msgid_plural "Showing %(shown)s of %(total)s configurations"
+msgstr[0] "Affichage de %(shown)s sur %(total)s configuration"
+msgstr[1] "Affichage de %(shown)s sur %(total)s configurations"
+
+#, python-format
+msgid "Page %(page)s"
+msgstr "Page %(page)s"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Controllers"
+msgstr "Manettes"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Previous"
+msgstr "Précédente"
+
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr "Page %(page)s sur %(pages)s"
+
+msgid "Next"
+msgstr "Suivante"
+
+msgid "No configurations found matching your criteria."
+msgstr "Aucune configuration ne correspond à vos critères."
+
+msgid "Maintenance - EDRefCard"
+msgstr "Maintenance - EDRefCard"
+
+msgid "System Maintenance"
+msgstr "Maintenance du site"
+
+msgid ""
+"We're performing scheduled maintenance to improve your experience. The service will be back "
+"online shortly."
+msgstr "Une maintenance programmée est en cours. Le service sera de retour très bientôt."
+
+msgid "Maintenance in progress..."
+msgstr "Maintenance en cours…"
+
+msgid "EDRefCard - Reference Card"
+msgstr "EDRefCard - Carte de référence"
+
+msgid "Report this controller through the contact form"
+msgstr "Signaler cette manette via le formulaire de contact"
+
+msgid ""
+"<strong>Unlisted card</strong>: it will not appear in the public catalogue. Only people with the "
+"link can view it, so keep the URL below if you want to find it again."
+msgstr ""
+"<strong>Carte non répertoriée</strong> : elle n’apparaîtra pas dans le catalogue public. Seules "
+"les personnes qui ont le lien peuvent la voir : gardez l’adresse ci-dessous pour la retrouver."
+
+msgid "Unsupported Controller(s) Detected:"
+msgstr "Manette(s) non prise(s) en charge détectée(s) :"
+
+#, python-format
+msgid ""
+"These controllers do not have a visual layout yet. Please report them <a "
+"href=\"%(contact)s\">through the contact form</a> (your card reference is filled in for you) so "
+"we can add support for them."
+msgstr ""
+"Ces manettes n’ont pas encore de schéma. Signalez-les <a href=\"%(contact)s\">via le formulaire "
+"de contact</a> (la référence de votre carte est déjà remplie) pour que nous puissions les "
+"ajouter."
+
+#, python-format
+msgid "%(device)s reference card"
+msgstr "Carte de référence %(device)s"
+
+#, python-format
+msgid "%(device)s reference card (%(index)s)"
+msgstr "Carte de référence %(device)s (%(index)s)"
+
+msgid "Controller reference card"
+msgstr "Carte de référence de la manette"
+
+msgid "Keyboard visual layout"
+msgstr "Schéma du clavier"
+
+#, python-format
+msgid "%(device)s block diagram"
+msgstr "Schéma de %(device)s"
+
+msgid "Tools"
+msgstr "Outils"
+
+msgid ""
+"No reference card could be generated for this file yet, so the sharing and PDF tools are "
+"unavailable. You can still retrieve your file:"
+msgstr ""
+"Aucune carte de référence n’a encore pu être générée pour ce fichier, le partage et le PDF sont "
+"donc indisponibles. Vous pouvez quand même récupérer votre fichier :"
+
+msgid "Download .binds"
+msgstr "Télécharger le .binds"
+
+#, python-format
+msgid ""
+"Something wrong on this card? A missing button, a wrong label, a controller drawn wrong: <a "
+"href=\"%(contact)s\">tell us</a>, your card reference is filled in for you."
+msgstr ""
+"Un souci sur cette carte ? Un bouton manquant, un libellé faux, une manette mal dessinée : <a "
+"href=\"%(contact)s\">dites-le-nous</a>, la référence de votre carte est déjà remplie."
+
+msgid "Export & Tools"
+msgstr "Export et outils"
+
+msgid "Direct Link"
+msgstr "Lien direct"
+
+msgid "Copy to Clipboard"
+msgstr "Copier dans le presse-papiers"
+
+msgid "Download PDF"
+msgstr "Télécharger le PDF"
+
+msgid "A4 Format"
+msgstr "Format A4"
+
+msgid "Letter Format"
+msgstr "Format Letter"
+
+msgid "Post to Forum"
+msgstr "Publier sur le forum"
+
+msgid "Post"
+msgstr "Publier"
+
+msgid "Copy Link"
+msgstr "Copier le lien"
+
+msgid "Show QR Code"
+msgstr "Afficher le QR code"
+
+msgid "QR Code"
+msgstr "QR code"
+
+msgid "Scan to open on mobile"
+msgstr "Scannez pour l’ouvrir sur mobile"
+
+msgid ""
+"You can replace your existing custom binds file with the downloaded .binds file to use these "
+"controls."
+msgstr ""
+"Pour utiliser ces commandes, remplacez votre fichier de commandes personnalisé par le fichier "
+".binds téléchargé."
+
+msgid "Copied!"
+msgstr "Copié !"
+
+msgid "EDRefCard - Global Statistics"
+msgstr "EDRefCard - Statistiques"
+
+msgid "Global Analytics"
+msgstr "Statistiques globales"
+
+msgid "Total Configurations"
+msgstr "Configurations au total"
+
+msgid "Public Configs"
+msgstr "Configurations publiques"
+
+msgid "Last 30 Days"
+msgstr "30 derniers jours"
+
+msgid "Activity (Last 30 Days)"
+msgstr "Activité (30 derniers jours)"
+
+msgid "Most Popular Controllers"
+msgstr "Manettes les plus utilisées"
+
+msgid "Recent Popular Controllers"
+msgstr "Manettes populaires du moment"
+
+msgid "Device Name"
+msgstr "Périphérique"
+
+msgid "Usage Count"
+msgstr "Utilisations"
+
+msgid "New Configurations"
+msgstr "Nouvelles configurations"
 

@@ -2,10 +2,13 @@
 # See the docstring of www/i18n.py to refresh it.
 msgid ""
 msgstr ""
-"Project-Id-Version: EDRefCard\n"
-"POT-Creation-Date: 2026-11-29 10:43+0100\n"
+"Project-Id-Version: EDRefCard \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 11:08+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
+"Last-Translator: \n"
 "Language: de\n"
+"Language-Team: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -39,6 +42,227 @@ msgstr "Kontakt"
 msgid "Privacy Policy & Legal Notice"
 msgstr "Datenschutz & Impressum"
 
+msgid "EDRefCard - Supported Devices"
+msgstr "EDRefCard - Unterstützte Geräte"
+
+msgid "Supported Devices"
+msgstr "Unterstützte Geräte"
+
+msgid "Return to homepage"
+msgstr "Zurück zur Startseite"
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr "<strong>Neu hinzugefügt</strong> (von der Community mit der neuen Engine erfasst):"
+
+msgid "Configurations using this device"
+msgstr "Konfigurationen mit diesem Gerät"
+
+#, python-format
+msgid "Device IDs: %(ids)s"
+msgstr "Geräte-IDs: %(ids)s"
+
+msgid "EDRefCard supports the following controllers and input devices:"
+msgstr "EDRefCard unterstützt die folgenden Controller und Eingabegeräte:"
+
+msgid "Search configurations using this device"
+msgstr "Konfigurationen mit diesem Gerät suchen"
+
+#, python-format
+msgid "Don't see your device? <a href=\"%(forum)s\">Request support on the forums</a>."
+msgstr "Dein Gerät fehlt? <a href=\"%(forum)s\">Frag im Forum nach Unterstützung</a>."
+
+msgid "EDRefCard - Error"
+msgstr "EDRefCard - Fehler"
+
+msgid "Go back home"
+msgstr "Zurück zur Startseite"
+
+msgid "EDRefCard - Elite: Dangerous Reference Card Generator"
+msgstr "EDRefCard - Referenzkarten für Elite: Dangerous"
+
+msgid "Main"
+msgstr "Hauptmenü"
+
+msgid "Generate"
+msgstr "Erstellen"
+
+msgid "Published cards"
+msgstr "Veröffentlichte Karten"
+
+msgid "Supported devices"
+msgstr "Unterstützte Geräte"
+
+msgid "Stats"
+msgstr "Statistik"
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Introduction"
+msgstr "Einführung"
+
+msgid "Every binding.<br><em>One printed sheet.</em>"
+msgstr "Jede Belegung.<br><em>Ein gedrucktes Blatt.</em>"
+
+msgid ""
+"Upload your Elite: Dangerous <b>.binds</b> file and get a reference card for each of your "
+"controllers, ready to print and pin next to your HOTAS."
+msgstr ""
+"Lade deine <b>.binds</b>-Datei aus Elite: Dangerous hoch und erhalte für jeden deiner Controller "
+"eine Referenzkarte, fertig zum Ausdrucken und Aufhängen neben deinem HOTAS."
+
+msgid "cards generated"
+msgstr "erstellte Karten"
+
+msgid "shared by CMDRs"
+msgstr "von CMDRs geteilt"
+
+msgid "controllers"
+msgstr "Controller"
+
+msgid "Load your bindings"
+msgstr "Belegung laden"
+
+msgid "Your custom <b>.binds</b> file, straight from the game folder."
+msgstr "Deine eigene <b>.binds</b>-Datei, direkt aus dem Spielordner."
+
+msgid "Drop your .binds file"
+msgstr "Zieh deine .binds-Datei hierher"
+
+msgid "or click to browse"
+msgstr "oder klicke zum Auswählen"
+
+msgid "Found in"
+msgstr "Zu finden unter"
+
+msgid "Choose what goes on the card"
+msgstr "Wähle, was auf die Karte kommt"
+
+msgid "All 13 categories are on by default."
+msgstr "Alle 13 Kategorien sind standardmäßig aktiv."
+
+msgid "Control categories"
+msgstr "Steuerungskategorien"
+
+msgid "Ship"
+msgstr "Schiff"
+
+msgid "SRV"
+msgstr "SRV"
+
+msgid "Scanners"
+msgstr "Scanner"
+
+msgid "Fighter"
+msgstr "Jäger"
+
+msgid "On foot"
+msgstr "Zu Fuß"
+
+msgid "Multicrew"
+msgstr "Multicrew"
+
+msgid "Head look"
+msgstr "Kopfbewegung"
+
+msgid "UI"
+msgstr "Benutzeroberfläche"
+
+msgid "Galaxy map"
+msgstr "Galaxiekarte"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Settlement"
+msgstr "Siedlung"
+
+msgid "Holo-Me"
+msgstr "Holo-Me"
+
+msgid "Misc"
+msgstr "Sonstiges"
+
+msgid "Set up the print"
+msgstr "Druck einrichten"
+
+msgid "Colour coding"
+msgstr "Farbcodierung"
+
+msgid "By modifier"
+msgstr "Nach Modifikator"
+
+msgid "By type"
+msgstr "Nach Art"
+
+msgid "None"
+msgstr "Keine"
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "Text list"
+msgstr "Textliste"
+
+msgid "Visual ANSI 104 keyboard, QWERTY key labels"
+msgstr "Grafische ANSI-104-Tastatur, QWERTY-Beschriftung"
+
+msgid "Visual ISO 105 keyboard, AZERTY key labels"
+msgstr "Grafische ISO-105-Tastatur, AZERTY-Beschriftung"
+
+msgid "Text list works with every layout. QWERTZ is not available yet."
+msgstr "Die Textliste funktioniert mit jedem Layout. QWERTZ gibt es noch nicht."
+
+msgid "Card title"
+msgstr "Kartentitel"
+
+msgid "e.g. My HOTAS setup for combat"
+msgstr "z. B. Mein HOTAS-Setup für den Kampf"
+
+msgid ""
+"List it in the public catalogue so other CMDRs can borrow ideas. Untick to keep it unlisted: only"
+" people with the link will see it. Titles are curated."
+msgstr ""
+"Im öffentlichen Katalog listen, damit andere CMDRs sich Ideen holen können. Ohne Haken bleibt sie"
+" ungelistet: Nur wer den Link hat, sieht sie. Titel werden moderiert."
+
+msgid "Generate my cards"
+msgstr "Meine Karten erstellen"
+
+msgid "Fresh from the catalogue"
+msgstr "Neu im Katalog"
+
+#, python-format
+msgid "Browse %(count)s cards"
+msgstr "%(count)s Karten ansehen"
+
+msgid "Browse cards"
+msgstr "Karten ansehen"
+
+msgid "Untitled"
+msgstr "Ohne Titel"
+
+msgid "Unknown"
+msgstr "Unbekannt"
+
+msgid "Supported controllers"
+msgstr "Unterstützte Controller"
+
+msgid "controllers mapped, button by button"
+msgstr "Controller, Taste für Taste erfasst"
+
+msgid "Cyan: mapped by the community."
+msgstr "Cyan: von der Community erfasst."
+
+msgid "Missing your stick?"
+msgstr "Dein Stick fehlt?"
+
+msgid "Tell us."
+msgstr "Sag uns Bescheid."
+
+msgid "See all supported devices."
+msgstr "Alle unterstützten Geräte ansehen."
+
 msgid "open source, run by CMDRs for CMDRs"
 msgstr "Open Source, von CMDRs für CMDRs betrieben"
 
@@ -50,4 +274,218 @@ msgstr "Forum-Thread"
 
 msgid "Privacy & legal notice"
 msgstr "Datenschutz & Impressum"
+
+msgid "EDRefCard - Public Configurations"
+msgstr "EDRefCard - Öffentliche Konfigurationen"
+
+msgid "Public Configurations"
+msgstr "Öffentliche Konfigurationen"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Search by description or controller..."
+msgstr "Nach Beschreibung oder Controller suchen …"
+
+msgid "e.g. \"VKB\", \"warthog\", \"my config\""
+msgstr "z. B. „VKB“, „warthog“, „meine Konfig“"
+
+msgid "Filter by Controller"
+msgstr "Nach Controller filtern"
+
+msgid "Ctrl/Cmd + click for multiple"
+msgstr "Strg/Cmd + Klick für Mehrfachauswahl"
+
+msgid "Clear"
+msgstr "Zurücksetzen"
+
+#, python-format
+msgid "Showing %(shown)s of %(total)s configuration"
+msgid_plural "Showing %(shown)s of %(total)s configurations"
+msgstr[0] "%(shown)s von %(total)s Konfiguration"
+msgstr[1] "%(shown)s von %(total)s Konfigurationen"
+
+#, python-format
+msgid "Page %(page)s"
+msgstr "Seite %(page)s"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Controllers"
+msgstr "Controller"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Previous"
+msgstr "Zurück"
+
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr "Seite %(page)s von %(pages)s"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "No configurations found matching your criteria."
+msgstr "Keine Konfiguration entspricht deinen Kriterien."
+
+msgid "Maintenance - EDRefCard"
+msgstr "Wartung - EDRefCard"
+
+msgid "System Maintenance"
+msgstr "Wartungsarbeiten"
+
+msgid ""
+"We're performing scheduled maintenance to improve your experience. The service will be back "
+"online shortly."
+msgstr "Wir führen gerade geplante Wartungsarbeiten durch. Der Dienst ist in Kürze wieder erreichbar."
+
+msgid "Maintenance in progress..."
+msgstr "Wartung läuft …"
+
+msgid "EDRefCard - Reference Card"
+msgstr "EDRefCard - Referenzkarte"
+
+msgid "Report this controller through the contact form"
+msgstr "Diesen Controller über das Kontaktformular melden"
+
+msgid ""
+"<strong>Unlisted card</strong>: it will not appear in the public catalogue. Only people with the "
+"link can view it, so keep the URL below if you want to find it again."
+msgstr ""
+"<strong>Ungelistete Karte</strong>: Sie erscheint nicht im öffentlichen Katalog. Nur wer den Link"
+" hat, kann sie sehen. Bewahre die Adresse unten auf, wenn du sie wiederfinden willst."
+
+msgid "Unsupported Controller(s) Detected:"
+msgstr "Nicht unterstützte Controller erkannt:"
+
+#, python-format
+msgid ""
+"These controllers do not have a visual layout yet. Please report them <a "
+"href=\"%(contact)s\">through the contact form</a> (your card reference is filled in for you) so "
+"we can add support for them."
+msgstr ""
+"Für diese Controller gibt es noch kein Layout. Bitte melde sie <a href=\"%(contact)s\">über das "
+"Kontaktformular</a> (deine Kartenreferenz ist schon eingetragen), damit wir sie ergänzen können."
+
+#, python-format
+msgid "%(device)s reference card"
+msgstr "Referenzkarte %(device)s"
+
+#, python-format
+msgid "%(device)s reference card (%(index)s)"
+msgstr "Referenzkarte %(device)s (%(index)s)"
+
+msgid "Controller reference card"
+msgstr "Controller-Referenzkarte"
+
+msgid "Keyboard visual layout"
+msgstr "Grafisches Tastaturlayout"
+
+#, python-format
+msgid "%(device)s block diagram"
+msgstr "Übersichtsplan %(device)s"
+
+msgid "Tools"
+msgstr "Werkzeuge"
+
+msgid ""
+"No reference card could be generated for this file yet, so the sharing and PDF tools are "
+"unavailable. You can still retrieve your file:"
+msgstr ""
+"Für diese Datei konnte noch keine Referenzkarte erstellt werden, daher sind Teilen und PDF nicht "
+"verfügbar. Deine Datei kannst du trotzdem herunterladen:"
+
+msgid "Download .binds"
+msgstr ".binds herunterladen"
+
+#, python-format
+msgid ""
+"Something wrong on this card? A missing button, a wrong label, a controller drawn wrong: <a "
+"href=\"%(contact)s\">tell us</a>, your card reference is filled in for you."
+msgstr ""
+"Stimmt etwas auf dieser Karte nicht? Eine fehlende Taste, eine falsche Beschriftung, ein falsch "
+"gezeichneter Controller: <a href=\"%(contact)s\">sag uns Bescheid</a>, deine Kartenreferenz ist "
+"schon eingetragen."
+
+msgid "Export & Tools"
+msgstr "Export & Werkzeuge"
+
+msgid "Direct Link"
+msgstr "Direkter Link"
+
+msgid "Copy to Clipboard"
+msgstr "In die Zwischenablage kopieren"
+
+msgid "Download PDF"
+msgstr "PDF herunterladen"
+
+msgid "A4 Format"
+msgstr "Format A4"
+
+msgid "Letter Format"
+msgstr "Format Letter"
+
+msgid "Post to Forum"
+msgstr "Im Forum posten"
+
+msgid "Post"
+msgstr "Posten"
+
+msgid "Copy Link"
+msgstr "Link kopieren"
+
+msgid "Show QR Code"
+msgstr "QR-Code anzeigen"
+
+msgid "QR Code"
+msgstr "QR-Code"
+
+msgid "Scan to open on mobile"
+msgstr "Zum Öffnen auf dem Handy scannen"
+
+msgid ""
+"You can replace your existing custom binds file with the downloaded .binds file to use these "
+"controls."
+msgstr ""
+"Du kannst deine bisherige eigene Belegungsdatei durch die heruntergeladene .binds-Datei ersetzen,"
+" um diese Belegung zu nutzen."
+
+msgid "Copied!"
+msgstr "Kopiert!"
+
+msgid "EDRefCard - Global Statistics"
+msgstr "EDRefCard - Statistik"
+
+msgid "Global Analytics"
+msgstr "Gesamtstatistik"
+
+msgid "Total Configurations"
+msgstr "Konfigurationen insgesamt"
+
+msgid "Public Configs"
+msgstr "Öffentliche Konfigurationen"
+
+msgid "Last 30 Days"
+msgstr "Letzte 30 Tage"
+
+msgid "Activity (Last 30 Days)"
+msgstr "Aktivität (letzte 30 Tage)"
+
+msgid "Most Popular Controllers"
+msgstr "Beliebteste Controller"
+
+msgid "Recent Popular Controllers"
+msgstr "Aktuell beliebte Controller"
+
+msgid "Device Name"
+msgstr "Gerätename"
+
+msgid "Usage Count"
+msgstr "Anzahl"
+
+msgid "New Configurations"
+msgstr "Neue Konfigurationen"
 

@@ -26,6 +26,226 @@ msgstr ""
 msgid "Privacy Policy & Legal Notice"
 msgstr ""
 
+msgid "EDRefCard - Supported Devices"
+msgstr ""
+
+msgid "Supported Devices"
+msgstr ""
+
+msgid "Return to homepage"
+msgstr ""
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr ""
+
+msgid "Configurations using this device"
+msgstr ""
+
+#, python-format
+msgid "Device IDs: %(ids)s"
+msgstr ""
+
+msgid "EDRefCard supports the following controllers and input devices:"
+msgstr ""
+
+msgid "Search configurations using this device"
+msgstr ""
+
+#, python-format
+msgid ""
+"Don't see your device? <a href=\"%(forum)s\">Request support on the "
+"forums</a>."
+msgstr ""
+
+msgid "EDRefCard - Error"
+msgstr ""
+
+msgid "Go back home"
+msgstr ""
+
+msgid "EDRefCard - Elite: Dangerous Reference Card Generator"
+msgstr ""
+
+msgid "Main"
+msgstr ""
+
+msgid "Generate"
+msgstr ""
+
+msgid "Published cards"
+msgstr ""
+
+msgid "Supported devices"
+msgstr ""
+
+msgid "Stats"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Introduction"
+msgstr ""
+
+msgid "Every binding.<br><em>One printed sheet.</em>"
+msgstr ""
+
+msgid ""
+"Upload your Elite: Dangerous <b>.binds</b> file and get a reference card "
+"for each of your controllers, ready to print and pin next to your HOTAS."
+msgstr ""
+
+msgid "cards generated"
+msgstr ""
+
+msgid "shared by CMDRs"
+msgstr ""
+
+msgid "controllers"
+msgstr ""
+
+msgid "Load your bindings"
+msgstr ""
+
+msgid "Your custom <b>.binds</b> file, straight from the game folder."
+msgstr ""
+
+msgid "Drop your .binds file"
+msgstr ""
+
+msgid "or click to browse"
+msgstr ""
+
+msgid "Found in"
+msgstr ""
+
+msgid "Choose what goes on the card"
+msgstr ""
+
+msgid "All 13 categories are on by default."
+msgstr ""
+
+msgid "Control categories"
+msgstr ""
+
+msgid "Ship"
+msgstr ""
+
+msgid "SRV"
+msgstr ""
+
+msgid "Scanners"
+msgstr ""
+
+msgid "Fighter"
+msgstr ""
+
+msgid "On foot"
+msgstr ""
+
+msgid "Multicrew"
+msgstr ""
+
+msgid "Head look"
+msgstr ""
+
+msgid "UI"
+msgstr ""
+
+msgid "Galaxy map"
+msgstr ""
+
+msgid "Camera"
+msgstr ""
+
+msgid "Settlement"
+msgstr ""
+
+msgid "Holo-Me"
+msgstr ""
+
+msgid "Misc"
+msgstr ""
+
+msgid "Set up the print"
+msgstr ""
+
+msgid "Colour coding"
+msgstr ""
+
+msgid "By modifier"
+msgstr ""
+
+msgid "By type"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Text list"
+msgstr ""
+
+msgid "Visual ANSI 104 keyboard, QWERTY key labels"
+msgstr ""
+
+msgid "Visual ISO 105 keyboard, AZERTY key labels"
+msgstr ""
+
+msgid "Text list works with every layout. QWERTZ is not available yet."
+msgstr ""
+
+msgid "Card title"
+msgstr ""
+
+msgid "e.g. My HOTAS setup for combat"
+msgstr ""
+
+msgid ""
+"List it in the public catalogue so other CMDRs can borrow ideas. Untick "
+"to keep it unlisted: only people with the link will see it. Titles are "
+"curated."
+msgstr ""
+
+msgid "Generate my cards"
+msgstr ""
+
+msgid "Fresh from the catalogue"
+msgstr ""
+
+#, python-format
+msgid "Browse %(count)s cards"
+msgstr ""
+
+msgid "Browse cards"
+msgstr ""
+
+msgid "Untitled"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Supported controllers"
+msgstr ""
+
+msgid "controllers mapped, button by button"
+msgstr ""
+
+msgid "Cyan: mapped by the community."
+msgstr ""
+
+msgid "Missing your stick?"
+msgstr ""
+
+msgid "Tell us."
+msgstr ""
+
+msgid "See all supported devices."
+msgstr ""
+
 msgid "open source, run by CMDRs for CMDRs"
 msgstr ""
 
@@ -38,5 +258,210 @@ msgid "Forum thread"
 msgstr ""
 
 msgid "Privacy & legal notice"
+msgstr ""
+
+msgid "EDRefCard - Public Configurations"
+msgstr ""
+
+msgid "Public Configurations"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search by description or controller..."
+msgstr ""
+
+msgid "e.g. \"VKB\", \"warthog\", \"my config\""
+msgstr ""
+
+msgid "Filter by Controller"
+msgstr ""
+
+msgid "Ctrl/Cmd + click for multiple"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+#, python-format
+msgid "Showing %(shown)s of %(total)s configuration"
+msgid_plural "Showing %(shown)s of %(total)s configurations"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Page %(page)s"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Controllers"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No configurations found matching your criteria."
+msgstr ""
+
+msgid "Maintenance - EDRefCard"
+msgstr ""
+
+msgid "System Maintenance"
+msgstr ""
+
+msgid ""
+"We're performing scheduled maintenance to improve your experience. The "
+"service will be back online shortly."
+msgstr ""
+
+msgid "Maintenance in progress..."
+msgstr ""
+
+msgid "EDRefCard - Reference Card"
+msgstr ""
+
+msgid "Report this controller through the contact form"
+msgstr ""
+
+msgid ""
+"<strong>Unlisted card</strong>: it will not appear in the public "
+"catalogue. Only people with the link can view it, so keep the URL below "
+"if you want to find it again."
+msgstr ""
+
+msgid "Unsupported Controller(s) Detected:"
+msgstr ""
+
+#, python-format
+msgid ""
+"These controllers do not have a visual layout yet. Please report them <a "
+"href=\"%(contact)s\">through the contact form</a> (your card reference is"
+" filled in for you) so we can add support for them."
+msgstr ""
+
+#, python-format
+msgid "%(device)s reference card"
+msgstr ""
+
+#, python-format
+msgid "%(device)s reference card (%(index)s)"
+msgstr ""
+
+msgid "Controller reference card"
+msgstr ""
+
+msgid "Keyboard visual layout"
+msgstr ""
+
+#, python-format
+msgid "%(device)s block diagram"
+msgstr ""
+
+msgid "Tools"
+msgstr ""
+
+msgid ""
+"No reference card could be generated for this file yet, so the sharing "
+"and PDF tools are unavailable. You can still retrieve your file:"
+msgstr ""
+
+msgid "Download .binds"
+msgstr ""
+
+#, python-format
+msgid ""
+"Something wrong on this card? A missing button, a wrong label, a "
+"controller drawn wrong: <a href=\"%(contact)s\">tell us</a>, your card "
+"reference is filled in for you."
+msgstr ""
+
+msgid "Export & Tools"
+msgstr ""
+
+msgid "Direct Link"
+msgstr ""
+
+msgid "Copy to Clipboard"
+msgstr ""
+
+msgid "Download PDF"
+msgstr ""
+
+msgid "A4 Format"
+msgstr ""
+
+msgid "Letter Format"
+msgstr ""
+
+msgid "Post to Forum"
+msgstr ""
+
+msgid "Post"
+msgstr ""
+
+msgid "Copy Link"
+msgstr ""
+
+msgid "Show QR Code"
+msgstr ""
+
+msgid "QR Code"
+msgstr ""
+
+msgid "Scan to open on mobile"
+msgstr ""
+
+msgid ""
+"You can replace your existing custom binds file with the downloaded "
+".binds file to use these controls."
+msgstr ""
+
+msgid "Copied!"
+msgstr ""
+
+msgid "EDRefCard - Global Statistics"
+msgstr ""
+
+msgid "Global Analytics"
+msgstr ""
+
+msgid "Total Configurations"
+msgstr ""
+
+msgid "Public Configs"
+msgstr ""
+
+msgid "Last 30 Days"
+msgstr ""
+
+msgid "Activity (Last 30 Days)"
+msgstr ""
+
+msgid "Most Popular Controllers"
+msgstr ""
+
+msgid "Recent Popular Controllers"
+msgstr ""
+
+msgid "Device Name"
+msgstr ""
+
+msgid "Usage Count"
+msgstr ""
+
+msgid "New Configurations"
 msgstr ""
 

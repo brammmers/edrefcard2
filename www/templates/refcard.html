@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}EDRefCard - Reference Card{% endblock %}
+{% block title %}{{ _('EDRefCard - Reference Card') }}{% endblock %}
 
 {% block content %}
 <div id="container">
     <div id="banner">
         <h1>EDRefCard</h1>
-        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="Return to homepage">✕</a>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
     </div>
 
 
@@ -15,7 +15,7 @@
         {% if errors.unhandled_devices_warnings %}
         <div class="alert alert-warning">
             {{ errors.unhandled_devices_warnings|safe }}
-            <p class="alert-action"><a href="{{ url_for('contact.contact_form', subject='controller', card=run_id) }}">Report this controller through the contact form</a></p>
+            <p class="alert-action"><a href="{{ url_for('contact.contact_form', subject='controller', card=run_id) }}">{{ _('Report this controller through the contact form') }}</a></p>
         </div>
         {% endif %}
 
@@ -39,22 +39,26 @@
 
         {% if unlisted %}
         <div class="alert alert-info">
-            🔒 <strong>Unlisted card</strong>: it will not appear in the public catalogue.
+            🔒 {% trans trimmed %}
+            <strong>Unlisted card</strong>: it will not appear in the public catalogue.
             Only people with the link can view it, so keep the URL below if you want to find it again.
+            {% endtrans %}
         </div>
         {% endif %}
 
         {% if unsupported_devices %}
         <div class="alert alert-warning">
-            <p><strong>Unsupported Controller(s) Detected:</strong></p>
+            <p><strong>{{ _('Unsupported Controller(s) Detected:') }}</strong></p>
             <ul>
                 {% for device in unsupported_devices %}
                 <li>{{ device }}</li>
                 {% endfor %}
             </ul>
-            <p>These controllers do not have a visual layout yet. Please report them <a
-                    href="{{ url_for('contact.contact_form', subject='controller', card=run_id) }}">through the contact form</a>
-                (your card reference is filled in for you) so we can add support for them.</p>
+            <p>{% trans trimmed contact=url_for('contact.contact_form', subject='controller', card=run_id) %}
+                These controllers do not have a visual layout yet. Please report them <a
+                    href="{{ contact }}">through the contact form</a>
+                (your card reference is filled in for you) so we can add support for them.
+                {% endtrans %}</p>
         </div>
         {% endif %}
 
@@ -73,11 +77,11 @@
         {% if device_index == 0 %}
         <img class="refcard-image lightbox-trigger"
             src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + supported_devices[device]['Template'] + '.jpg') }}"
-            alt="{{ device }} Reference Card" />
+            alt="{{ _('%(device)s reference card', device=device) }}" />
         {% else %}
         <img class="refcard-image lightbox-trigger"
             src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + supported_devices[device]['Template'] + '-' + device_index|string + '.jpg') }}"
-            alt="{{ device }} Reference Card ({{ device_index }})" />
+            alt="{{ _('%(device)s reference card (%(index)s)', device=device, index=device_index) }}" />
         {% endif %}
         {% endfor %}
 
@@ -85,20 +89,20 @@
         {% for base in data_driven_images %}
         <img class="refcard-image lightbox-trigger"
             src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + base + '.jpg') }}"
-            alt="Controller Reference Card" />
+            alt="{{ _('Controller reference card') }}" />
         {% endfor %}
         {% endif %}
 
         {% if keyboard_layout_image %}
         <img class="refcard-image lightbox-trigger"
             src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-keyboard-layout.jpg') }}"
-            alt="Keyboard Visual Layout" />
+            alt="{{ _('Keyboard visual layout') }}" />
         {% endif %}
 
         {% if device_for_block_image %}
         <img class="refcard-image lightbox-trigger"
             src="{{ url_for('web.serve_config', path=supported_devices[device_for_block_image]['Template'][:2] + '/' + supported_devices[device_for_block_image]['Template'] + '.jpg') }}"
-            alt="{{ device_for_block_image }} Block Diagram" />
+            alt="{{ _('%(device)s block diagram', device=device_for_block_image) }}" />
         {% endif %}
 
         {% endif %}
@@ -109,29 +113,33 @@
            unknown-controller uploaders) #}
         {% if run_id and not device_for_block_image and not (created_images or data_driven_images or keyboard_layout_image) %}
         <div class="form-section tools-section" style="margin-top: 2rem;">
-            <h3>🔗 Tools</h3>
-            <p class="text-muted">No reference card could be generated for this file yet,
-                so the sharing and PDF tools are unavailable. You can still retrieve your file:</p>
+            <h3>🔗 {{ _('Tools') }}</h3>
+            <p class="text-muted">{% trans trimmed %}
+                No reference card could be generated for this file yet,
+                so the sharing and PDF tools are unavailable. You can still retrieve your file:
+                {% endtrans %}</p>
             <a href="{{ binds_url }}" class="btn-secondary" download>
-                💾 Download .binds
+                💾 {{ _('Download .binds') }}
             </a>
         </div>
         {% endif %}
 
         {% if run_id and not device_for_block_image and (created_images or data_driven_images or keyboard_layout_image) %}
-        <p class="card-report">Something wrong on this card? A missing button, a wrong label, a controller drawn wrong:
-            <a href="{{ url_for('contact.contact_form', subject='card', card=run_id) }}">tell us</a>, your card reference is filled in for you.</p>
+        <p class="card-report">{% trans trimmed contact=url_for('contact.contact_form', subject='card', card=run_id) %}
+            Something wrong on this card? A missing button, a wrong label, a controller drawn wrong:
+            <a href="{{ contact }}">tell us</a>, your card reference is filled in for you.
+            {% endtrans %}</p>
 
         <div class="form-section tools-section" style="margin-top: 2rem;">
-            <h3>🔗 Export & Tools</h3>
+            <h3>🔗 {{ _('Export & Tools') }}</h3>
 
             <div class="tools-grid">
                 <!-- Direct Link -->
                 <div class="tools-item">
-                    <label>Direct Link</label>
+                    <label>{{ _('Direct Link') }}</label>
                     <div class="input-group">
                         <input type="text" value="{{ refcard_url }}" readonly id="refcardUrl">
-                        <button onclick="copyToClipboard('refcardUrl')" class="btn-icon" title="Copy to Clipboard">
+                        <button onclick="copyToClipboard('refcardUrl')" class="btn-icon" title="{{ _('Copy to Clipboard') }}">
                             📋
                         </button>
                     </div>
@@ -140,36 +148,35 @@
                 <!-- Download Buttons -->
                 <div class="tools-actions">
                     <a href="{{ binds_url }}" class="btn-secondary" download>
-                        💾 Download .binds
+                        💾 {{ _('Download .binds') }}
                     </a>
                     <div class="dropdown">
-                        <button class="btn-secondary">📄 Download PDF ▼</button>
+                        <button class="btn-secondary">📄 {{ _('Download PDF') }} ▼</button>
                         <div class="dropdown-content">
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4') }}">A4 Format</a>
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter') }}">Letter
-                                Format</a>
+                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4') }}">{{ _('A4 Format') }}</a>
+                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter') }}">{{ _('Letter Format') }}</a>
                         </div>
                     </div>
                 </div>
 
                 <div class="export-links">
                     <a href="https://www.reddit.com/submit?url={{ refcard_url }}&title=My Elite Dangerous Bindings (EDRefCard)"
-                        target="_blank" rel="noopener noreferrer" class="btn-export btn-red" title="Post to Forum">
+                        target="_blank" rel="noopener noreferrer" class="btn-export btn-red" title="{{ _('Post to Forum') }}">
                         <span style="font-size: 1.2em;">🔴</span> Reddit
                     </a>
                     <a href="https://twitter.com/intent/tweet?text=Check out my Elite Dangerous bindings!&url={{ refcard_url }}"
-                        target="_blank" rel="noopener noreferrer" class="btn-export btn-dark" title="Post">
+                        target="_blank" rel="noopener noreferrer" class="btn-export btn-dark" title="{{ _('Post') }}">
                         <span style="font-size: 1.2em;">✖️</span> X
                     </a>
                     <button onclick="copyToClipboard('refcardUrl')" class="btn-export btn-blue"
                         style="background-color: #5865F2; color: white; border: none; cursor: pointer;"
-                        title="Copy Link">
+                        title="{{ _('Copy Link') }}">
                         <span style="font-size: 1.2em;">💬</span> Discord
                     </button>
                     <button onclick="toggleQRCode()" class="btn-export btn-light"
                         style="background-color: #fff; color: #333; border: 1px solid #ccc; cursor: pointer;"
-                        title="Show QR Code">
-                        <span style="font-size: 1.2em;">📱</span> QR Code
+                        title="{{ _('Show QR Code') }}">
+                        <span style="font-size: 1.2em;">📱</span> {{ _('QR Code') }}
                     </button>
                 </div>
             </div>
@@ -177,12 +184,14 @@
             <!-- QR Code Container (Hidden by default) -->
             <div id="qrcode-container" style="display: none; margin-top: 1rem; text-align: center;">
                 <div id="qrcode" style="display: inline-block; padding: 10px; background: white;"></div>
-                <p><small>Scan to open on mobile</small></p>
+                <p><small>{{ _('Scan to open on mobile') }}</small></p>
             </div>
 
             <p class="text-muted mt-2">
-                <small>You can replace your existing custom binds file with the downloaded .binds file to use these
-                    controls.</small>
+                <small>{% trans trimmed %}
+                    You can replace your existing custom binds file with the downloaded .binds file to use these
+                    controls.
+                    {% endtrans %}</small>
             </p>
         </div>
 
@@ -197,7 +206,7 @@
                     const activeElement = document.activeElement;
                     if (activeElement && activeElement.tagName === 'BUTTON') {
                         const original = activeElement.innerHTML;
-                        activeElement.innerHTML = '✅ Copied!';
+                        activeElement.innerHTML = {{ ('✅ ' ~ _('Copied!'))|tojson }};
                         setTimeout(() => activeElement.innerHTML = original, 2000);
                     }
                 });

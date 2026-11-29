@@ -130,6 +130,24 @@ class PageTests(unittest.TestCase):
             self.assertEqual(html, 'Version &lt;b&gt;')
 
 
+class FormatTests(unittest.TestCase):
+    def test_numbers_and_dates_follow_the_language(self):
+        import datetime
+        day = datetime.date(2026, 11, 29)
+        expected = {'en': ('50,717', '29 Nov 2026'),
+                    'de': ('50.717', '29. Nov. 2026'),
+                    'fr': ('50\u202f717', '29 nov. 2026')}
+        app = Flask(__name__)
+        for lang, (number, date) in expected.items():
+            with app.test_request_context(), self.subTest(lang=lang):
+                from flask import g
+                g.lang = lang
+                self.assertEqual(i18n.format_number(50717), number)
+                self.assertEqual(i18n.format_date(day), date)
+                self.assertEqual(i18n.format_number(None), '')
+                self.assertEqual(i18n.format_date(None), '')
+
+
 class CatalogTests(unittest.TestCase):
     def test_every_text_is_translated(self):
         template = WWW / 'translations' / 'messages.pot'

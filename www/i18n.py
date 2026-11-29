@@ -29,8 +29,10 @@ from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlencode
 
+from babel.dates import format_skeleton
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po
+from babel.numbers import format_decimal
 from babel.support import NullTranslations, Translations
 from flask import Flask, g, has_request_context, request
 
@@ -42,6 +44,8 @@ TRANSLATIONS_DIR = Path(__file__).parent / 'translations'
 NAMES = {'en': 'English', 'de': 'Deutsch', 'fr': 'Français', 'es': 'Español'}
 # Blueprints that stay in English.
 ENGLISH_ONLY = {'admin', 'api'}
+# Dates and numbers: British English keeps the site's "29 Nov 2026".
+FORMAT_LOCALES = {'en': 'en_GB'}
 
 
 def offered() -> list[str]:
@@ -90,6 +94,20 @@ def _(message: str, **variables) -> str:
     return text % variables if variables else text
 
 
+def format_number(value) -> str:
+    """50,717 / 50.717 / 50 717 depending on the language."""
+    if value is None or value == '':
+        return ''
+    return format_decimal(value, locale=FORMAT_LOCALES.get(current(), current()))
+
+
+def format_date(value) -> str:
+    """29 Nov 2026 / 29. Nov. 2026 / 29 nov. 2026 depending on the language."""
+    if not value:
+        return ''
+    return format_skeleton('yMMMd', value, locale=FORMAT_LOCALES.get(current(), current()))
+
+
 def _choose() -> tuple[str, bool]:
     """(language, came from ?lang=)."""
     languages = offered()
@@ -117,6 +135,8 @@ def register(app: Flask) -> None:
     """Install after the staging gate, so the gate still runs first."""
     app.jinja_env.add_extension('jinja2.ext.i18n')
     app.jinja_env.install_gettext_callables(gettext, ngettext, newstyle=True)  # type: ignore[attr-defined]
+    app.jinja_env.filters['number'] = format_number
+    app.jinja_env.filters['date_short'] = format_date
 
     @app.before_request
     def _pick_language():

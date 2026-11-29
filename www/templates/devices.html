@@ -1,33 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}EDRefCard - Supported Devices{% endblock %}
+{% block title %}{{ _('EDRefCard - Supported Devices') }}{% endblock %}
 
 {% block content %}
 <div id="container">
     <div id="list">
-        <h1>🎮 Supported Devices</h1>
-        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="Return to homepage">✕</a>
+        <h1>🎮 {{ _('Supported Devices') }}</h1>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
     </div>
 
     <div id="content">
         {% if dd_devices %}
-        <p><strong>Recently added</strong> (community-mapped on the new engine):</p>
+        <p>{% trans %}<strong>Recently added</strong> (community-mapped on the new engine):{% endtrans %}</p>
         <ul>
             {% for device in dd_devices %}
             <li>
                 <strong>{{ device.name }}</strong>
                 <span class="badge"
                     style="background-color: #eee; color: #333; padding: 2px 6px; border-radius: 4px; font-size: 0.8em;"
-                    title="Configurations using this device">{{ device.count }}</span>
+                    title="{{ _('Configurations using this device') }}">{{ device.count }}</span>
                 <div class="supported-ids">
-                    Device IDs: {{ device.handled_devices | join(', ') }}
+                    {{ _('Device IDs: %(ids)s', ids=device.handled_devices | join(', ')) }}
                 </div>
             </li>
             {% endfor %}
         </ul>
         {% endif %}
 
-        <p>EDRefCard supports the following controllers and input devices:</p>
+        <p>{{ _('EDRefCard supports the following controllers and input devices:') }}</p>
 
         <ul>
             {% for device in devices %}
@@ -36,21 +36,23 @@
                     <strong>{{ device.name }}</strong>
                 </a>
                 <a href="{{ url_for('web.list_configs', deviceFilter=device.name) }}"
-                    title="Search configurations using this device" style="margin-left: 0.5rem; text-decoration: none;">
+                    title="{{ _('Search configurations using this device') }}" style="margin-left: 0.5rem; text-decoration: none;">
                     🔍 <span class="badge"
                         style="background-color: #eee; color: #333; padding: 2px 6px; border-radius: 4px; font-size: 0.8em;">{{
                         device.count }}</span>
                 </a>
                 <div class="supported-ids">
-                    Device IDs: {{ device.handled_devices | join(', ') }}
+                    {{ _('Device IDs: %(ids)s', ids=device.handled_devices | join(', ')) }}
                 </div>
             </li>
             {% endfor %}
         </ul>
 
         <p class="text-muted mt-2">
+            {% trans trimmed forum='https://forums.frontier.co.uk/threads/627609/' %}
             Don't see your device?
-            <a href="https://forums.frontier.co.uk/threads/627609/">Request support on the forums</a>.
+            <a href="{{ forum }}">Request support on the forums</a>.
+            {% endtrans %}
         </p>
     </div>
 </div>
