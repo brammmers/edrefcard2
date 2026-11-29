@@ -131,6 +131,16 @@ def lang_url(code: str | None, external: bool = False) -> str:
     return request.host_url.rstrip('/') + url if external else url
 
 
+def indexed_url(code: str) -> str:
+    """The address search engines should index for this page in a language.
+
+    English is the default, so its address has no ?lang= (the switcher still
+    links to ?lang=en, which overrides a cookie, but declares / as canonical):
+    without this, / and /?lang=en would be two indexed copies of one page.
+    """
+    return lang_url(None if code == DEFAULT else code, external=True)
+
+
 def register(app: Flask) -> None:
     """Install after the staging gate, so the gate still runs first."""
     app.jinja_env.add_extension('jinja2.ext.i18n')
@@ -161,4 +171,5 @@ def register(app: Flask) -> None:
             'lang': current(),
             'languages': [(c, NAMES[c]) for c in languages] if len(languages) > 1 else [],
             'lang_url': lang_url,
+            'indexed_url': indexed_url,
         }
