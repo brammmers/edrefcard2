@@ -94,7 +94,7 @@ msgid "Published cards"
 msgstr "Cartes publiées"
 
 msgid "Supported devices"
-msgstr "Périphériques pris en charge"
+msgstr "Manettes compatibles"
 
 msgid "Stats"
 msgstr "Statistiques"
@@ -106,7 +106,7 @@ msgid "Introduction"
 msgstr "Présentation"
 
 msgid "Every binding.<br><em>One printed sheet.</em>"
-msgstr "Toutes vos commandes.<br><em>Une seule feuille imprimée.</em>"
+msgstr "Chaque commande.<br><em>Une seule feuille.</em>"
 
 msgid ""
 "Upload your Elite: Dangerous <b>.binds</b> file and get a reference card for each of your "

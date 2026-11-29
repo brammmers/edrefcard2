@@ -166,7 +166,7 @@ msgid "Head look"
 msgstr "Kopfbewegung"
 
 msgid "UI"
-msgstr "Benutzeroberfläche"
+msgstr "Oberfläche"
 
 msgid "Galaxy map"
 msgstr "Galaxiekarte"
