@@ -138,7 +138,45 @@ def indexed_url(code: str) -> str:
     links to ?lang=en, which overrides a cookie, but declares / as canonical):
     without this, / and /?lang=en would be two indexed copies of one page.
     """
-    return lang_url(None if code == DEFAULT else code, external=True)
+    args = [(k, v) for k, v in request.args.items(multi=True) if k not in ('lang', 'card')]
+    if code != DEFAULT:
+        args.append(('lang', code))
+    # ?card= (language of the card images) is a display choice, never indexed
+    return request.host_url.rstrip('/') + request.path + ('?' + urlencode(args) if args else '')
+
+
+# ---- language of the card images ---------------------------------------------
+# A choice of its own (many players read the site in their language but play
+# in English): ?card=de, then the card_lang cookie, then English. The browser
+# language is never used for it.
+CARD_COOKIE = 'card_lang'
+
+
+def card_languages() -> list[str]:
+    """Languages a card can be shown in: English, plus the site languages
+    that have card labels (scripts/card_labels/)."""
+    from scripts import card_language
+    site = offered()
+    return [c for c in card_language.available() if c == DEFAULT or c in site]
+
+
+def choose_card_language() -> str:
+    """The card language for this request; remembers an explicit choice."""
+    languages = card_languages()
+    asked = request.args.get('card', '').strip().lower()
+    if asked in languages:
+        g.card_lang, g.card_lang_asked = asked, True
+        return asked
+    stored = request.cookies.get(CARD_COOKIE, '')
+    g.card_lang = stored if stored in languages else DEFAULT
+    return g.card_lang
+
+
+def card_lang_url(code: str) -> str:
+    """This page's address showing the card in another language."""
+    args = [(k, v) for k, v in request.args.items(multi=True) if k != 'card']
+    args.append(('card', code))
+    return request.path + '?' + urlencode(args)
 
 
 def register(app: Flask) -> None:
@@ -158,6 +196,9 @@ def register(app: Flask) -> None:
     def _remember_language(response):
         if g.get('lang_asked'):
             response.set_cookie(COOKIE, g.lang, max_age=COOKIE_MAX_AGE, samesite='Lax',
+                                secure=request.is_secure, httponly=True)
+        if g.get('card_lang_asked'):
+            response.set_cookie(CARD_COOKIE, g.card_lang, max_age=COOKIE_MAX_AGE, samesite='Lax',
                                 secure=request.is_secure, httponly=True)
         if enabled() and response.mimetype == 'text/html':
             response.vary.add('Accept-Language')

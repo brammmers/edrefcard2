@@ -612,6 +612,23 @@ main {
   font-size: 0.9rem;
 }
 
+/* Language of the card images, above the cards (card page) */
+.card-lang-switch {
+  margin: 0 0 var(--spacing-md, 1rem);
+  font-size: 0.95rem;
+}
+
+.card-lang-switch .card-lang-label {
+  margin-right: 0.25rem;
+}
+
+.card-lang-switch .card-lang-note {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 /* ===== Alerts & Messages ===== */
 .alert {
   padding: var(--spacing-lg);

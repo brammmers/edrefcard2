@@ -25,6 +25,7 @@ except ImportError as e:
     Color = None
 
 from .models import Config
+from . import card_language
 from .utils import getFontPath, transKey, logError
 from .mapping_runtime import matches_input, normalize_input
 
@@ -102,7 +103,8 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
         raise RuntimeError("Image generation library (ImageMagick/Wand) is not installed or failed to load.")
         
     _init_styles()
-    config = Config(runId)
+    # a Config (possibly for a card language, see Config.forCardLanguage) or an id
+    config = runId if isinstance(runId, Config) else Config(runId)
     filePath = config.pathWithNameAndSuffix(source, '.jpg')
 
     # Check if already exists
@@ -156,7 +158,7 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
                 if not outputs[displayGroup]:
                     continue
 
-                entries.append((displayGroup, True, False, True))
+                entries.append((card_language.group(displayGroup), True, False, True))
 
                 orderedOutputs = OrderedDict(
                     sorted(outputs[displayGroup].items(),
@@ -164,9 +166,9 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
                 )
                 for _bindKey, bind in orderedOutputs.items():
                     for modifier in bind.get('Modifiers', []):
-                        entries.append((transKey(modifier), False, True, False))
-                    entries.append((transKey(bind.get('Key')), False, True, False))
-                    entries.append((bind.get('Control').get('Name'), False, False, True))
+                        entries.append((card_language.key(transKey(modifier)), False, True, False))
+                    entries.append((card_language.key(transKey(bind.get('Key'))), False, True, False))
+                    entries.append((card_language.label(bind.get('Control')), False, False, True))
 
             with Drawing() as measure:
                 fontSize = _fitKeyboardFontSize(measure, sourceImg, entries, biggestFontSize)
@@ -335,7 +337,7 @@ def _prepareCapList(physicalKeys, modifiers, styling, keyboardLayout):
                             modColor = ModifierStyles.index(modifier.get('Number') - 101).get('Color')
                             stripColors.append(modColor)
                     faceBandset[cap][bandIndex] = {
-                        'Label': control.get('Name', ''),
+                        'Label': card_language.label(control) or '',
                         'Color': color,
                         'StripColors': stripColors,
                         'Hold': hold,
@@ -356,7 +358,7 @@ def _prepareCapList(physicalKeys, modifiers, styling, keyboardLayout):
             bandIndex = f"Modifier::{modifier.get('Number')}::Modifier"
             color = ModifierStyles.index(modifier.get('Number') - 101).get('Color')
             faceBandset[cap][bandIndex] = {
-                'Label': f"Modifier-{str(modifier.get('Number') - 100)}",
+                'Label': card_language.text('Modifier-%s') % (modifier.get('Number') - 100),
                 'Color': color, 'StripColors': [], 'Hold': False,
             }
 
@@ -652,7 +654,7 @@ def _writeKeyboardLayout(context, sourceImg, physicalKeys, modifiers, styling, l
     legendY = 1850
     legendYStep = 150
     context.font_size = 32
-    context.text(x=legendX, y=legendY + 60, body='Legend')
+    context.text(x=legendX, y=legendY + 60, body=card_language.text('Legend'))
     legendX += legendXStep
 
     capConfig['capFontSize'] = 24
@@ -666,18 +668,19 @@ def _writeKeyboardLayout(context, sourceImg, physicalKeys, modifiers, styling, l
     capConfig['y'] = legendY
     capConfig['capWidth'] = int(stdcapWidth * 1.2)
     capConfig['capHeight'] = stdcapHeight // 2
+    translate = card_language.category if styling == 'Category' else card_language.group
     for label, style in legendEntries:
-        _drawLegendEntry(context, sourceImg, label, style['Color'], [], False, capConfig)
+        _drawLegendEntry(context, sourceImg, translate(label), style['Color'], [], False, capConfig)
         if (capConfig['x'] + capConfig['capWidth']) > 3800:
             capConfig['x'] = 60 + legendXStep
             capConfig['y'] += legendYStep
 
     modColor = ModifierStyles.index(0).get('Color')
-    _drawLegendEntry(context, sourceImg, 'Modified', 'White', [f'{modColor}'], False, capConfig)
+    _drawLegendEntry(context, sourceImg, card_language.text('Modified'), 'White', [f'{modColor}'], False, capConfig)
     if (capConfig['x'] + capConfig['capWidth']) > 3800:
         capConfig['x'] = 60 + legendXStep
         capConfig['y'] += legendYStep
-    _drawLegendEntry(context, sourceImg, 'Hold', 'White', [], True, capConfig)
+    _drawLegendEntry(context, sourceImg, card_language.text('Hold'), 'White', [], True, capConfig)
 
     # Draw keyboard rows
     capConfig['capWidth'] = stdcapWidth
@@ -702,7 +705,7 @@ def _writeKeyboardLayout(context, sourceImg, physicalKeys, modifiers, styling, l
         context.stroke_color = Color('Black')
         context.fill_color = Color('Black')
         context.font_size = 24
-        context.text(x=50, y=2050, body='No keycaps for: ' + str(unmapped).replace('Key_', '')[1:-1])
+        context.text(x=50, y=2050, body=card_language.text('No keycaps for: ') + str(unmapped).replace('Key_', '')[1:-1])
 
 
 def createKeyboardLayoutImage(physicalKeys, modifiers, layout, config, styling):
@@ -1032,7 +1035,7 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
                     else:
                         style = groupStyles.get('Modifier')
                     texts.append({
-                        'Text': 'Modifier %s' % keyModifier.get('Number'), 
+                        'Text': card_language.modifier(keyModifier.get('Number')), 
                         'Group': 'Modifier', 
                         'Style': style
                     })
@@ -1046,7 +1049,7 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
                             else:
                                 style = groupStyles.get('Modifier')
                             texts.append({
-                                'Text': 'Modifier %s' % keyModifier.get('Number'), 
+                                'Text': card_language.modifier(keyModifier.get('Number')), 
                                 'Group': 'Modifier', 
                                 'Style': style
                             })
@@ -1084,7 +1087,7 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
                                 style = groupStyles.get(control.get('Group'))
                             
                             texts.append({
-                                'Text': control.get('Name'),
+                                'Text': card_language.label(control),
                                 'Group': control.get('Group'),
                                 'Style': style
                             })
@@ -1110,21 +1113,21 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
                                 if styling == 'Modifier':
                                     style = ModifierStyles.index(curModifierNum)
                                     texts.append({
-                                        'Text': control.get('Name'),
+                                        'Text': card_language.label(control),
                                         'Group': 'Modifier',
                                         'Style': style
                                     })
                                 elif styling == 'Category':
                                     style = categoryStyles.get(control.get('Category', 'General'))
                                     texts.append({
-                                        'Text': '%s[%s]' % (control.get('Name'), curModifierNum),
+                                        'Text': '%s[%s]' % (card_language.label(control), curModifierNum),
                                         'Group': control.get('Group'),
                                         'Style': style
                                     })
                                 else:
                                     style = groupStyles.get(control.get('Group'))
                                     texts.append({
-                                        'Text': '%s[%s]' % (control.get('Name'), curModifierNum),
+                                        'Text': '%s[%s]' % (card_language.label(control), curModifierNum),
                                         'Group': control.get('Group'),
                                         'Style': style
                                     })
@@ -1170,7 +1173,7 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
                     else:
                         style = groupStyles.get('Modifier')
                     modifierTexts.append({
-                        'Text': 'Modifier %s' % keyModifier.get('Number'),
+                        'Text': card_language.modifier(keyModifier.get('Number')),
                         'Group': 'Modifier',
                         'Style': style
                     })
@@ -1674,7 +1677,7 @@ def _buildJoyTexts(deviceIds, joyKey, deviceIndex, physicalKeys, modifiers, styl
                 continue
             seen_modifiers.add(number)
             style = ModifierStyles.index(number) if styling == 'Modifier' else groupStyles.get('Modifier')
-            texts.append({'Text': 'Modifier %s' % number, 'Group': 'Modifier', 'Style': style})
+            texts.append({'Text': card_language.modifier(number), 'Group': 'Modifier', 'Style': style})
 
     # Unmodified bindings
     for modifier, bind in pk.get('Binds', {}).items():
@@ -1689,7 +1692,7 @@ def _buildJoyTexts(deviceIds, joyKey, deviceIndex, physicalKeys, modifiers, styl
                 style = categoryStyles.get(control.get('Category')) or categoryStyles['General']
             else:
                 style = groupStyles.get(control.get('Group')) or groupStyles['General']
-            texts.append({'Text': control.get('Name'), 'Group': control.get('Group'), 'Style': style})
+            texts.append({'Text': card_language.label(control), 'Group': control.get('Group'), 'Style': style})
 
     # Modified bindings, in modifier-number order
     for curMod in range(1, 200):
@@ -1708,13 +1711,13 @@ def _buildJoyTexts(deviceIds, joyKey, deviceIndex, physicalKeys, modifiers, styl
                     continue
                 if styling == 'Modifier':
                     style = ModifierStyles.index(curMod)
-                    txt = control.get('Name')
+                    txt = card_language.label(control)
                 elif styling == 'Category':
                     style = categoryStyles.get(control.get('Category')) or categoryStyles['General']
-                    txt = '%s[%s]' % (control.get('Name'), curMod)
+                    txt = '%s[%s]' % (card_language.label(control), curMod)
                 else:
                     style = groupStyles.get(control.get('Group')) or groupStyles['General']
-                    txt = '%s[%s]' % (control.get('Name'), curMod)
+                    txt = '%s[%s]' % (card_language.label(control), curMod)
                 texts.append({'Text': txt, 'Group': control.get('Group'), 'Style': style})
     return texts
 

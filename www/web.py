@@ -19,7 +19,9 @@ from scripts import (
     slugify
 )
 from scripts import database
+import i18n
 from i18n import _
+from scripts import card_language
 
 
 
@@ -138,7 +140,7 @@ def _render_build():
         from scripts import __version__
         www = Path(__file__).resolve().parent
         newest = 0
-        for pattern in ('web.py', 'scripts/*.py', 'res/*.jpg'):
+        for pattern in ('web.py', 'scripts/*.py', 'scripts/card_labels/*.json', 'res/*.jpg'):
             for path in www.glob(pattern):
                 try:
                     newest = max(newest, path.stat().st_mtime_ns)
@@ -148,11 +150,13 @@ def _render_build():
     return _render_build_stamp
 
 
-def _render_signature(xml, display_groups, styling, keyboard_display):
+def _render_signature(xml, display_groups, styling, keyboard_display, card_lang='en'):
     import hashlib
     import json
     mappings, aliases = database.get_render_dependencies()
+    extra = {'card_lang': card_lang} if card_lang != 'en' else {}  # English keeps its signatures
     payload = json.dumps({
+        **extra,
         'cache': _RENDER_CACHE_VERSION,
         'build': _render_build(),
         'source': hashlib.sha256(xml.encode('utf-8')).hexdigest(),
@@ -761,7 +765,8 @@ def show_binds(run_id):
 
     errors = Errors()
     unsupported_devices = []
-    
+    card_lang = 'en'
+
     try:
 
         config = Config(run_id)
@@ -780,6 +785,11 @@ def show_binds(run_id):
             source_missing = False
             with codecs.open(str(binds_path), 'r', 'utf-8') as f:
                 xml = f.read()
+
+        # Language of the card images (scripts/card_language.py). Archived
+        # images of a card whose source is gone exist in English only.
+        card_lang = 'en' if source_missing else i18n.choose_card_language()
+        images = config.forCardLanguage(card_lang)
         
         # Get display options from database, with sensible defaults for legacy configs
         if db_config:
@@ -816,8 +826,8 @@ def show_binds(run_id):
         try:
             signature = _render_signature(
                 xml, display_groups, styling,
-                db_config.get('keyboard_display', 'text') if db_config else 'text')
-            cached = _load_render_cache(config, signature)
+                db_config.get('keyboard_display', 'text') if db_config else 'text', card_lang)
+            cached = _load_render_cache(images, signature)
         except Exception as e:
             logError(f'render cache unavailable for {run_id}: {e}\n')
 
@@ -832,38 +842,39 @@ def show_binds(run_id):
             errors.deviceWarnings = cached['errors'].get('device_warnings', '')
             errors.errors = cached['errors'].get('errors', '')
         elif not source_missing:
-            # Ensure directory exists for image regeneration
-            config.makeDir()
-            # The drawing functions keep any image already on disk, so the
-            # images of a stale render (new release, settings or controller
-            # mappings changed) must go first, or they would be served again.
-            _drop_rendered_images(config)
-            (physical_keys, modifiers, devices) = parseBindings(run_id, xml, display_groups, errors)
+            with card_language.use(card_lang):
+                # Ensure directory exists for image regeneration
+                images.makeDir()
+                # The drawing functions keep any image already on disk, so the
+                # images of a stale render (new release, settings or controller
+                # mappings changed) must go first, or they would be served again.
+                _drop_rendered_images(images)
+                (physical_keys, modifiers, devices) = parseBindings(run_id, xml, display_groups, errors)
 
-            # Data-driven controllers first (same order and reason as generate())
-            dd_created, handled_dd = render_data_driven(physical_keys, modifiers, devices,
-                                                        config, True, styling, errors)
-            data_driven_images.extend(dd_created)
+                # Data-driven controllers first (same order and reason as generate())
+                dd_created, handled_dd = render_data_driven(physical_keys, modifiers, devices,
+                                                            images, True, styling, errors)
+                data_driven_images.extend(dd_created)
 
-            created_images, unsupported_devices = generate_legacy_images(
-                physical_keys, modifiers, devices, config, True, styling,
-                errors.misconfigurationWarnings, handled_dd)
+                created_images, unsupported_devices = generate_legacy_images(
+                    physical_keys, modifiers, devices, images, True, styling,
+                    errors.misconfigurationWarnings, handled_dd)
 
-            if devices.get('Keyboard::0') is not None:
-                keyboard_display = db_config.get('keyboard_display', 'text') if db_config else 'text'
-                layout = _VISUAL_KEYBOARD_LAYOUTS.get(keyboard_display)
-                if layout:
-                    result = createKeyboardLayoutImage(
-                        physical_keys, modifiers, layout, config, styling
-                    )
-                    if result is True:
-                        keyboard_layout_image = True
+                if devices.get('Keyboard::0') is not None:
+                    keyboard_display = db_config.get('keyboard_display', 'text') if db_config else 'text'
+                    layout = _VISUAL_KEYBOARD_LAYOUTS.get(keyboard_display)
+                    if layout:
+                        result = createKeyboardLayoutImage(
+                            physical_keys, modifiers, layout, images, styling
+                        )
+                        if result is True:
+                            keyboard_layout_image = True
+                        else:
+                            appendKeyboardImage(created_images, physical_keys, modifiers, display_groups, images, True)
                     else:
-                        appendKeyboardImage(created_images, physical_keys, modifiers, display_groups, run_id, True)
-                else:
-                    appendKeyboardImage(created_images, physical_keys, modifiers, display_groups, run_id, True)
+                        appendKeyboardImage(created_images, physical_keys, modifiers, display_groups, images, True)
 
-            rendered = True
+                rendered = True
 
         else:
             logError(f"Source missing for {run_id}, checking existing images...")
@@ -902,7 +913,7 @@ def show_binds(run_id):
 
     # Only a complete, error-free render is worth remembering
     if rendered and signature and not errors.errors:
-        _store_render_cache(config, signature, {
+        _store_render_cache(images, signature, {
             'created_images': created_images,
             'data_driven_images': data_driven_images,
             'unsupported_devices': unsupported_devices,
@@ -915,7 +926,9 @@ def show_binds(run_id):
             },
         })
 
-    refcard_url_dynamic = url_for('web.show_binds', run_id=run_id, _external=True)
+    # the shared link shows the card in the language it is displayed in
+    refcard_url_dynamic = url_for('web.show_binds', run_id=run_id, _external=True,
+                                  card=card_lang if card_lang != 'en' else None)
     binds_url_dynamic = url_for('web.serve_config', path=f"{run_id[:2]}/{run_id}.binds", _external=True)
 
     return render_template('refcard.html',
@@ -934,7 +947,12 @@ def show_binds(run_id):
                            refcard_url=refcard_url_dynamic,
                            binds_url=binds_url_dynamic,
                            unsupported_devices=unsupported_devices,
-                           supported_devices=supportedDevices)
+                           supported_devices=supportedDevices,
+                           card_lang=card_lang,
+                           card_languages=i18n.card_languages(),
+                           card_lang_url=i18n.card_lang_url,
+                           card_language_names=i18n.NAMES,
+                           image_dir=run_id[:2] if card_lang == 'en' else f'{run_id[:2]}/{card_lang}')
 
 
 @web_bp.route('/devices')
@@ -1015,7 +1033,7 @@ def show_device(device_name):
                            supported_devices=supportedDevices)
 
 # PDF Generation Helper
-def generate_pdf(run_id, page_format='A4'):
+def generate_pdf(run_id, page_format='A4', card_lang='en'):
     from fpdf import FPDF
     from PIL import Image
     import hashlib
@@ -1024,7 +1042,9 @@ def generate_pdf(run_id, page_format='A4'):
     
     # Use Flask's CONFIGS_FOLDER directly for consistency with serve_config
     configs_folder = Path(current_app.config['CONFIGS_FOLDER'])
-    config_dir = configs_folder / run_id[:2]
+    source_dir = configs_folder / run_id[:2]
+    # a card language keeps its images and PDFs in a subfolder (CardLanguageConfig)
+    config_dir = source_dir if card_lang == 'en' else source_dir / card_lang
     
     pdf_filename = f"{run_id}-{page_format}.pdf"
     pdf_path = config_dir / pdf_filename
@@ -1033,7 +1053,7 @@ def generate_pdf(run_id, page_format='A4'):
     # can be prefixes of one another ('custom-4-2' vs 'custom-4-2-abc'), so
     # drop the images that belong to a longer sibling id.
     search_pattern = f"{run_id}-*.jpg"
-    siblings = [p.stem + '-' for p in config_dir.glob(f"{run_id}-*.binds")]
+    siblings = [p.stem + '-' for p in source_dir.glob(f"{run_id}-*.binds")]
     all_files = [p for p in config_dir.glob(search_pattern)
                  if not any(p.name.startswith(sibling) for sibling in siblings)]
 
@@ -1163,15 +1183,17 @@ def download_pdf(run_id):
     format_type = request.args.get('format', 'A4')
     if format_type not in ['A4', 'Letter']:
         format_type = 'A4'
-        
+    card_lang = i18n.choose_card_language()
+    lang_suffix = '' if card_lang == 'en' else f'-{card_lang}'
+
     try:
-        pdf_path = generate_pdf(run_id, format_type)
+        pdf_path = generate_pdf(run_id, format_type, card_lang)
         if pdf_path and os.path.exists(pdf_path):
              return send_from_directory(
                 os.path.dirname(pdf_path),
                 os.path.basename(pdf_path),
                 as_attachment=True,
-                download_name=f"EDRefCard-{run_id}-{format_type}.pdf"
+                download_name=f"EDRefCard-{run_id}{lang_suffix}-{format_type}.pdf"
             )
         else:
              return render_template('error.html',
