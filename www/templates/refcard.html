@@ -87,7 +87,7 @@
 
         {% if data_driven_images %}
         {% for base in data_driven_images %}
-        <img class="refcard-image lightbox-trigger"
+        <img class="refcard-image lightbox-trigger" data-card="controller"
             src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + base + '.jpg') }}"
             alt="{{ _('Controller reference card') }}" />
         {% endfor %}

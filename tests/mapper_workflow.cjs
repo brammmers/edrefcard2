@@ -53,7 +53,7 @@ async function run() {
   const rowFor = page => page.locator('tr').filter({has:page.locator('code', {hasText:'TEST0001'})});
   const imageHash = async page => {
     await page.goto(base + '/binds/ci-profile');
-    const img = page.locator('img.refcard-image[alt="Controller Reference Card"]');
+    const img = page.locator('img.refcard-image[data-card="controller"]');
     await img.waitFor();
     const response = await page.request.get(await img.getAttribute('src'));
     assert.equal(response.status(), 200);
@@ -186,10 +186,10 @@ async function run() {
     await publicPage.locator('#fileupload').setInputFiles(path.join(state.root,'ci-upload.binds'));
     await publicPage.locator('[name=public]').uncheck();
     await publicPage.getByRole('button',{name:/^Generate/}).click();
-    await publicPage.locator('img.refcard-image[alt="Controller Reference Card"]').waitFor();
+    await publicPage.locator('img.refcard-image[data-card="controller"]').waitFor();
     check('Fresh .binds upload renders the published controller');
     await publicPage.reload();
-    await publicPage.locator('img.refcard-image[alt="Controller Reference Card"]').waitFor();
+    await publicPage.locator('img.refcard-image[data-card="controller"]').waitFor();
     check('Uploaded card reopens successfully');
     const api = await publicPage.request.post(base + '/api/v1/generate', {multipart:{
       bindings:{name:'ci-api.binds',mimeType:'application/xml',
@@ -201,7 +201,7 @@ async function run() {
     assert.equal(generated.images_created.length,1);
     assert.deepEqual(generated.unsupported_devices,[]);
     await publicPage.goto(generated.url);
-    await publicPage.locator('img.refcard-image[alt="Controller Reference Card"]').waitFor();
+    await publicPage.locator('img.refcard-image[data-card="controller"]').waitFor();
     check('API generation and saved-card reopening use the same published controller');
     check('No browser JavaScript errors', errors.length===0);
     check('No unexpected page HTTP 5xx responses', serverErrors.length===0);
