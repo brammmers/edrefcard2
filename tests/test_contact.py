@@ -119,6 +119,15 @@ class ContactTests(unittest.TestCase):
         self.assertEqual(msg['Subject'], '[EDRefCard] Missing controller')
         self.assertNotIn('/binds/', msg.get_content())
 
+    def test_french_visitor_reads_french_and_the_mail_stays_english(self):
+        with patch.dict(os.environ, {'I18N_LANGUAGES': 'en,de,fr'}):
+            page = self.post(email='nope', headers={**ORIGIN, 'Accept-Language': 'fr-FR'})
+            self.assertIn('ne semble pas valide', page.get_data(as_text=True))
+            self.post(headers={**ORIGIN, 'Accept-Language': 'fr-FR'})
+        msg = self.sent()
+        self.assertEqual(msg['Subject'], '[EDRefCard] Missing controller (custom-4-2-s8j5)')
+        self.assertIn('Language: fr', msg.get_content())
+
     def test_pasted_card_link_is_reduced_to_its_reference(self):
         self.post(card='https://edrefcard.info/binds/custom-4-2-s8j5?x=1')
         self.assertIn('(custom-4-2-s8j5)', self.sent()['Subject'])

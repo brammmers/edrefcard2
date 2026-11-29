@@ -63,7 +63,12 @@
       <h2><span class="n">01</span>{{ _('Load your bindings') }}</h2>
       <p class="sub">{% trans %}Your custom <b>.binds</b> file, straight from the game folder.{% endtrans %}</p>
       <div class="drop-wrap">
-        <label for="fileupload" class="drop cham" id="dropZone">
+        <label for="fileupload" class="drop cham" id="dropZone"
+               data-msg-type="{{ _('Invalid file type. Please select a .binds file.') }}"
+               data-msg-size="{{ _('File too large. Maximum size is 500KB.') }}"
+               data-msg-ready="{{ _('Ready to upload') }}"
+               data-msg-unnamed="{{ _('Custom / Unnamed') }}"
+               data-msg-preset="{{ _('Preset detected') }}">
           <span class="in"></span>
           <span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span>
           <svg class="ret" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="3" fill="currentColor"/><path d="M32 4v12M32 48v12M4 32h12M48 32h12"/></svg>

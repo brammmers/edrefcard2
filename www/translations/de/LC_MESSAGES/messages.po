@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:08+0100\n"
+"POT-Creation-Date: 2026-11-29 11:18+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -14,6 +14,146 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+msgid "Please choose what your message is about."
+msgstr "Bitte wähle, worum es geht."
+
+msgid "This email address does not look valid. Leave it empty if you do not want a reply."
+msgstr "Diese E-Mail-Adresse scheint ungültig zu sein. Lass das Feld leer, wenn du keine Antwort möchtest."
+
+msgid ""
+"This is not a card reference: only letters, digits, \"-\" and \"_\", for example custom-4-2-s8j5."
+" Leave it empty if you have no card."
+msgstr ""
+"Das ist keine Kartenreferenz: nur Buchstaben, Ziffern, „-“ und „_“, zum Beispiel custom-4-2-s8j5."
+" Lass das Feld leer, wenn du keine Karte hast."
+
+msgid "Please write a message (a few words at least)."
+msgstr "Bitte schreib eine Nachricht (wenigstens ein paar Worte)."
+
+#, python-format
+msgid "Your message is too long (%(length)s characters, %(max)s at most)."
+msgstr "Deine Nachricht ist zu lang (%(length)s Zeichen, höchstens %(max)s)."
+
+msgid "This form has expired. Please send it again."
+msgstr "Dieses Formular ist abgelaufen. Bitte sende es erneut."
+
+msgid "That was very quick. Please check your message and send it again."
+msgstr "Das ging sehr schnell. Bitte prüfe deine Nachricht und sende sie erneut."
+
+msgid "Your message could not be sent right now. Please try again later, or post it on the forum thread."
+msgstr ""
+"Deine Nachricht konnte gerade nicht gesendet werden. Bitte versuche es später noch einmal oder "
+"poste sie im Forum-Thread."
+
+msgid "Unknown controller detected"
+msgstr "Unbekannter Controller erkannt"
+
+#, python-format
+msgid ""
+"You have a device that is not supported at this time. Please report it with the link below (your "
+"card reference \"%(ref)s\" is filled in for you) and we will attempt to add support for it."
+msgstr ""
+"Eines deiner Geräte wird derzeit nicht unterstützt. Bitte melde es über den Link unten (deine "
+"Kartenreferenz „%(ref)s“ ist schon eingetragen), dann versuchen wir, es zu ergänzen."
+
+msgid "Incomplete controller card:"
+msgstr "Unvollständige Controller-Karte:"
+
+#, python-format
+msgid ""
+"%(device)s has bound inputs not covered by its template: %(inputs)s. These commands are missing "
+"from the card. Please report this configuration reference."
+msgstr ""
+"%(device)s hat belegte Eingaben, die seine Vorlage nicht abdeckt: %(inputs)s. Diese Befehle "
+"fehlen auf der Karte. Bitte melde diese Konfigurationsreferenz."
+
+msgid "Virtual Warthog device detected"
+msgstr "Virtuelles Warthog-Gerät erkannt"
+
+msgid ""
+"This bindings file refers to a combined virtual Warthog device, commonly created by Thrustmaster "
+"TARGET. This does not establish which software is currently running. If controls are missing, "
+"check the virtual-device mapping and the in-game bindings."
+msgstr ""
+"Diese Belegungsdatei verweist auf ein kombiniertes virtuelles Warthog-Gerät, wie es meist "
+"Thrustmaster TARGET anlegt. Daraus lässt sich nicht ablesen, welche Software gerade läuft. Wenn "
+"Befehle fehlen, prüfe die Zuordnung des virtuellen Geräts und die Belegung im Spiel."
+
+msgid "System Error"
+msgstr "Systemfehler"
+
+msgid "Unexpected System Error"
+msgstr "Unerwarteter Systemfehler"
+
+msgid "An unexpected error occurred while processing your request. Please try again later."
+msgstr ""
+"Bei der Bearbeitung deiner Anfrage ist ein unerwarteter Fehler aufgetreten. Bitte versuche es "
+"später noch einmal."
+
+msgid "The file supplied does not have any bindings for a supported controller or keyboard."
+msgstr "Die Datei enthält keine Belegung für einen unterstützten Controller oder eine Tastatur."
+
+msgid "Source file missing."
+msgstr "Quelldatei fehlt."
+
+msgid ""
+"The .binds file for this configuration is missing from the server. Showing archived images if "
+"available."
+msgstr ""
+"Die .binds-Datei dieser Konfiguration fehlt auf dem Server. Angezeigt werden archivierte Bilder, "
+"falls vorhanden."
+
+msgid "Configuration not found"
+msgstr "Konfiguration nicht gefunden"
+
+#, python-format
+msgid "Configuration \"%(ref)s\" not found"
+msgstr "Konfiguration „%(ref)s“ nicht gefunden"
+
+msgid "That is not a valid description. Leading punctuation is not allowed."
+msgstr "Das ist keine gültige Beschreibung. Satzzeichen am Anfang sind nicht erlaubt."
+
+msgid "No bindings file supplied; please go back and select your binds file as per the instructions."
+msgstr ""
+"Keine Belegungsdatei übermittelt. Bitte geh zurück und wähle deine .binds-Datei wie beschrieben "
+"aus."
+
+msgid "Only .binds files are allowed"
+msgstr "Nur .binds-Dateien sind erlaubt"
+
+msgid "File too large. Maximum size is 500KB"
+msgstr "Datei zu groß. Höchstens 500 KB"
+
+msgid "Invalid XML structure detected"
+msgstr "Ungültige XML-Struktur erkannt"
+
+msgid "Invalid file encoding. UTF-8 required"
+msgstr "Ungültige Kodierung. UTF-8 erforderlich"
+
+msgid "File validation failed"
+msgstr "Prüfung der Datei fehlgeschlagen"
+
+#, python-format
+msgid "Configuration \"%(ref)s\" invalid"
+msgstr "Konfiguration „%(ref)s“ ungültig"
+
+#, python-format
+msgid "%(device)s is not a supported controller."
+msgstr "%(device)s ist kein unterstützter Controller."
+
+#, python-format
+msgid "%(device)s does not have a visual layout yet."
+msgstr "Für %(device)s gibt es noch kein Layout."
+
+msgid "No images found to generate PDF"
+msgstr "Keine Bilder für das PDF gefunden"
+
+msgid "Open the reference card page first, then retry."
+msgstr "Öffne zuerst die Seite der Referenzkarte und versuche es dann erneut."
+
+msgid "Error generating PDF"
+msgstr "Fehler beim Erstellen des PDF"
 
 msgid "Language"
 msgstr "Sprache"
@@ -42,14 +182,101 @@ msgstr "Kontakt"
 msgid "Privacy Policy & Legal Notice"
 msgstr "Datenschutz & Impressum"
 
+msgid "Contact - EDRefCard"
+msgstr "Kontakt - EDRefCard"
+
+msgid "A missing controller, a wrong card, anything else: write to the maintainers"
+msgstr "Ein fehlender Controller, eine falsche Karte oder etwas anderes: schreib den Betreuern"
+
+msgid "Return to homepage"
+msgstr "Zurück zur Startseite"
+
+msgid "Message sent, thank you."
+msgstr "Nachricht gesendet, danke."
+
+msgid "We read every message. If you left an address, we will reply by email."
+msgstr "Wir lesen jede Nachricht. Wenn du eine Adresse angegeben hast, antworten wir per E-Mail."
+
+msgid "Back to the home page"
+msgstr "Zurück zur Startseite"
+
+msgid "The contact form is unavailable at the moment."
+msgstr "Das Kontaktformular ist gerade nicht verfügbar."
+
+#, python-format
+msgid ""
+"Please post your message on <a href=\"%(forum)s\">the thread on the official Elite: Dangerous "
+"forums</a> instead."
+msgstr ""
+"Bitte poste deine Nachricht stattdessen im <a href=\"%(forum)s\">Thread im offiziellen Elite-"
+"Dangerous-Forum</a>."
+
+msgid "Some fields need a correction: see the message in red below."
+msgstr "Einige Felder müssen korrigiert werden: siehe die rote Meldung unten."
+
+msgid "One field needs a correction: see the message in red below."
+msgstr "Ein Feld muss korrigiert werden: siehe die rote Meldung unten."
+
+msgid "What is it about?"
+msgstr "Worum geht es?"
+
+msgid "Choose…"
+msgstr "Auswählen …"
+
+msgid "Missing controller"
+msgstr "Fehlender Controller"
+
+msgid "Wrong card"
+msgstr "Falsche Karte"
+
+msgid "Other"
+msgstr "Sonstiges"
+
+msgid "Card reference"
+msgstr "Kartenreferenz"
+
+msgid "(optional)"
+msgstr "(optional)"
+
+msgid ""
+"The end of your card's address (edrefcard.info/binds/<strong>custom-4-2-s8j5</strong>). With it "
+"we can read your bindings file and your controller's hardware IDs, so there is nothing to attach."
+msgstr ""
+"Das Ende der Adresse deiner Karte (edrefcard.info/binds/<strong>custom-4-2-s8j5</strong>). Damit "
+"können wir deine Belegungsdatei und die Hardware-IDs deines Controllers lesen, du musst also "
+"nichts anhängen."
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Which controller, what looks wrong on the card, what you expected…"
+msgstr "Welcher Controller, was auf der Karte falsch aussieht, was du erwartet hast …"
+
+msgid "Your email"
+msgstr "Deine E-Mail-Adresse"
+
+msgid "(optional, only if you want a reply)"
+msgstr "(optional, nur wenn du eine Antwort möchtest)"
+
+msgid "Leave this field empty"
+msgstr "Dieses Feld leer lassen"
+
+msgid "Send message"
+msgstr "Nachricht senden"
+
+#, python-format
+msgid ""
+"Your message, your address and your IP address go to the maintainers' mailbox and are only used "
+"to answer you. See the <a href=\"%(privacy)s\">privacy policy</a>."
+msgstr ""
+"Deine Nachricht, deine Adresse und deine IP-Adresse gehen an das Postfach der Betreuer und dienen"
+" nur dazu, dir zu antworten. Siehe die <a href=\"%(privacy)s\">Datenschutzerklärung</a>."
+
 msgid "EDRefCard - Supported Devices"
 msgstr "EDRefCard - Unterstützte Geräte"
 
 msgid "Supported Devices"
 msgstr "Unterstützte Geräte"
-
-msgid "Return to homepage"
-msgstr "Zurück zur Startseite"
 
 msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
 msgstr "<strong>Neu hinzugefügt</strong> (von der Community mit der neuen Engine erfasst):"
@@ -125,6 +352,21 @@ msgstr "Belegung laden"
 
 msgid "Your custom <b>.binds</b> file, straight from the game folder."
 msgstr "Deine eigene <b>.binds</b>-Datei, direkt aus dem Spielordner."
+
+msgid "Invalid file type. Please select a .binds file."
+msgstr "Ungültiger Dateityp. Bitte wähle eine .binds-Datei."
+
+msgid "File too large. Maximum size is 500KB."
+msgstr "Datei zu groß. Höchstens 500 KB."
+
+msgid "Ready to upload"
+msgstr "Bereit zum Hochladen"
+
+msgid "Custom / Unnamed"
+msgstr "Eigene / ohne Namen"
+
+msgid "Preset detected"
+msgstr "Preset erkannt"
 
 msgid "Drop your .binds file"
 msgstr "Zieh deine .binds-Datei hierher"
@@ -344,6 +586,194 @@ msgstr "Wir führen gerade geplante Wartungsarbeiten durch. Der Dienst ist in K�
 
 msgid "Maintenance in progress..."
 msgstr "Wartung läuft …"
+
+msgid "Privacy Policy & Legal Notice - EDRefCard"
+msgstr "Datenschutz & Impressum - EDRefCard"
+
+msgid "Information about data processing and hosting"
+msgstr "Informationen zur Datenverarbeitung und zum Hosting"
+
+msgid "Legal Notice (Mentions Légales)"
+msgstr "Impressum (Mentions Légales)"
+
+msgid ""
+"In accordance with the French law \"Loi pour la Confiance dans l'Économie Numérique\" (LCEN) for "
+"private, non-commercial individuals, the publisher of this website has chosen to remain "
+"anonymous. The contact details of the publisher have been securely communicated to the hosting "
+"provider."
+msgstr ""
+"Gemäß dem französischen Gesetz „Loi pour la Confiance dans l’Économie Numérique“ (LCEN) für "
+"Privatpersonen ohne kommerzielle Absicht hat der Herausgeber dieser Website entschieden, anonym "
+"zu bleiben. Seine Kontaktdaten wurden dem Hosting-Anbieter auf sicherem Weg mitgeteilt."
+
+msgid "Website Hosting Provider:"
+msgstr "Hosting-Anbieter der Website:"
+
+msgid "Germany"
+msgstr "Deutschland"
+
+msgid "Privacy Policy (GDPR Compliance)"
+msgstr "Datenschutzerklärung (DSGVO)"
+
+msgid ""
+"This website is a free, community-driven tool provided without any commercial interest. We are "
+"committed to minimizing data collection to respect your privacy."
+msgstr ""
+"Diese Website ist ein kostenloses, von der Community getragenes Werkzeug ohne kommerzielles "
+"Interesse. Wir erheben so wenige Daten wie möglich, um deine Privatsphäre zu schützen."
+
+msgid "1. What data do we collect?"
+msgstr "1. Welche Daten erheben wir?"
+
+msgid ""
+"<strong>Absolutely no personal identifying information is collected, stored, or "
+"processed</strong> beyond what is strictly necessary for the technical operation of the service "
+"and security, and what you choose to send us through the contact form (see section 3)."
+msgstr ""
+"<strong>Es werden keinerlei personenbezogene Daten erhoben, gespeichert oder "
+"verarbeitet</strong>, außer dem, was für den technischen Betrieb und die Sicherheit des Dienstes "
+"unbedingt nötig ist, und dem, was du uns über das Kontaktformular schickst (siehe Abschnitt 3)."
+
+msgid ""
+"<strong>No tracking:</strong> We do not use Google Analytics, tracking pixels, or any third-party"
+" marketing tools."
+msgstr ""
+"<strong>Kein Tracking:</strong> Wir nutzen weder Google Analytics noch Tracking-Pixel oder andere"
+" Marketing-Werkzeuge von Dritten."
+
+msgid "<strong>No cookies:</strong> We do not set any tracking cookies on your device."
+msgstr "<strong>Keine Cookies:</strong> Wir setzen keine Tracking-Cookies auf deinem Gerät."
+
+msgid ""
+"If you pick a language at the bottom of a page, a single functional cookie named "
+"<code>lang</code> remembers that choice for a year. It holds nothing else."
+msgstr ""
+"Wenn du unten auf einer Seite eine Sprache wählst, merkt sich ein einziges funktionales Cookie "
+"namens <code>lang</code> diese Wahl für ein Jahr. Es enthält nichts anderes."
+
+msgid ""
+"<strong>Uploaded files:</strong> The <code>.binds</code> files you upload are parsed to generate "
+"reference cards and do not intrinsically contain personal data. By uploading them, you agree to "
+"make the configurations publicly accessible on this site and its API. <em>Please ensure you do "
+"not manually write personal data into your bindings descriptions.</em>"
+msgstr ""
+"<strong>Hochgeladene Dateien:</strong> Die <code>.binds</code>-Dateien, die du hochlädst, werden "
+"ausgewertet, um Referenzkarten zu erstellen, und enthalten an sich keine personenbezogenen Daten."
+" Mit dem Hochladen erklärst du dich damit einverstanden, dass die Konfigurationen auf dieser "
+"Website und über ihre API öffentlich zugänglich sind. <em>Bitte schreib keine personenbezogenen "
+"Daten in die Beschreibung deiner Belegung.</em>"
+
+msgid "2. Server Logs and IP Addresses"
+msgstr "2. Server-Logs und IP-Adressen"
+
+msgid ""
+"Like all web servers, our infrastructure temporarily logs connection data (including IP "
+"addresses, browser User-Agent, and requested URLs) in server access logs."
+msgstr ""
+"Wie jeder Webserver speichert unsere Infrastruktur vorübergehend Verbindungsdaten (darunter IP-"
+"Adressen, den User-Agent des Browsers und die aufgerufenen Adressen) in Zugriffsprotokollen."
+
+msgid ""
+"This processing is based on <strong>Legitimate Interest (Article 6(1)(f) GDPR)</strong> for the "
+"sole purposes of:"
+msgstr ""
+"Diese Verarbeitung beruht auf dem <strong>berechtigten Interesse (Art. 6 Abs. 1 lit. f "
+"DSGVO)</strong> und dient ausschließlich folgenden Zwecken:"
+
+msgid "Ensuring the security and availability of the infrastructure."
+msgstr "Sicherheit und Verfügbarkeit der Infrastruktur gewährleisten."
+
+msgid ""
+"Preventing abuse through rate limiting (e.g., preventing automated spamming or brute-force "
+"attacks)."
+msgstr ""
+"Missbrauch durch Begrenzung der Anfragen verhindern (zum Beispiel automatisierten Spam oder "
+"Brute-Force-Angriffe)."
+
+msgid "Troubleshooting technical errors."
+msgstr "Technische Fehler beheben."
+
+msgid ""
+"These temporary logs are not shared with any third party and are automatically rotated and "
+"deleted after a short period."
+msgstr ""
+"Diese vorübergehenden Protokolle werden nicht an Dritte weitergegeben und nach kurzer Zeit "
+"automatisch rotiert und gelöscht."
+
+msgid "3. Contact Form"
+msgstr "3. Kontaktformular"
+
+#, python-format
+msgid ""
+"When you write to us through the <a href=\"%(contact)s\">contact form</a>, we receive by email "
+"your message, the card reference if you give one, your email address if you choose to give it (it"
+" is optional), and your IP address and browser User-Agent (to fight spam and abuse)."
+msgstr ""
+"Wenn du uns über das <a href=\"%(contact)s\">Kontaktformular</a> schreibst, erhalten wir per "
+"E-Mail deine Nachricht, die Kartenreferenz, falls du eine angibst, deine E-Mail-Adresse, falls du"
+" sie angibst (sie ist freiwillig), sowie deine IP-Adresse und den User-Agent deines Browsers "
+"(gegen Spam und Missbrauch)."
+
+msgid ""
+"<strong>Purpose:</strong> answering your message and fixing the problem you report (for example "
+"adding support for your controller). Nothing else: no newsletter, no profiling, no sharing with "
+"third parties."
+msgstr ""
+"<strong>Zweck:</strong> deine Nachricht beantworten und das gemeldete Problem beheben (zum "
+"Beispiel deinen Controller ergänzen). Sonst nichts: kein Newsletter, kein Profiling, keine "
+"Weitergabe an Dritte."
+
+msgid ""
+"<strong>Storage:</strong> the message is only kept in the maintainers' mailboxes. It is not "
+"stored in the website's database."
+msgstr ""
+"<strong>Speicherung:</strong> Die Nachricht liegt nur in den Postfächern der Betreuer. Sie wird "
+"nicht in der Datenbank der Website gespeichert."
+
+msgid ""
+"<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR), and your consent for "
+"the optional email address."
+msgstr ""
+"<strong>Rechtsgrundlage:</strong> berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO) sowie deine"
+" Einwilligung für die freiwillige E-Mail-Adresse."
+
+msgid ""
+"<strong>Retention:</strong> as long as needed to handle your request; you can ask for its "
+"deletion at any time through the same form."
+msgstr ""
+"<strong>Aufbewahrung:</strong> so lange, wie es für deine Anfrage nötig ist. Du kannst jederzeit "
+"über dasselbe Formular die Löschung verlangen."
+
+msgid "4. Your Rights"
+msgstr "4. Deine Rechte"
+
+msgid ""
+"Under the General Data Protection Regulation (GDPR), you have the right to access, rectify, or "
+"erase any personal data concerning you. However, since we do not require account creation and do "
+"not associate uploaded configurations with identifiable individuals (we do not collect names, and"
+" an email address only when you give one in the contact form), we generally cannot identify which"
+" data belongs to you."
+msgstr ""
+"Nach der Datenschutz-Grundverordnung (DSGVO) hast du das Recht auf Auskunft, Berichtigung und "
+"Löschung der personenbezogenen Daten, die dich betreffen. Da wir jedoch kein Konto verlangen und "
+"hochgeladene Konfigurationen keiner bestimmbaren Person zuordnen (wir erheben keine Namen und "
+"eine E-Mail-Adresse nur, wenn du sie im Kontaktformular angibst), können wir in der Regel nicht "
+"feststellen, welche Daten zu dir gehören."
+
+#, python-format
+msgid ""
+"If you wish to have a configuration you uploaded removed, please contact the administrators "
+"through the <a href=\"%(contact)s\">contact form</a> or the community forums linked in the "
+"footer, providing the unique 6-character ID of the configuration to prove it is the one you wish "
+"to delete."
+msgstr ""
+"Wenn du eine hochgeladene Konfiguration entfernen lassen möchtest, wende dich über das <a "
+"href=\"%(contact)s\">Kontaktformular</a> oder das im Seitenfuß verlinkte Community-Forum an die "
+"Administratoren und gib die eindeutige, sechsstellige ID der Konfiguration an, um zu zeigen, dass"
+" es die ist, die du löschen lassen willst."
+
+msgid "Return to Home"
+msgstr "Zurück zur Startseite"
 
 msgid "EDRefCard - Reference Card"
 msgstr "EDRefCard - Referenzkarte"

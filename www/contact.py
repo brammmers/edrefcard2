@@ -25,7 +25,9 @@ from flask import (Blueprint, abort, current_app, redirect, render_template,
 from flask_limiter.util import get_remote_address
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
+import i18n
 from extensions import limiter
+from i18n import _
 
 contact_bp = Blueprint('contact', __name__)
 
@@ -84,7 +86,7 @@ def form_token():
 def form_age(token):
     """Seconds since the token was issued, or None when it is invalid or stale."""
     try:
-        _, issued = _serializer().loads(token or '', max_age=MAX_FORM_AGE, return_timestamp=True)
+        _payload, issued = _serializer().loads(token or '', max_age=MAX_FORM_AGE, return_timestamp=True)
     except BadSignature:  # also covers SignatureExpired
         return None
     return time.time() - issued.timestamp()
@@ -118,9 +120,9 @@ def validate(form):
     }
     errors = {}
     if values['subject'] not in SUBJECTS:
-        errors['subject'] = 'Please choose what your message is about.'
+        errors['subject'] = _('Please choose what your message is about.')
     if values['email'] and not valid_email(values['email']):
-        errors['email'] = 'This email address does not look valid. Leave it empty if you do not want a reply.'
+        errors['email'] = _('This email address does not look valid. Leave it empty if you do not want a reply.')
 
     if values['card']:
         # Accept a pasted card link as well as the bare reference.
@@ -128,13 +130,13 @@ def validate(form):
         if match:
             values['card'] = match.group(1)
         if not valid_card(values['card']):
-            errors['card'] = ('This is not a card reference: only letters, digits, "-" and "_", '
-                              'for example custom-4-2-s8j5. Leave it empty if you have no card.')
+            errors['card'] = _('This is not a card reference: only letters, digits, "-" and "_", '
+                               'for example custom-4-2-s8j5. Leave it empty if you have no card.')
     if len(values['message']) < MESSAGE_MIN:
-        errors['message'] = 'Please write a message (a few words at least).'
+        errors['message'] = _('Please write a message (a few words at least).')
     elif len(values['message']) > MESSAGE_MAX:
-        errors['message'] = (f'Your message is too long ({len(values["message"])} characters, '
-                             f'{MESSAGE_MAX} at most).')
+        errors['message'] = _('Your message is too long (%(length)s characters, %(max)s at most).',
+                              length=len(values['message']), max=MESSAGE_MAX)
     return values, errors
 
 
@@ -154,6 +156,7 @@ def build_message(values, settings, ip, user_agent):
     lines = [
         f'Subject: {SUBJECTS[values["subject"]]}',
         f'Reply to: {values["email"] or "(no address given)"}',
+        f'Language: {i18n.current()}',
     ]
     if values['card']:
         lines.append(f'Card: {CARD_URL.format(values["card"])}')
@@ -222,9 +225,9 @@ def contact_form():
 
     age = form_age(request.form.get('token'))
     if age is None:
-        errors['form'] = 'This form has expired. Please send it again.'
+        errors['form'] = _('This form has expired. Please send it again.')
     elif age < MIN_FILL_SECONDS:
-        errors['form'] = 'That was very quick. Please check your message and send it again.'
+        errors['form'] = _('That was very quick. Please check your message and send it again.')
 
 
     if errors:
@@ -237,8 +240,8 @@ def contact_form():
         send_message(msg, settings)
     except Exception as e:  # never echo the server's reply: it may quote credentials
         _log(f'contact: cannot send mail ({type(e).__name__})\n')
-        errors = {'form': 'Your message could not be sent right now. Please try again later, '
-                          'or post it on the forum thread.'}
+        errors = {'form': _('Your message could not be sent right now. Please try again later, '
+                            'or post it on the forum thread.')}
         return render_template('contact.html', values=values, errors=errors, sent=False,
                                token=form_token(), **context), 502
     return redirect(url_for('contact.contact_form', sent=1))

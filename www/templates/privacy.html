@@ -1,81 +1,95 @@
 {% extends "base.html" %}
 
-{% block title %}Privacy Policy & Legal Notice - EDRefCard{% endblock %}
+{% block title %}{{ _('Privacy Policy & Legal Notice - EDRefCard') }}{% endblock %}
 
 {% block content %}
 <div id="container">
     <div id="banner">
-        <h1>Privacy Policy & Legal Notice</h1>
-        <p class="text-muted">Information about data processing and hosting</p>
-        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="Return to homepage">✕</a>
+        <h1>{{ _('Privacy Policy & Legal Notice') }}</h1>
+        <p class="text-muted">{{ _('Information about data processing and hosting') }}</p>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
     </div>
 
     <div id="content" class="text-left" style="max-width: 800px; margin: 0 auto; line-height: 1.6;">
         <div class="form-section">
-            <h2>⚖️ Legal Notice (Mentions Légales)</h2>
+            <h2>⚖️ {{ _('Legal Notice (Mentions Légales)') }}</h2>
             <p>
+                {% trans trimmed %}
                 In accordance with the French law "Loi pour la Confiance dans l'Économie Numérique" (LCEN) for private, non-commercial individuals, the publisher of this website has chosen to remain anonymous. The contact details of the publisher have been securely communicated to the hosting provider.
+                {% endtrans %}
             </p>
             <p>
-                <strong>Website Hosting Provider:</strong><br>
+                <strong>{{ _('Website Hosting Provider:') }}</strong><br>
                 Hetzner Online GmbH<br>
                 Industriestr. 25<br>
                 91710 Gunzenhausen<br>
-                Germany<br>
+                {{ _('Germany') }}<br>
                 <a href="https://www.hetzner.com">https://www.hetzner.com</a>
             </p>
         </div>
 
         <div class="form-section">
-            <h2>🔒 Privacy Policy (GDPR Compliance)</h2>
+            <h2>🔒 {{ _('Privacy Policy (GDPR Compliance)') }}</h2>
             <p>
+                {% trans trimmed %}
                 This website is a free, community-driven tool provided without any commercial interest. We are committed to minimizing data collection to respect your privacy.
+                {% endtrans %}
             </p>
 
-            <h3>1. What data do we collect?</h3>
-            <p><strong>Absolutely no personal identifying information is collected, stored, or processed</strong> beyond what is strictly necessary for the technical operation of the service and security, and what you choose to send us through the contact form (see section 3).</p>
+            <h3>{{ _('1. What data do we collect?') }}</h3>
+            <p>{% trans trimmed %}<strong>Absolutely no personal identifying information is collected, stored, or processed</strong> beyond what is strictly necessary for the technical operation of the service and security, and what you choose to send us through the contact form (see section 3).{% endtrans %}</p>
             <ul>
-                <li><strong>No tracking:</strong> We do not use Google Analytics, tracking pixels, or any third-party marketing tools.</li>
-                <li><strong>No cookies:</strong> We do not set any tracking cookies on your device.</li>
-                <li><strong>Uploaded files:</strong> The <code>.binds</code> files you upload are parsed to generate reference cards and do not intrinsically contain personal data. By uploading them, you agree to make the configurations publicly accessible on this site and its API. <em>Please ensure you do not manually write personal data into your bindings descriptions.</em></li>
+                <li>{% trans trimmed %}<strong>No tracking:</strong> We do not use Google Analytics, tracking pixels, or any third-party marketing tools.{% endtrans %}</li>
+                <li>{% trans trimmed %}<strong>No cookies:</strong> We do not set any tracking cookies on your device.{% endtrans %}{% if languages %} {% trans trimmed %}If you pick a language at the bottom of a page, a single functional cookie named <code>lang</code> remembers that choice for a year. It holds nothing else.{% endtrans %}{% endif %}</li>
+                <li>{% trans trimmed %}<strong>Uploaded files:</strong> The <code>.binds</code> files you upload are parsed to generate reference cards and do not intrinsically contain personal data. By uploading them, you agree to make the configurations publicly accessible on this site and its API. <em>Please ensure you do not manually write personal data into your bindings descriptions.</em>{% endtrans %}</li>
             </ul>
 
-            <h3>2. Server Logs and IP Addresses</h3>
+            <h3>{{ _('2. Server Logs and IP Addresses') }}</h3>
             <p>
+                {% trans trimmed %}
                 Like all web servers, our infrastructure temporarily logs connection data (including IP addresses, browser User-Agent, and requested URLs) in server access logs.
+                {% endtrans %}
             </p>
             <p>
+                {% trans trimmed %}
                 This processing is based on <strong>Legitimate Interest (Article 6(1)(f) GDPR)</strong> for the sole purposes of:
+                {% endtrans %}
             </p>
             <ul>
-                <li>Ensuring the security and availability of the infrastructure.</li>
-                <li>Preventing abuse through rate limiting (e.g., preventing automated spamming or brute-force attacks).</li>
-                <li>Troubleshooting technical errors.</li>
+                <li>{{ _('Ensuring the security and availability of the infrastructure.') }}</li>
+                <li>{{ _('Preventing abuse through rate limiting (e.g., preventing automated spamming or brute-force attacks).') }}</li>
+                <li>{{ _('Troubleshooting technical errors.') }}</li>
             </ul>
-            <p>These temporary logs are not shared with any third party and are automatically rotated and deleted after a short period.</p>
+            <p>{{ _('These temporary logs are not shared with any third party and are automatically rotated and deleted after a short period.') }}</p>
 
-            <h3>3. Contact Form</h3>
+            <h3>{{ _('3. Contact Form') }}</h3>
             <p>
-                When you write to us through the <a href="{{ url_for('contact.contact_form') }}">contact form</a>, we receive by email your message, the card reference if you give one, your email address if you choose to give it (it is optional), and your IP address and browser User-Agent (to fight spam and abuse).
+                {% trans trimmed contact=url_for('contact.contact_form') %}
+                When you write to us through the <a href="{{ contact }}">contact form</a>, we receive by email your message, the card reference if you give one, your email address if you choose to give it (it is optional), and your IP address and browser User-Agent (to fight spam and abuse).
+                {% endtrans %}
             </p>
             <ul>
-                <li><strong>Purpose:</strong> answering your message and fixing the problem you report (for example adding support for your controller). Nothing else: no newsletter, no profiling, no sharing with third parties.</li>
-                <li><strong>Storage:</strong> the message is only kept in the maintainers' mailboxes. It is not stored in the website's database.</li>
-                <li><strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR), and your consent for the optional email address.</li>
-                <li><strong>Retention:</strong> as long as needed to handle your request; you can ask for its deletion at any time through the same form.</li>
+                <li>{% trans trimmed %}<strong>Purpose:</strong> answering your message and fixing the problem you report (for example adding support for your controller). Nothing else: no newsletter, no profiling, no sharing with third parties.{% endtrans %}</li>
+                <li>{% trans trimmed %}<strong>Storage:</strong> the message is only kept in the maintainers' mailboxes. It is not stored in the website's database.{% endtrans %}</li>
+                <li>{% trans trimmed %}<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR), and your consent for the optional email address.{% endtrans %}</li>
+                <li>{% trans trimmed %}<strong>Retention:</strong> as long as needed to handle your request; you can ask for its deletion at any time through the same form.{% endtrans %}</li>
             </ul>
 
-            <h3>4. Your Rights</h3>
+            <h3>{{ _('4. Your Rights') }}</h3>
             <p>
+                {% trans trimmed %}
                 Under the General Data Protection Regulation (GDPR), you have the right to access, rectify, or erase any personal data concerning you. However, since we do not require account creation and do not associate uploaded configurations with identifiable individuals (we do not collect names, and an email address only when you give one in the contact form), we generally cannot identify which data belongs to you.
+                {% endtrans %}
             </p>
             <p>
-                If you wish to have a configuration you uploaded removed, please contact the administrators through the <a href="{{ url_for('contact.contact_form') }}">contact form</a> or the community forums linked in the footer, providing the unique 6-character ID of the configuration to prove it is the one you wish to delete.
+                {% trans trimmed contact=url_for('contact.contact_form') %}
+                If you wish to have a configuration you uploaded removed, please contact the administrators through the <a href="{{ contact }}">contact form</a> or the community forums linked in the footer, providing the unique 6-character ID of the configuration to prove it is the one you wish to delete.
+                {% endtrans %}
             </p>
         </div>
 
         <div style="text-align: center; margin-top: 2rem;">
-            <a href="/" class="btn-primary" style="display: inline-block; padding: 0.5rem 1.5rem; text-decoration: none;">← Return to Home</a>
+            <a href="/" class="btn-primary" style="display: inline-block; padding: 0.5rem 1.5rem; text-decoration: none;">← {{ _('Return to Home') }}</a>
         </div>
     </div>
 </div>

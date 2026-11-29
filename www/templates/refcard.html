@@ -14,26 +14,26 @@
     <div id="content">
         {% if errors.unhandled_devices_warnings %}
         <div class="alert alert-warning">
-            {{ errors.unhandled_devices_warnings|safe }}
+            {{ errors.unhandled_devices_warnings|notice }}
             <p class="alert-action"><a href="{{ url_for('contact.contact_form', subject='controller', card=run_id) }}">{{ _('Report this controller through the contact form') }}</a></p>
         </div>
         {% endif %}
 
         {% if errors.misconfiguration_warnings %}
         <div class="alert alert-warning">
-            {{ errors.misconfiguration_warnings|safe }}
+            {{ errors.misconfiguration_warnings|notice }}
         </div>
         {% endif %}
 
         {% if errors.device_warnings %}
         <div class="alert alert-warning">
-            {{ errors.device_warnings|safe }}
+            {{ errors.device_warnings|notice }}
         </div>
         {% endif %}
 
         {% if errors.errors %}
         <div class="alert alert-danger">
-            {{ errors.errors|safe }}
+            {{ errors.errors|notice }}
         </div>
         {% endif %}
 

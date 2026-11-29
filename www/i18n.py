@@ -137,6 +137,8 @@ def register(app: Flask) -> None:
     app.jinja_env.install_gettext_callables(gettext, ngettext, newstyle=True)  # type: ignore[attr-defined]
     app.jinja_env.filters['number'] = format_number
     app.jinja_env.filters['date_short'] = format_date
+    from notices import localize  # imports this module: loaded here, not at the top
+    app.jinja_env.filters['notice'] = localize
 
     @app.before_request
     def _pick_language():
