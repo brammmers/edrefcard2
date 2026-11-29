@@ -208,8 +208,9 @@ class Config:
         if not folder.is_dir():
             return []
         prefix = self.name + '-'
-        siblings = {p.stem for p in folder.iterdir()
-                    if p.is_file() and p.suffix == '.binds'}
+        binds_folder = self.sourcePath().parent
+        siblings = {p.stem for p in binds_folder.iterdir()
+                    if p.is_file() and p.suffix == '.binds'} if binds_folder.is_dir() else set()
         siblings.update(other_ids)
         longer = [s + '-' for s in siblings if s.startswith(prefix)]
         longer_binds = {s + '.binds' for s in siblings if s.startswith(prefix)}
@@ -223,6 +224,28 @@ class Config:
                   and not any(p.name.startswith(other) for other in longer)):
                 owned.append(p)
         return owned
+
+    def sourcePath(self):
+        """Base path of the .binds source (the same as path() here; a card
+        language config keeps its images in a subfolder but not the source)."""
+        return self.path()
+
+    def forCardLanguage(self, lang):
+        """This config drawn in another language (see scripts/card_language.py):
+        same id and source, images in <id[:2]>/<lang>/. English is self."""
+        if not lang or lang == 'en':
+            return self
+        return CardLanguageConfig(self.name, lang)
+
+    def allOwnedFiles(self, other_ids=()):
+        """ownedFiles() plus the images and PDFs of every card language."""
+        files = list(self.ownedFiles(other_ids))
+        folder = self.path().parent
+        if folder.is_dir():
+            for sub in sorted(folder.iterdir()):
+                if sub.is_dir() and re.fullmatch(r'[a-z]{2}', sub.name):
+                    files += CardLanguageConfig(self.name, sub.name).ownedFiles(other_ids)
+        return files
 
     def makeDir(self):
         """Create the directory structure for this config."""
@@ -239,6 +262,43 @@ class Config:
         """Get the URL to download the binds file."""
         url = urljoin(Config.webRoot(), "configs/%s.binds" % self.name)
         return url
+
+
+class CardLanguageConfig(Config):
+    """The images of a config drawn in another language.
+
+    They live in a language subfolder of the config directory
+    (configs/<id[:2]>/<lang>/<id>-<template>.jpg, with their own render cache
+    and PDFs), so the English images, cache and file names never change. The
+    .binds source stays in the config directory: read it through Config.
+    """
+
+    def __init__(self, name, lang):
+        if not re.fullmatch(r'[a-z]{2}', lang or ''):
+            raise ValueError('Card language must be a two-letter code')
+        super().__init__(name)
+        self.lang = lang
+
+    def __repr__(self):
+        return "CardLanguageConfig('%s', '%s')" % (self.name, self.lang)
+
+    def sourcePath(self):
+        return Config.configsPath() / self.name[:2] / self.name
+
+    def path(self):
+        return Config.configsPath() / self.name[:2] / self.lang / self.name
+
+    def pathWithSuffix(self, suffix):
+        if suffix == '.binds':
+            return self.sourcePath().with_suffix(suffix)
+        return super().pathWithSuffix(suffix)
+
+    def exists(self):
+        return Config(self.name).exists()
+
+    def refcardURL(self):
+        """The URL printed on the card opens it in the same language."""
+        return super().refcardURL() + '?card=' + self.lang
 
 
 class Errors:

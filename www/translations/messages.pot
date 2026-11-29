@@ -746,6 +746,17 @@ msgid ""
 " filled in for you) so we can add support for them."
 msgstr ""
 
+msgid "Card language"
+msgstr ""
+
+msgid "Card language:"
+msgstr ""
+
+msgid ""
+"Pick the language you play in: the card uses the words of your in-game "
+"Controls menu."
+msgstr ""
+
 #, python-format
 msgid "%(device)s reference card"
 msgstr ""

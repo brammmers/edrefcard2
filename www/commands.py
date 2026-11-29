@@ -28,8 +28,11 @@ def clean_cache_command(days):
     for folder in configs_dir.iterdir():
         if not folder.is_dir() or len(folder.name) > 2:
             continue
+        # card languages draw into <id[:2]>/<lang>/ (scripts/card_language.py)
+        subfolders = [folder] + [sub for sub in folder.iterdir()
+                                 if sub.is_dir() and len(sub.name) == 2]
         for ext in ('*.jpg', '*.pdf', '*-render.json'):
-            for file_path in folder.glob(ext):
+            for file_path in (f for sub in subfolders for f in sub.glob(ext)):
                 try:
                     if file_path.stat().st_mtime < cutoff:
                         file_path.unlink()

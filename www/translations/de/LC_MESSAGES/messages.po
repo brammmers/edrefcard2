@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:44+0100\n"
+"POT-Creation-Date: 2026-11-29 16:28+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -805,6 +805,17 @@ msgid ""
 msgstr ""
 "Für diese Controller gibt es noch kein Layout. Bitte melde sie <a href=\"%(contact)s\">über das "
 "Kontaktformular</a> (deine Kartenreferenz ist schon eingetragen), damit wir sie ergänzen können."
+
+msgid "Card language"
+msgstr "Kartensprache"
+
+msgid "Card language:"
+msgstr "Kartensprache:"
+
+msgid "Pick the language you play in: the card uses the words of your in-game Controls menu."
+msgstr ""
+"Wähle die Sprache, in der du spielst: Die Karte verwendet die Begriffe deines Steuerungsmenüs im "
+"Spiel."
 
 #, python-format
 msgid "%(device)s reference card"

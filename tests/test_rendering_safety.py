@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('runtime_test', ROOT / 'www/scripts/mapping_runtime.py')
 runtime = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runtime)
+card_spec = importlib.util.spec_from_file_location('card_language_test', ROOT / 'www/scripts/card_language.py')
+card_language = importlib.util.module_from_spec(card_spec)
+card_spec.loader.exec_module(card_language)
 
 
 def functions(path, names, namespace):
@@ -88,6 +91,7 @@ class RenderingSafetyTests(unittest.TestCase):
             'getFontPath': lambda *args: 'test-font', 'layoutText': layout,
             '_LEADER_COLOR': '#962320', '_LEADER_EDGE': 12, '_SYMBOL_GLYPHS': {'press':'0','up':'^','stage1':'stage 1'},
             'normalize_input': runtime.normalize_input, 'matches_input': runtime.matches_input,
+            'card_language': card_language,
             'groupStyles': {'Ship': style, 'Modifier': style, 'General': style},
             'categoryStyles': {'General': style},
             'ModifierStyles': SimpleNamespace(index=lambda n: style),

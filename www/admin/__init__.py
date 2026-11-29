@@ -112,7 +112,7 @@ def delete_config(config_id):
     # config starting with the same two characters, so it must never be
     # removed as a whole (that used to wipe all sibling configs).
     other_ids = db.get_all_config_ids() - {config_id}
-    owned = Config(config_id).ownedFiles(other_ids)
+    owned = Config(config_id).allOwnedFiles(other_ids)  # card languages included
 
     # Delete from database
     db.delete_configuration(config_id)
@@ -143,7 +143,7 @@ def purge_pdf(config_id):
 
     # Only this config's PDFs (its directory is shared with sibling configs)
     other_ids = database.get_all_config_ids() - {config_id}
-    for pdf_file in Config(config_id).ownedFiles(other_ids):
+    for pdf_file in Config(config_id).allOwnedFiles(other_ids):
         if pdf_file.suffix.lower() != '.pdf':
             continue
         try:

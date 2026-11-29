@@ -63,6 +63,14 @@
         {% endif %}
 
 
+        {% if card_languages and card_languages|length > 1 and (created_images or data_driven_images or keyboard_layout_image) %}
+        <nav class="card-lang-switch" aria-label="{{ _('Card language') }}">
+            <span class="card-lang-label">{{ _('Card language:') }}</span>
+            {% for code in card_languages %}{% if not loop.first %} · {% endif %}{% if code == card_lang %}<strong lang="{{ code }}" aria-current="true">{{ card_language_names[code] }}</strong>{% else %}<a href="{{ card_lang_url(code) }}" lang="{{ code }}" rel="nofollow">{{ card_language_names[code] }}</a>{% endif %}{% endfor %}
+            <span class="card-lang-note">{{ _('Pick the language you play in: the card uses the words of your in-game Controls menu.') }}</span>
+        </nav>
+        {% endif %}
+
         {% if created_images or data_driven_images or device_for_block_image %}
         {% for image in created_images %}
         {% if '::' in image %}
@@ -76,11 +84,11 @@
 
         {% if device_index == 0 %}
         <img class="refcard-image lightbox-trigger"
-            src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + supported_devices[device]['Template'] + '.jpg') }}"
+            src="{{ url_for('web.serve_config', path=image_dir|default(run_id[:2]) + '/' + run_id + '-' + supported_devices[device]['Template'] + '.jpg') }}"
             alt="{{ _('%(device)s reference card', device=device) }}" />
         {% else %}
         <img class="refcard-image lightbox-trigger"
-            src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + supported_devices[device]['Template'] + '-' + device_index|string + '.jpg') }}"
+            src="{{ url_for('web.serve_config', path=image_dir|default(run_id[:2]) + '/' + run_id + '-' + supported_devices[device]['Template'] + '-' + device_index|string + '.jpg') }}"
             alt="{{ _('%(device)s reference card (%(index)s)', device=device, index=device_index) }}" />
         {% endif %}
         {% endfor %}
@@ -88,14 +96,14 @@
         {% if data_driven_images %}
         {% for base in data_driven_images %}
         <img class="refcard-image lightbox-trigger" data-card="controller"
-            src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-' + base + '.jpg') }}"
+            src="{{ url_for('web.serve_config', path=image_dir|default(run_id[:2]) + '/' + run_id + '-' + base + '.jpg') }}"
             alt="{{ _('Controller reference card') }}" />
         {% endfor %}
         {% endif %}
 
         {% if keyboard_layout_image %}
         <img class="refcard-image lightbox-trigger"
-            src="{{ url_for('web.serve_config', path=run_id[:2] + '/' + run_id + '-keyboard-layout.jpg') }}"
+            src="{{ url_for('web.serve_config', path=image_dir|default(run_id[:2]) + '/' + run_id + '-keyboard-layout.jpg') }}"
             alt="{{ _('Keyboard visual layout') }}" />
         {% endif %}
 
@@ -153,8 +161,8 @@
                     <div class="dropdown">
                         <button class="btn-secondary">📄 {{ _('Download PDF') }} ▼</button>
                         <div class="dropdown-content">
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4') }}">{{ _('A4 Format') }}</a>
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter') }}">{{ _('Letter Format') }}</a>
+                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4', card=card_lang if card_lang and card_lang != 'en' else None) }}">{{ _('A4 Format') }}</a>
+                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter', card=card_lang if card_lang and card_lang != 'en' else None) }}">{{ _('Letter Format') }}</a>
                         </div>
                     </div>
                 </div>
