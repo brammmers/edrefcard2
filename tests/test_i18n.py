@@ -117,11 +117,26 @@ class PageTests(unittest.TestCase):
             self.assertIn('hreflang="fr" href="http://localhost/page?x=1&amp;lang=fr"', html)
             self.assertIn('hreflang="x-default" href="http://localhost/page?x=1"', html)
             self.assertIn('href="/contact?subject=translation">Übersetzungsfehler melden</a>', html)
+            # German content served on the bare address declares the German URL
+            self.assertIn('<link rel="canonical" href="http://localhost/page?x=1&amp;lang=de">', html)
             english = client.get('/page?lang=en').get_data(as_text=True)
             self.assertNotIn('subject=translation', english)
             vary = response.headers.get('Vary', '')
             self.assertIn('Accept-Language', vary)
             self.assertIn('Cookie', vary)
+
+    def test_english_is_indexed_without_the_lang_parameter(self):
+        # / and /?lang=en serve the same page: only the bare address is indexed
+        with patch.dict(os.environ, ON):
+            client = make_app().test_client()
+            for url in ('/page?x=1', '/page?x=1&lang=en'):
+                with self.subTest(url=url):
+                    html = client.get(url).get_data(as_text=True)
+                    self.assertIn('<link rel="canonical" href="http://localhost/page?x=1">', html)
+                    self.assertIn('hreflang="en" href="http://localhost/page?x=1"', html)
+                    self.assertNotIn('hreflang="en" href="http://localhost/page?x=1&amp;lang=en"', html)
+                    # the switcher still links to ?lang=en, which overrides a cookie
+                    self.assertNotIn('rel="canonical" href="http://localhost/page?x=1&amp;lang=en"', html)
 
     def test_variables_inside_a_translated_sentence_are_escaped(self):
         with patch.dict(os.environ, ON):
