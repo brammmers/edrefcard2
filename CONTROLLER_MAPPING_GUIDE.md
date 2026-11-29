@@ -46,7 +46,10 @@ or by direct message. An admin creates it from **Users**.
    For scaffolded boxes, use **Set btn** to anchor the leader line on the control.
 4. **Import a manufacturer sheet** when one exists: Virpil fillable PDFs and VKB worksheets can be imported,
    with a review of the inputs they declare before anything is kept.
-5. **Arrange** sorts the boxes into two columns by anchor position to limit line crossings. Then adjust:
+5. **Arrange** sorts the boxes into two columns by anchor position to limit line crossings. **Auto-arrange**
+   then reorders the boxes of each column, moves boxes near the middle to the other side and adds leader
+   detours so that no two leader lines cross, also on players' cards where a box shrinks to the commands
+   they bound. It takes a few seconds; click again to search further, Ctrl+Z to undo. Then adjust:
    multi-select, alignment and spacing tools, snapping guides, movable title and URL.
 6. **Check the inputs** in the right-hand panel against the manual or a real `.binds`: labels, numbering,
    `Joy_N` and axis codes. Live checks flag duplicates and inconsistencies as you edit.

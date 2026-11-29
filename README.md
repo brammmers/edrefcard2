@@ -14,6 +14,8 @@ Hosted at [https://edrefcard.info/](https://edrefcard.info/).
   * `wand` - ImageMagick bindings (card rendering)
   * `Pillow`, `fpdf2` - Image handling and PDF export
   * `PyMuPDF` - Import of manufacturer button sheets (admin)
+  * `Babel` - Translations of the public pages, dates and numbers
+  * `numpy` - Leader-line placement of photo cards (admin)
   * `paramiko`, `APScheduler`, `requests`, `cryptography` - Backup system
   * Test and lint tools are in `requirements-dev.txt`
 
@@ -63,7 +65,10 @@ edrefcard2/
 │   ├── app.py              # Flask application entry point
 │   ├── web.py              # Public pages (upload, cards, list, devices, stats)
 │   ├── api.py              # JSON API
-│   ├── commands.py         # flask CLI commands (maintenance, imports)
+│   ├── commands.py         # flask CLI commands (maintenance, imports, arrange-mapping)
+│   ├── i18n.py             # Language of the public pages (see Languages)
+│   ├── notices.py          # Card page notices, stored in English, shown in the visitor's language
+│   ├── translations/       # German and French catalogs of the public pages (.po)
 │   ├── admin/              # Admin panel: auth, backups, dashboard charts, mapping tools
 │   ├── templates/          # Jinja2 HTML templates
 │   ├── scripts/
@@ -76,6 +81,9 @@ edrefcard2/
 │   │   ├── keyboardLayouts.py  # Visual keyboard layouts (ANSI, AZERTY)
 │   │   ├── mapping_*.py    # Data-driven controller mappings (runtime, validation, lint, diff)
 │   │   ├── scaffold.py     # Mapping drafts generated from a .binds or from input counts
+│   │   ├── layout_optimizer.py  # Box order and leader detours without crossings (Auto-arrange)
+│   │   ├── card_language.py     # Language of the text drawn on the cards
+│   │   ├── card_labels/    # German and French card labels (.json)
 │   │   ├── pdf_import.py   # Import of manufacturer button sheets
 │   │   └── live_import.py  # Import of the original site's cards
 │   ├── configs/            # Bindings, database and generated images (created at runtime)
@@ -124,6 +132,30 @@ physical control and its leader line. Mappers save drafts, an admin reviews and 
 is live without a deploy. A controller with neither a mapping nor a legacy template still gets a text card
 listing its bindings. See [CONTROLLER_MAPPING_GUIDE.md](CONTROLLER_MAPPING_GUIDE.md).
 
+### Languages
+The public pages are available in English, German and French. The language follows the browser
+(`Accept-Language`), can be changed with the links in the footer and is remembered in a cookie; `?lang=de`
+in an address forces it. The admin panel and the API stay in English. The feature is off unless
+`I18N_LANGUAGES` is set (see Configuration).
+
+The cards themselves have their own language setting, English by default and never taken from the browser:
+many players read the site in their language but play the game in English, and a card must match their
+in-game Controls menu. The card page offers English, Deutsch and Français (`?card=de`, remembered in a
+cookie). A card language is drawn on first request into a language subfolder of the card
+(`configs/<id[:2]>/<lang>/`) with its own render cache and PDFs; the English images never change.
+The labels are short on purpose to fit the boxes: they live in `www/scripts/card_labels/<lang>.json`, and a
+new command needs its label in each file (the tests check it).
+
+To add or change a text of the public pages, mark it with `_()` or `{% trans %}`, then from `www/`:
+
+```bash
+pybabel extract -F babel.cfg -o translations/messages.pot --no-location --omit-header .
+pybabel update -i translations/messages.pot -d translations --no-fuzzy-matching
+```
+
+and translate the new entries of `translations/{de,fr}/LC_MESSAGES/messages.po` (read at startup, no `.mo`
+file to compile). Players report translation errors with the "Translation error" subject of the contact form.
+
 ### Keyboard Cards
 Keyboard bindings can be shown as a text list or on a visual keyboard (US ANSI 104 or French AZERTY ISO 105).
 
@@ -160,6 +192,7 @@ The application is configured with environment variables (see `.env.example`):
 | `APP_ENV` | `development`, `staging` or `production` (production enables scheduled backups) | `development` |
 | `EDREFCARD_CONFIGS_DIR` | Where bindings, the database and generated images are stored | `www/configs` |
 | `TRUSTED_PROXY_HOPS` | Number of reverse proxies whose forwarded headers are trusted | `1` |
+| `I18N_LANGUAGES` | Languages offered on the public pages and cards, e.g. `en,de,fr`; unset means English only | (unset) |
 | `CANONICAL_URL` | With `REDIRECT_HOSTS`: the address other host names redirect to | (unset) |
 | `REDIRECT_HOSTS` | Comma-separated host names answered with a 301 to `CANONICAL_URL`, path kept | (unset) |
 | `ACCESS_TOKEN` | Puts the whole site behind an access code (staging only) | (unset) |

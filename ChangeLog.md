@@ -25,10 +25,18 @@ Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serv
   changes its own password (`/admin/account/password`); its other sessions end.
 * **Photo-less cards**: a controller without a mapping or a template gets a text card listing its bindings by
   group instead of an error.
+* **Auto-arrange** in the Mapping Editor and `flask arrange-mapping <device id>` (saves a new draft, never
+  publishes): box order, side of the central controls and leader detours chosen so that no leader lines cross,
+  checked for full boxes and for boxes shrunk to a player's commands (`scripts/layout_optimizer.py`).
 * The public `/devices` page lists the published mappings, and the mapper guide is available in the panel
   (`/admin/help`) and in [CONTROLLER_MAPPING_GUIDE.md](CONTROLLER_MAPPING_GUIDE.md).
 
 ### Cards and site
+* **Languages**: the public pages in English, German and French, following the browser language, with a switch
+  in the footer, hreflang and canonical addresses, translated card notices and a "Translation error" subject on
+  the contact form. Switched on by `I18N_LANGUAGES`; the admin panel and the API stay in English.
+* **Card languages**: a card can be drawn in German or French (`?card=de`), a choice separate from the site
+  language and English by default; images, cache and PDFs per language, the English ones unchanged.
 * **New home page** ("Cockpit"): an official Elite Dangerous image framed like a canopy, live figures, the
   upload form as three side panels, the latest public cards with small previews (`/thumb/<id>.jpg`, built once
   with Pillow under `configs/_thumbs/`) and the supported controllers. Its own stylesheet (`home.css`), so the
