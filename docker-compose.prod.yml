@@ -18,6 +18,8 @@ services:
       - CANONICAL_URL
       - REDIRECT_HOSTS
       - BLOCKED_USER_AGENTS
+      # Languages of the public pages, e.g. en,de,fr (unset: English only)
+      - I18N_LANGUAGES
       # A bare name would erase the Dockerfile value when Dokploy does not set it
       - RATELIMIT_STORAGE_URI=${RATELIMIT_STORAGE_URI:-sqlite:////tmp/edrefcard-ratelimit.db}
       - EDREFCARD_CONFIGS_DIR=/app/www/configs
