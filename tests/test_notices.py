@@ -49,9 +49,9 @@ class NoticeTests(unittest.TestCase):
 
     def test_french_translation_keeps_values_escaped(self):
         html = in_language('fr', UNKNOWN + COVERAGE)
-        self.assertIn('Manette inconnue détectée', html)
+        self.assertIn('Contrôleur inconnu détecté', html)
         self.assertIn('abc123', html)
-        self.assertIn('Carte de manette incomplète', html)
+        self.assertIn('Carte de contrôleur incomplète', html)
         self.assertIn('data-controller-coverage="3344&lt;X"', html)
         self.assertIn('3344&lt;X a des entrées', html)
         self.assertIn('Joy_55, Joy_59', html)

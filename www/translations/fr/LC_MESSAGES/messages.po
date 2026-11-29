@@ -49,7 +49,7 @@ msgstr ""
 "fil du forum."
 
 msgid "Unknown controller detected"
-msgstr "Manette inconnue détectée"
+msgstr "Contrôleur inconnu détecté"
 
 #, python-format
 msgid ""
@@ -60,7 +60,7 @@ msgstr ""
 "référence de votre carte, « %(ref)s », est déjà remplie) et nous essaierons de l’ajouter."
 
 msgid "Incomplete controller card:"
-msgstr "Carte de manette incomplète :"
+msgstr "Carte de contrôleur incomplète :"
 
 #, python-format
 msgid ""
@@ -93,7 +93,7 @@ msgid "An unexpected error occurred while processing your request. Please try ag
 msgstr "Une erreur inattendue s’est produite pendant le traitement de votre demande. Réessayez plus tard."
 
 msgid "The file supplied does not have any bindings for a supported controller or keyboard."
-msgstr "Le fichier envoyé ne contient aucune commande pour une manette ou un clavier pris en charge."
+msgstr "Le fichier envoyé ne contient aucune commande pour un contrôleur ou un clavier pris en charge."
 
 msgid "Source file missing."
 msgstr "Fichier source manquant."
@@ -141,7 +141,7 @@ msgstr "Configuration « %(ref)s » non valide"
 
 #, python-format
 msgid "%(device)s is not a supported controller."
-msgstr "%(device)s n’est pas une manette prise en charge."
+msgstr "%(device)s n’est pas un contrôleur pris en charge."
 
 #, python-format
 msgid "%(device)s does not have a visual layout yet."
@@ -161,7 +161,7 @@ msgstr "Langue"
 
 msgid "Generate printable reference cards for your Elite: Dangerous keyboard and controller bindings"
 msgstr ""
-"Générez des cartes de référence imprimables pour vos commandes clavier et manette d’Elite: "
+"Générez des cartes de référence imprimables pour vos commandes clavier et contrôleur d’Elite: "
 "Dangerous"
 
 #, python-format
@@ -189,7 +189,7 @@ msgid "Contact - EDRefCard"
 msgstr "Contact - EDRefCard"
 
 msgid "A missing controller, a wrong card, anything else: write to the maintainers"
-msgstr "Une manette absente, une carte fausse, autre chose : écrivez aux responsables du site"
+msgstr "Un contrôleur absent, une carte fausse, autre chose : écrivez aux responsables du site"
 
 msgid "Return to homepage"
 msgstr "Retour à l’accueil"
@@ -227,7 +227,7 @@ msgid "Choose…"
 msgstr "Choisir…"
 
 msgid "Missing controller"
-msgstr "Manette absente"
+msgstr "Contrôleur absent"
 
 msgid "Wrong card"
 msgstr "Carte erronée"
@@ -246,14 +246,14 @@ msgid ""
 "we can read your bindings file and your controller's hardware IDs, so there is nothing to attach."
 msgstr ""
 "La fin de l’adresse de votre carte (edrefcard.info/binds/<strong>custom-4-2-s8j5</strong>). Elle "
-"nous permet de lire votre fichier de commandes et les identifiants matériels de votre manette, il"
-" n’y a donc rien à joindre."
+"nous permet de lire votre fichier de commandes et les identifiants matériels de votre contrôleur,"
+" il n’y a donc rien à joindre."
 
 msgid "Message"
 msgstr "Message"
 
 msgid "Which controller, what looks wrong on the card, what you expected…"
-msgstr "Quelle manette, ce qui semble faux sur la carte, ce que vous attendiez…"
+msgstr "Quel contrôleur, ce qui semble faux sur la carte, ce que vous attendiez…"
 
 msgid "Your email"
 msgstr "Votre adresse e-mail"
@@ -293,7 +293,7 @@ msgid "Device IDs: %(ids)s"
 msgstr "Identifiants : %(ids)s"
 
 msgid "EDRefCard supports the following controllers and input devices:"
-msgstr "EDRefCard prend en charge les manettes et périphériques suivants :"
+msgstr "EDRefCard prend en charge les contrôleurs et périphériques suivants :"
 
 msgid "Search configurations using this device"
 msgstr "Chercher les configurations qui utilisent ce périphérique"
@@ -323,7 +323,7 @@ msgid "Published cards"
 msgstr "Cartes publiées"
 
 msgid "Supported devices"
-msgstr "Manettes compatibles"
+msgstr "Contrôleurs compatibles"
 
 msgid "Stats"
 msgstr "Statistiques"
@@ -342,7 +342,7 @@ msgid ""
 "controllers, ready to print and pin next to your HOTAS."
 msgstr ""
 "Envoyez votre fichier <b>.binds</b> d’Elite: Dangerous et obtenez une carte de référence pour "
-"chacune de vos manettes, prête à imprimer et à afficher à côté de votre HOTAS."
+"chacun de vos contrôleurs, prête à imprimer et à afficher à côté de votre HOTAS."
 
 msgid "cards generated"
 msgstr "cartes générées"
@@ -351,7 +351,7 @@ msgid "shared by CMDRs"
 msgstr "partagées par des CMDR"
 
 msgid "controllers"
-msgstr "manettes"
+msgstr "contrôleurs"
 
 msgid "Load your bindings"
 msgstr "Chargez vos commandes"
@@ -495,13 +495,13 @@ msgid "Unknown"
 msgstr "Inconnu"
 
 msgid "Supported controllers"
-msgstr "Manettes prises en charge"
+msgstr "Contrôleurs pris en charge"
 
 msgid "controllers mapped, button by button"
-msgstr "manettes décrites bouton par bouton"
+msgstr "contrôleurs décrits bouton par bouton"
 
 msgid "Cyan: mapped by the community."
-msgstr "En cyan : décrites par la communauté."
+msgstr "En cyan : décrits par la communauté."
 
 msgid "Missing your stick?"
 msgstr "Votre joystick n’y est pas ?"
@@ -534,13 +534,13 @@ msgid "Search"
 msgstr "Rechercher"
 
 msgid "Search by description or controller..."
-msgstr "Rechercher par description ou par manette…"
+msgstr "Rechercher par description ou par contrôleur…"
 
 msgid "e.g. \"VKB\", \"warthog\", \"my config\""
 msgstr "par ex. « VKB », « warthog », « ma config »"
 
 msgid "Filter by Controller"
-msgstr "Filtrer par manette"
+msgstr "Filtrer par contrôleur"
 
 msgid "Ctrl/Cmd + click for multiple"
 msgstr "Ctrl/Cmd + clic pour en choisir plusieurs"
@@ -562,7 +562,7 @@ msgid "Description"
 msgstr "Description"
 
 msgid "Controllers"
-msgstr "Manettes"
+msgstr "Contrôleurs"
 
 msgid "Date"
 msgstr "Date"
@@ -729,7 +729,7 @@ msgid ""
 "third parties."
 msgstr ""
 "<strong>Finalité :</strong> répondre à votre message et corriger le problème signalé (par exemple"
-" ajouter votre manette). Rien d’autre : pas de lettre d’information, pas de profilage, aucune "
+" ajouter votre contrôleur). Rien d’autre : pas de lettre d’information, pas de profilage, aucune "
 "transmission à des tiers."
 
 msgid ""
@@ -789,7 +789,7 @@ msgid "EDRefCard - Reference Card"
 msgstr "EDRefCard - Carte de référence"
 
 msgid "Report this controller through the contact form"
-msgstr "Signaler cette manette via le formulaire de contact"
+msgstr "Signaler ce contrôleur via le formulaire de contact"
 
 msgid ""
 "<strong>Unlisted card</strong>: it will not appear in the public catalogue. Only people with the "
@@ -799,7 +799,7 @@ msgstr ""
 "les personnes qui ont le lien peuvent la voir : gardez l’adresse ci-dessous pour la retrouver."
 
 msgid "Unsupported Controller(s) Detected:"
-msgstr "Manette(s) non prise(s) en charge détectée(s) :"
+msgstr "Contrôleur(s) non pris en charge détecté(s) :"
 
 #, python-format
 msgid ""
@@ -807,9 +807,9 @@ msgid ""
 "href=\"%(contact)s\">through the contact form</a> (your card reference is filled in for you) so "
 "we can add support for them."
 msgstr ""
-"Ces manettes n’ont pas encore de schéma. Signalez-les <a href=\"%(contact)s\">via le formulaire "
-"de contact</a> (la référence de votre carte est déjà remplie) pour que nous puissions les "
-"ajouter."
+"Ces contrôleurs n’ont pas encore de schéma. Signalez-les <a href=\"%(contact)s\">via le "
+"formulaire de contact</a> (la référence de votre carte est déjà remplie) pour que nous puissions "
+"les ajouter."
 
 #, python-format
 msgid "%(device)s reference card"
@@ -820,7 +820,7 @@ msgid "%(device)s reference card (%(index)s)"
 msgstr "Carte de référence %(device)s (%(index)s)"
 
 msgid "Controller reference card"
-msgstr "Carte de référence de la manette"
+msgstr "Carte de référence du contrôleur"
 
 msgid "Keyboard visual layout"
 msgstr "Schéma du clavier"
@@ -847,7 +847,7 @@ msgid ""
 "Something wrong on this card? A missing button, a wrong label, a controller drawn wrong: <a "
 "href=\"%(contact)s\">tell us</a>, your card reference is filled in for you."
 msgstr ""
-"Un souci sur cette carte ? Un bouton manquant, un libellé faux, une manette mal dessinée : <a "
+"Un souci sur cette carte ? Un bouton manquant, un libellé faux, un contrôleur mal dessiné : <a "
 "href=\"%(contact)s\">dites-le-nous</a>, la référence de votre carte est déjà remplie."
 
 msgid "Export & Tools"
@@ -915,10 +915,10 @@ msgid "Activity (Last 30 Days)"
 msgstr "Activité (30 derniers jours)"
 
 msgid "Most Popular Controllers"
-msgstr "Manettes les plus utilisées"
+msgstr "Contrôleurs les plus utilisés"
 
 msgid "Recent Popular Controllers"
-msgstr "Manettes populaires du moment"
+msgstr "Contrôleurs populaires du moment"
 
 msgid "Device Name"
 msgstr "Périphérique"
