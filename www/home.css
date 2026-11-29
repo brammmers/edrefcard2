@@ -71,6 +71,7 @@ body.home {
   font: 600 15px/1 var(--display); font-stretch: 115%;
   color: var(--muted); text-decoration: none;
   padding: 12px 18px; border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 .home .tabs a.on { color: var(--void); background: var(--orange); clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); }
 .home .tabs a:hover:not(.on) { color: var(--orange-2); border-color: var(--line); }
@@ -228,10 +229,15 @@ body.home {
 .home-footer .wrap { display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; }
 .home-footer p { margin: 0; }
 
-/* ---------- phone and tablet ---------- */
-@media (max-width: 900px) {
+/* The five tabs need about 1,180 px in German and French (1,000 in English):
+   below that they would wrap on two lines, so the menu button takes over. */
+@media (max-width: 1180px) {
   .tabs { display: none; }
   .menu { display: block; }
+}
+
+/* ---------- phone and tablet ---------- */
+@media (max-width: 900px) {
   .canopy { --cut: 16px; }
   .canopy .in {
     min-height: 560px;
