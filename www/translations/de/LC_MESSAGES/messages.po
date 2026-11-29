@@ -1,0 +1,53 @@
+# German translation of the EDRefCard public pages.
+# See the docstring of www/i18n.py to refresh it.
+msgid ""
+msgstr ""
+"Project-Id-Version: EDRefCard\n"
+"POT-Creation-Date: 2026-11-29 10:43+0100\n"
+"PO-Revision-Date: 2026-11-29 10:43+0100\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Generate printable reference cards for your Elite: Dangerous keyboard and controller bindings"
+msgstr "Erstelle druckbare Referenzkarten für deine Tastatur- und Controller-Belegung in Elite: Dangerous"
+
+#, python-format
+msgid "Version %(version)s"
+msgstr "Version %(version)s"
+
+#, python-format
+msgid ""
+"Please direct questions, suggestions and support requests to <a href=\"%(forum)s\">the thread on "
+"the official Elite: Dangerous forums</a>."
+msgstr ""
+"Fragen, Vorschläge und Supportanfragen bitte in <a href=\"%(forum)s\">den Thread im offiziellen "
+"Elite-Dangerous-Forum</a>."
+
+msgid "Home"
+msgstr "Startseite"
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Privacy Policy & Legal Notice"
+msgstr "Datenschutz & Impressum"
+
+msgid "open source, run by CMDRs for CMDRs"
+msgstr "Open Source, von CMDRs für CMDRs betrieben"
+
+msgid "Elite Dangerous © Frontier Developments plc. Game imagery used for non-commercial purposes."
+msgstr "Elite Dangerous © Frontier Developments plc. Spielbilder werden nicht kommerziell verwendet."
+
+msgid "Forum thread"
+msgstr "Forum-Thread"
+
+msgid "Privacy & legal notice"
+msgstr "Datenschutz & Impressum"
+

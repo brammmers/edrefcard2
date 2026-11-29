@@ -1,0 +1,6 @@
+{# Language switch: shown only when more than one language is offered (I18N_LANGUAGES). #}
+{% if languages %}
+<nav class="lang-switch" aria-label="{{ _('Language') }}">
+  {% for code, name in languages %}{% if not loop.first %} · {% endif %}{% if code == lang %}<span lang="{{ code }}" aria-current="true">{{ name }}</span>{% else %}<a href="{{ lang_url(code) }}" lang="{{ code }}" hreflang="{{ code }}" rel="alternate">{{ name }}</a>{% endif %}{% endfor %}
+</nav>
+{% endif %}

@@ -1,0 +1,142 @@
+"""Language of the public pages, chosen per request.
+
+Off unless I18N_LANGUAGES lists more than one language (for example
+"en,de,fr"): the site then stays in English, with no language switch, no
+cookie and no hreflang links. This lets the code reach production before
+every page is translated.
+
+When on, the first of these that names an offered language wins:
+
+1. ?lang=xx in the address (the switch and the hreflang links use it); it is
+   also remembered in the `lang` cookie;
+2. the `lang` cookie;
+3. the browser's Accept-Language header (de-AT counts as de);
+4. English.
+
+The admin, the mapper editor and the API stay in English whatever the visitor
+chose. Card images are not translated here.
+
+Translations live in translations/<lang>/LC_MESSAGES/messages.po and are read
+at startup (no compiled .mo file). To refresh them after changing a text:
+
+    cd www
+    pybabel extract -F babel.cfg -o translations/messages.pot --no-location --omit-header .
+    pybabel update -i translations/messages.pot -d translations --no-fuzzy-matching
+"""
+import os
+from functools import cache
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import urlencode
+
+from babel.messages.mofile import write_mo
+from babel.messages.pofile import read_po
+from babel.support import NullTranslations, Translations
+from flask import Flask, g, has_request_context, request
+
+DEFAULT = 'en'
+COOKIE = 'lang'
+COOKIE_MAX_AGE = 365 * 24 * 3600
+TRANSLATIONS_DIR = Path(__file__).parent / 'translations'
+# Each language written in itself: a visitor looks for their own language's name.
+NAMES = {'en': 'English', 'de': 'Deutsch', 'fr': 'Français', 'es': 'Español'}
+# Blueprints that stay in English.
+ENGLISH_ONLY = {'admin', 'api'}
+
+
+def offered() -> list[str]:
+    """Languages offered, English first; just ['en'] while the feature is off."""
+    codes = [c.strip().lower() for c in os.environ.get('I18N_LANGUAGES', '').split(',')]
+    codes = [c for c in dict.fromkeys(codes) if c in NAMES and c != DEFAULT]
+    return [DEFAULT] + codes
+
+
+def enabled() -> bool:
+    return len(offered()) > 1
+
+
+@cache
+def _catalog(lang: str) -> NullTranslations:
+    po = TRANSLATIONS_DIR / lang / 'LC_MESSAGES' / 'messages.po'
+    if lang == DEFAULT or not po.is_file():
+        return NullTranslations()
+    with po.open('rb') as fh:
+        catalog = read_po(fh, locale=lang)
+    buffer = BytesIO()
+    write_mo(buffer, catalog)
+    buffer.seek(0)
+    return Translations(buffer)
+
+
+def current() -> str:
+    """Language of the page being rendered (English outside a request)."""
+    if has_request_context():
+        return g.get('lang', DEFAULT)
+    return DEFAULT
+
+
+def gettext(message: str) -> str:
+    """Raw translation, for Jinja (which fills in the variables itself)."""
+    return _catalog(current()).gettext(message)
+
+
+def ngettext(singular: str, plural: str, n: int) -> str:
+    return _catalog(current()).ngettext(singular, plural, n)
+
+
+def _(message: str, **variables) -> str:
+    """Translation for Python code: _('Hello %(name)s', name=x)."""
+    text = gettext(message)
+    return text % variables if variables else text
+
+
+def _choose() -> tuple[str, bool]:
+    """(language, came from ?lang=)."""
+    languages = offered()
+    if len(languages) < 2 or request.blueprint in ENGLISH_ONLY:
+        return DEFAULT, False
+    asked = (request.args.get('lang') or '').lower()
+    if asked in languages:
+        return asked, True
+    remembered = (request.cookies.get(COOKIE) or '').lower()
+    if remembered in languages:
+        return remembered, False
+    return request.accept_languages.best_match(languages) or DEFAULT, False
+
+
+def lang_url(code: str | None, external: bool = False) -> str:
+    """This page's address in another language (None: without ?lang=)."""
+    args = [(k, v) for k, v in request.args.items(multi=True) if k != 'lang']
+    if code:
+        args.append(('lang', code))
+    url = request.path + ('?' + urlencode(args) if args else '')
+    return request.host_url.rstrip('/') + url if external else url
+
+
+def register(app: Flask) -> None:
+    """Install after the staging gate, so the gate still runs first."""
+    app.jinja_env.add_extension('jinja2.ext.i18n')
+    app.jinja_env.install_gettext_callables(gettext, ngettext, newstyle=True)  # type: ignore[attr-defined]
+
+    @app.before_request
+    def _pick_language():
+        g.lang, g.lang_asked = _choose()
+
+    @app.after_request
+    def _remember_language(response):
+        if g.get('lang_asked'):
+            response.set_cookie(COOKIE, g.lang, max_age=COOKIE_MAX_AGE, samesite='Lax',
+                                secure=request.is_secure, httponly=True)
+        if enabled() and response.mimetype == 'text/html':
+            response.vary.add('Accept-Language')
+            response.vary.add('Cookie')
+        return response
+
+    @app.context_processor
+    def _language_context():
+        languages = offered()
+        return {
+            'lang': current(),
+            'languages': [(c, NAMES[c]) for c in languages] if len(languages) > 1 else [],
+            'lang_url': lang_url,
+        }

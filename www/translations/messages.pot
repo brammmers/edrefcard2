@@ -1,0 +1,42 @@
+msgid "Language"
+msgstr ""
+
+msgid ""
+"Generate printable reference cards for your Elite: Dangerous keyboard and"
+" controller bindings"
+msgstr ""
+
+#, python-format
+msgid "Version %(version)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Please direct questions, suggestions and support requests to <a "
+"href=\"%(forum)s\">the thread on the official Elite: Dangerous "
+"forums</a>."
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Privacy Policy & Legal Notice"
+msgstr ""
+
+msgid "open source, run by CMDRs for CMDRs"
+msgstr ""
+
+msgid ""
+"Elite Dangerous © Frontier Developments plc. Game imagery used for non-"
+"commercial purposes."
+msgstr ""
+
+msgid "Forum thread"
+msgstr ""
+
+msgid "Privacy & legal notice"
+msgstr ""
+

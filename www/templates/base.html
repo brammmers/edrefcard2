@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}">
 
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="all">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description"
-    content="Generate printable reference cards for your Elite: Dangerous keyboard and controller bindings">
+    content="{{ _('Generate printable reference cards for your Elite: Dangerous keyboard and controller bindings') }}">
+  {% if languages %}
+  {% for code, name in languages %}<link rel="alternate" hreflang="{{ code }}" href="{{ lang_url(code, external=True) }}">
+  {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ lang_url(None, external=True) }}">
+  {% endif %}
   <title>{% block title %}EDRefCard{% endblock %}</title>
 
   <!-- Fonts -->
@@ -31,11 +35,14 @@
   <footer class="site-footer">
     <div class="footer-content">
       <p>
-        Version {{ version }}<br>
+        {{ _('Version %(version)s', version=version) }}<br>
+        {% trans trimmed forum='https://forums.frontier.co.uk/threads/627609/' %}
         Please direct questions, suggestions and support requests to
-        <a href="https://forums.frontier.co.uk/threads/627609/">the thread on the official Elite: Dangerous forums</a>.
+        <a href="{{ forum }}">the thread on the official Elite: Dangerous forums</a>.
+        {% endtrans %}
       </p>
-      <p><a href="/">← Home</a> | <a href="{{ url_for('contact.contact_form') }}">Contact</a> | <a href="{{ url_for('web.privacy') }}">Privacy Policy & Legal Notice</a></p>
+      <p><a href="/">← {{ _('Home') }}</a> | <a href="{{ url_for('contact.contact_form') }}">{{ _('Contact') }}</a> | <a href="{{ url_for('web.privacy') }}">{{ _('Privacy Policy & Legal Notice') }}</a></p>
+      {% include "_lang_switch.html" %}
     </div>
   </footer>
   {% endblock %}

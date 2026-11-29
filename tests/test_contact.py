@@ -8,6 +8,7 @@ from unittest.mock import patch
 from flask import Blueprint, Flask
 
 import contact
+import i18n
 from extensions import limiter
 
 TEMPLATES = Path(__file__).resolve().parents[1] / 'www' / 'templates'
@@ -32,6 +33,7 @@ def make_app():
     app.register_blueprint(web)
     app.register_blueprint(contact.contact_bp)
     app.context_processor(lambda: {'version': 'test'})
+    i18n.register(app)
     limiter.init_app(app)
     return app
 
