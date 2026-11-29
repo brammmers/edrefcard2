@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:18+0100\n"
+"POT-Creation-Date: 2026-11-29 11:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -159,6 +159,9 @@ msgstr "Erreur pendant la création du PDF"
 msgid "Language"
 msgstr "Langue"
 
+msgid "Report a translation error"
+msgstr "Signaler une erreur de traduction"
+
 msgid "Generate printable reference cards for your Elite: Dangerous keyboard and controller bindings"
 msgstr ""
 "Générez des cartes de référence imprimables pour vos commandes clavier et contrôleur d’Elite: "
@@ -231,6 +234,9 @@ msgstr "Contrôleur absent"
 
 msgid "Wrong card"
 msgstr "Carte erronée"
+
+msgid "Translation error"
+msgstr "Erreur de traduction"
 
 msgid "Other"
 msgstr "Autre"

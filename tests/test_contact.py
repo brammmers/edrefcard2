@@ -128,6 +128,10 @@ class ContactTests(unittest.TestCase):
         self.assertEqual(msg['Subject'], '[EDRefCard] Missing controller (custom-4-2-s8j5)')
         self.assertIn('Language: fr', msg.get_content())
 
+    def test_translation_error_subject(self):
+        self.post(subject='translation', card='')
+        self.assertEqual(self.sent()['Subject'], '[EDRefCard] Translation error')
+
     def test_pasted_card_link_is_reduced_to_its_reference(self):
         self.post(card='https://edrefcard.info/binds/custom-4-2-s8j5?x=1')
         self.assertIn('(custom-4-2-s8j5)', self.sent()['Subject'])

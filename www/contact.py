@@ -37,6 +37,7 @@ CARD_URL = 'https://edrefcard.info/binds/{}'
 SUBJECTS = {
     'controller': 'Missing controller',
     'card': 'Wrong card',
+    'translation': 'Translation error',
     'other': 'Other',
 }
 MESSAGE_MAX = 5000

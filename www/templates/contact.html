@@ -45,7 +45,7 @@
                     <label for="subject">{{ _('What is it about?') }}</label>
                     <select id="subject" name="subject" required{{ invalid('subject', errors, ns.first) }}>
                         <option value="" {% if not values.subject %}selected{% endif %} disabled>{{ _('Choose…') }}</option>
-                        {% set subject_labels = {'controller': _('Missing controller'), 'card': _('Wrong card'), 'other': _('Other')} %}
+                        {% set subject_labels = {'controller': _('Missing controller'), 'card': _('Wrong card'), 'translation': _('Translation error'), 'other': _('Other')} %}
                         {% for key, label in subjects.items() %}
                         <option value="{{ key }}" {% if values.subject == key %}selected{% endif %}>{{ subject_labels.get(key, label) }}</option>
                         {% endfor %}

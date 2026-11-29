@@ -137,6 +137,9 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+msgid "Report a translation error"
+msgstr ""
+
 msgid ""
 "Generate printable reference cards for your Elite: Dangerous keyboard and"
 " controller bindings"
@@ -207,6 +210,9 @@ msgid "Missing controller"
 msgstr ""
 
 msgid "Wrong card"
+msgstr ""
+
+msgid "Translation error"
 msgstr ""
 
 msgid "Other"
