@@ -1580,6 +1580,36 @@ def mapping_editor_lint():
     return jsonify({'issues': lint_mapping(data.get('mapping'))})
 
 
+# Seconds of search per Auto-arrange click: the server is shared, keep it short.
+AUTO_ARRANGE_SECONDS = 3.0
+
+
+@admin_bp.route('/mapping-editor/auto-arrange', methods=['POST'])
+@require_mapper
+@limiter.limit("30 per hour", methods=['POST'])
+def mapping_editor_auto_arrange():
+    """Box positions and leader detours that keep leader lines apart (nothing is saved)."""
+    import random
+    from flask import jsonify
+    from scripts import layout_optimizer
+    from scripts.mapping_validation import validate_mapping
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Expected a JSON object.'}), 400
+    mapping = data.get('mapping')
+    try:
+        validate_mapping(mapping)
+        before = layout_optimizer.find_conflicts(mapping['boxes'])
+        # A new seed per click: clicking again searches further from the result.
+        result = layout_optimizer.arrange(mapping, time_limit=AUTO_ARRANGE_SECONDS, restarts=1,
+                                          seed=random.randrange(1 << 30))
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    return jsonify({'boxes': {str(i): placed for i, placed in result.boxes.items()},
+                    'before': len(before), 'after': len(result.conflicts),
+                    'conflicts': [c['message'] for c in result.conflicts]})
+
+
 @admin_bp.route('/mapping-editor/references')
 @require_mapper
 def mapping_editor_references():
