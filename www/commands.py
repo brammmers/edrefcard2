@@ -368,3 +368,103 @@ def seed_aeromax_command():
         mid = database.create_controller_mapping('334444B0', mapping['title'], mapping['image'],
                                                  mapping['image'] + '.jpg', 4400, 2560, mj)
         click.echo(f"Created AEROMAX mapping id {mid}")
+
+
+def arrange_mapping_draft(device_id, actor='auto-arrange', *, time_limit=60.0, restarts=2,
+                          seed=0, flexible=None, top=None, bottom=None, save=True, force=False):
+    """Re-arrange the boxes of a photo card and save the result as a new draft.
+
+    Goes through the same functions as the editor's Save button: the public
+    revision is left untouched and nothing is ever published. Returns a report."""
+    import json
+    from scripts import database
+    from scripts import layout_optimizer as lo
+    from scripts.mapping_lint import lint_mapping
+    from scripts.mapping_validation import validate_mapping
+
+    row = database.get_controller_mapping_by_device_id(device_id)
+    if not row:
+        raise click.ClickException(f'No mapping has the hardware ID {device_id}.')
+    mapping = json.loads(row['mapping_json'])
+    before = lo.find_conflicts(mapping.get('boxes', []))
+    try:
+        columns = lo.derive_columns(mapping)
+        for column in columns:
+            column.top = column.top if top is None else top
+            column.bottom = column.bottom if bottom is None else bottom
+        result = lo.arrange(mapping, columns=columns, flexible=flexible, time_limit=time_limit,
+                            restarts=restarts, seed=seed)
+        arranged = lo.apply_layout(mapping, result.boxes)
+        validate_mapping(arranged)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    known = {i['message'] for i in lint_mapping(mapping) if i['level'] == 'error'}
+    errors = [i['message'] for i in lint_mapping(arranged)
+              if i['level'] == 'error' and i['message'] not in known]
+    if errors:
+        raise click.ClickException('The arranged mapping fails the checks: ' + '; '.join(errors))
+    if len(result.conflicts) > len(before) and not force:
+        raise click.ClickException(
+            f'The arrangement found has more leader conflicts ({len(result.conflicts)}) than '
+            f'the current one ({len(before)}): nothing saved. Try a longer --time, or --force.')
+    report = {'mapping_id': row['id'], 'device_id': row['device_id'],
+              'before': before, 'after': result.conflicts, 'result': result,
+              'changed': arranged != mapping, 'saved': None}
+    if save and report['changed']:
+        try:
+            fresh = database.save_controller_draft(row['device_id'], row['device_name'], arranged,
+                                                   actor, row['updated_at'], row['id'])
+        except database.MappingConflict as exc:
+            raise click.ClickException(str(exc)) from exc
+        database.log_mapping_action(
+            'auto-arrange', actor, fresh['id'], row['device_id'],
+            f'{len(before)} -> {len(result.conflicts)} leader conflicts; public revision unchanged')
+        report['saved'] = fresh
+    return report
+
+
+@click.command('arrange-mapping')
+@click.argument('device_id')
+@click.option('--time', 'time_limit', default=60.0, show_default=True,
+              help='Seconds of search (shared by the restarts).')
+@click.option('--restarts', default=2, show_default=True, help='Independent searches to run.')
+@click.option('--seed', default=0, show_default=True, help='Random seed (same seed, same search).')
+@click.option('--flexible', default=None,
+              help='Comma-separated labels of the boxes allowed to change column '
+                   '(default: the controls near the middle of the photo).')
+@click.option('--top', type=int, default=None,
+              help='Highest box top in pixels (default: the highest box now).')
+@click.option('--bottom', type=int, default=None,
+              help='Lowest box bottom in pixels (default: the lowest box now).')
+@click.option('--actor', default='auto-arrange', show_default=True,
+              help='Name recorded in the draft history and the audit log.')
+@click.option('--dry-run', is_flag=True, help='Report the result without saving it.')
+@click.option('--force', is_flag=True, help='Save even if more leader conflicts remain.')
+@with_appcontext
+def arrange_mapping_command(device_id, time_limit, restarts, seed, flexible, top, bottom, actor,
+                            dry_run, force):
+    """Re-arrange the boxes of a photo card so its leader lines do not cross.
+
+    Saves the result as a new draft of the mapping (never published): review
+    it in the editor, then publish from /admin/controllers as usual."""
+    labels = {s.strip() for s in flexible.split(',') if s.strip()} if flexible else None
+    report = arrange_mapping_draft(device_id, actor, time_limit=time_limit, restarts=restarts,
+                                   seed=seed, flexible=labels, top=top, bottom=bottom,
+                                   save=not dry_run, force=force)
+    result = report['result']
+    click.echo(f"Mapping {report['mapping_id']} ({report['device_id']}): "
+               f"{len(report['before'])} leader conflict(s) before, {len(report['after'])} after "
+               f"({result.iterations} evaluations in {result.elapsed:.1f} s).")
+    columns = ', '.join(f"x {c['x']:.0f} (width {c['width']:.0f})" for c in result.details['columns'])
+    click.echo(f'Columns: {columns}; rows {result.details["columns"][0]["top"]:.0f} to '
+               f'{result.details["columns"][0]["bottom"]:.0f}.')
+    click.echo('May change column: ' + (', '.join(result.details['flexible']) or 'none'))
+    for conflict in report['after']:
+        click.echo(f"  - {conflict['message']}")
+    if not report['changed']:
+        click.echo('The current arrangement is already the best found: nothing to save.')
+    elif report['saved']:
+        click.echo(f"Saved as a new draft (updated {report['saved']['updated_at']}). "
+                   'Not published: review it in the editor first.')
+    else:
+        click.echo('Dry run: nothing saved.')

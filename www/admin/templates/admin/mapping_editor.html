@@ -87,7 +87,8 @@
   </select>
   <input type="number" id="stampnum" value="1" min="1" style="width:58px" title="Next Joy_N (auto-incremented)">
   <input type="number" id="stamppov" value="1" min="1" style="width:44px" title="Next POV">
-  <button id="btnarrange" class="ghost" title="Auto-arrange boxes into 2 columns sorted by button position (no leader-line crossings). Select 2 or more boxes (Shift+click) to arrange only those.">Arrange</button>
+  <button id="btnarrange" class="ghost" title="Place the boxes in 2 columns sorted by button position (no leader-line crossings). Select 2 or more boxes (Shift+click) to arrange only those.">Arrange</button>
+  <button id="btnautoarrange" class="ghost" title="Reorder the boxes of each column, move boxes near the middle to the other side and add leader detours so leader lines do not cross, also when a player binds only part of a box. Keeps the box sizes and columns: use Arrange first on a new card. Takes a few seconds; click again to search further, Ctrl+Z to undo.">Auto-arrange</button>
   <label style="font-size:.78rem;white-space:nowrap" title="While dragging: snap to a 20px grid and to neighbour box edges (blue dashed guides)"><input type="checkbox" id="snap" checked> snap</label>
   <span id="aligntools" hidden>
     <button id="alleft" class="ghost" title="Align left edges">&#8676;</button>
@@ -659,6 +660,27 @@ $("#btnarrange").addEventListener('click',()=>{
   renderPanel(); renderStage();
   $("#status").textContent="Arranged "+(scoped?"the selection":"all boxes")+": "+left.length+" left, "+right.length+" right."+
     (squeezed?" Boxes were shrunk to fit the image height: consider a taller canvas or fewer rows per box.":"")+" Ctrl+Z to undo.";
+});
+
+// Auto-arrange (server side, scripts/layout_optimizer.py): searches the box
+// order, sides and leader detours that keep the leader lines apart.
+bindAsync('#btnautoarrange',async()=>{
+  if(!state.image){alert("No image.");return;}
+  if(!state.boxes.some(b=>b.button_xy)){alert("Place the anchor points first (Set btn).");return;}
+  $("#status").textContent="Arranging the leader lines (a few seconds)…";
+  const j=await requestJSON('/admin/mapping-editor/auto-arrange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapping:mapping()})});
+  if(j.error) throw new Error(j.error);
+  snapshot('autoarrange');
+  Object.entries(j.boxes).forEach(([i,p])=>{
+    const b=state.boxes[+i];
+    if(!b) return;
+    b.box_xy=p.box_xy; b.box_wh=p.box_wh;
+    if('leader_via_y' in p){ if(p.leader_via_y===null) delete b.leader_via_y; else b.leader_via_y=p.leader_via_y; }
+  });
+  clearSel();
+  renderPanel(); renderStage(); scheduleChecks();
+  $("#status").textContent=`Auto-arranged: ${j.before} leader conflict(s) before, ${j.after} now.`+
+    (j.conflicts.length?' Left: '+j.conflicts.join(' '):'')+' Ctrl+Z to undo.';
 });
 
 // ---- multi-selection alignment / distribution ----
