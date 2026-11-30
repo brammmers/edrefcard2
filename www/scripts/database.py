@@ -360,6 +360,26 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
     return configs, count
 
 
+def list_recent_public_cards(limit=300):
+    """Most recent public configurations for the home page, newest first.
+
+    device_pairs lists each device as 'key=display name' separated by '|': a
+    device drawn by a controller mapping has no display name, only its key.
+    """
+    with get_db() as conn:
+        rows = conn.execute("""
+            SELECT c.id, c.description, c.created_at,
+                   GROUP_CONCAT(cd.device_key || '=' || IFNULL(cd.device_display_name, ''), '|')
+                       AS device_pairs
+            FROM (SELECT id, description, created_at FROM configurations
+                  WHERE is_public = 1 ORDER BY created_at DESC LIMIT ?) c
+            LEFT JOIN config_devices cd ON cd.config_id = c.id
+            GROUP BY c.id
+            ORDER BY c.created_at DESC
+        """, (limit,)).fetchall()
+        return [dict(row) for row in rows]
+
+
 def update_configuration(config_id, **kwargs):
     """Update a configuration.
     

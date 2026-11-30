@@ -1,4 +1,5 @@
 import os
+import re
 import tempfile
 from pathlib import Path
 from flask import Blueprint, render_template, request, url_for, send_from_directory, current_app, abort, redirect
@@ -303,16 +304,30 @@ _HOME_CACHE_SECONDS = 120
 _HOME_THUMB_WIDTH = 720
 
 
-def _home_card_images(run_id):
+def _home_card_images(run_id, listing=None, first=()):
     """Rendered controller images of a config (keyboard last), excluding the
-    images of a longer sibling id sharing the same prefix."""
+    images of a longer sibling id sharing the same prefix.
+
+    listing(dir) -> file names lets the home list each folder once instead of
+    once per card. first: image names (mapping 'image') to put in front, so the
+    thumbnail shows the photo card rather than an old template.
+    """
     config_dir = Path(current_app.config['CONFIGS_FOLDER']) / run_id[:2]
-    if not config_dir.is_dir():
+    try:
+        names = listing(config_dir) if listing else os.listdir(config_dir)
+    except OSError:
         return []
-    siblings = [p.stem + '-' for p in config_dir.glob(f"{run_id}-*.binds")]
-    images = [p for p in config_dir.glob(f"{run_id}-*.jpg")
-              if not any(p.name.startswith(s) for s in siblings)]
-    return sorted(images, key=lambda p: (p.name.endswith('keyboard.jpg'), p.name))
+    start = run_id + '-'
+    mine = [n for n in names if n.startswith(start)]
+    siblings = [n[:-len('.binds')] + '-' for n in mine if n.endswith('.binds')]
+    images = [config_dir / n for n in mine
+              if n.endswith('.jpg') and not any(n.startswith(s) for s in siblings)]
+
+    def preferred(path):
+        stem = path.stem[len(start):]
+        return any(stem == f or re.fullmatch(re.escape(f) + r'-\d+', stem) for f in first)
+
+    return sorted(images, key=lambda p: (p.name.endswith('keyboard.jpg'), not preferred(p), p.name))
 
 
 def _home_readable(key):
@@ -330,16 +345,6 @@ def _home_device_names(community_rows):
         if row.get('template_name') and row.get('device_name'):
             names[row['template_name']] = row['device_name']
     return names
-
-
-def _home_devices_label(device_names, names):
-    shown = []
-    for d in (device_names or '').split(','):
-        d = d.strip()
-        if d and names.get(d, d) not in shown:
-            shown.append(names.get(d, d))
-    shown.sort(key=lambda d: (d.lower() == 'keyboard', d.lower()))
-    return ', '.join(shown)  # empty: the template says "Unknown" in the visitor's language
 
 
 def _home_date(created_at):
@@ -384,21 +389,34 @@ def _home_data():
     data['controllers'] = len([n for n in supportedDevices if n.lower() != 'keyboard']) + len(data['community'])
 
     try:
-        recent, _total = database.list_configurations(page=1, per_page=100, public_only=True)
-        for row in recent:
-            item = {
-                'url': url_for('web.show_binds', run_id=row['id']),
-                'title': row.get('description') or '',  # empty: "Untitled" in the template
-                'devices': _home_devices_label(row.get('device_names'), names),
-                'date': _home_date(row.get('created_at')),
+        from scripts import home_cards
+        mapped = home_cards.mapped_devices(community)
+        candidates = [home_cards.describe(row, names, mapped)
+                      for row in database.list_recent_public_cards(home_cards.SCAN)]
+        first = home_cards.mapping_images(community)
+        listings = {}
+
+        def listing(folder):
+            if folder not in listings:
+                listings[folder] = os.listdir(folder)
+            return listings[folder]
+
+        def has_images(row):
+            return Config.isValidName(row['id']) and bool(_home_card_images(row['id'], listing, first))
+
+        chosen = home_cards.pick(candidates, has_images)
+
+        def item(c):
+            return {
+                'url': url_for('web.show_binds', run_id=c['row']['id']),
+                'title': c['row'].get('description') or '',  # empty: "Untitled" in the template
+                'devices': ', '.join(c['devices']),  # empty: "Unknown" in the template
+                'date': _home_date(c['row'].get('created_at')),
             }
-            if len(data['cards']) < 3 and Config.isValidName(row['id']) and _home_card_images(row['id']):
-                item['thumb'] = url_for('web.home_thumb', run_id=row['id'])
-                data['cards'].append(item)
-            elif len(data['rows']) < 3:
-                data['rows'].append(item)
-            if len(data['cards']) == 3 and len(data['rows']) == 3:
-                break
+
+        for c in chosen:
+            data['cards'].append({**item(c), 'thumb': url_for('web.home_thumb', run_id=c['row']['id'])})
+        data['rows'] = [item(c) for c in home_cards.latest(candidates, chosen)]
     except Exception as e:
         logError(f'home: cannot load recent cards: {e}\n')
 
@@ -425,7 +443,12 @@ def home_thumb(run_id):
     thumbs_dir = Path(current_app.config['CONFIGS_FOLDER']) / '_thumbs'
     thumb = thumbs_dir / f'{run_id}.jpg'
     if not thumb.exists():
-        images = _home_card_images(run_id)
+        try:
+            from scripts import home_cards
+            first = home_cards.mapping_images(database.get_published_controller_mappings())
+        except Exception:
+            first = ()
+        images = _home_card_images(run_id, first=first)
         if not images:
             abort(404)
         from PIL import Image
