@@ -41,6 +41,24 @@ def mapping_images(mappings):
     return {mapping['image'] for _row, mapping in _documents(mappings) if mapping.get('image')}
 
 
+def card_images(run_id, names, first=()):
+    """Rendered images of a card among a folder's file names, the one to show
+    first: photo cards (images in first), then the other controllers, the
+    keyboard (text list or visual) last. Images of a longer sibling id sharing
+    the prefix ('ship-4-2' and 'ship-4-2-x1y2') are left out."""
+    start = run_id + '-'
+    mine = [n for n in names if n.startswith(start)]
+    siblings = [n[:-len('.binds')] + '-' for n in mine if n.endswith('.binds')]
+    images = [n for n in mine if n.endswith('.jpg') and not any(n.startswith(s) for s in siblings)]
+
+    def key(name):
+        stem = name[len(start):-len('.jpg')]
+        photo = any(stem == f or re.fullmatch(re.escape(f) + r'-\d+', stem) for f in first)
+        return (stem in ('keyboard', 'keyboard-layout'), not photo, name)
+
+    return sorted(images, key=key)
+
+
 def mapped_devices(mappings):
     """Hardware id (upper case) -> controller name, for the published mappings."""
     mapped = {}
