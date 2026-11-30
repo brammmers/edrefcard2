@@ -49,6 +49,59 @@ DISPLAY_GROUP_FIELDS = {
 ALL_DISPLAY_GROUPS = tuple(DISPLAY_GROUP_FIELDS.values())
 
 
+# VKB S-TECS family. In "virtual controllers" mode the firmware splits the
+# throttle into devices of 32 buttons sharing one product id: the game sees
+# them as DeviceIndex 0, 1, 2... and numbers each from Joy_1. Virtual
+# controller n carries physical buttons 32(n-1)+1 to 32n, which matches the
+# single-device numbering (the old VC1/VC2 templates of the Standard list
+# VC2 Joy_1..26 as Radio, A1, A2, C1, B1-B5, SW1, SW2, TGL, EN1, EN2, lever,
+# i.e. buttons 33 to 58). The game does not always enumerate them in order:
+# the first virtual controller is the one carrying the axes.
+VIRTUAL_CONTROLLER_DEVICES = frozenset({
+    '231D012B', '231D012C', '231D012D', '231D012E',
+    '231D0136', '231D0137', '231D0138', '231D0139',
+})
+VIRTUAL_CONTROLLER_SIZE = 32
+
+
+def _mergeVirtualControllers(tree):
+    """Rewrite S-TECS virtual-controller bindings onto DeviceIndex 0 with the
+    physical button numbers, so one card shows the whole throttle.
+
+    Bindings and modifiers are rewritten alike. Indexes below the first
+    virtual controller (leftovers from another session) keep their numbers.
+    """
+    import re
+    elements = [e for e in tree.iter()
+                if isinstance(e.tag, str)
+                and (e.get('Device') or '').upper() in VIRTUAL_CONTROLLER_DEVICES]
+    by_device = {}
+    for e in elements:
+        try:
+            index = int(e.get('DeviceIndex') or 0)
+        except ValueError:
+            continue
+        by_device.setdefault(e.get('Device'), []).append((e, index))
+    for device, items in by_device.items():
+        if not any(index > 0 for _e, index in items):
+            continue
+        axes = {}
+        for e, index in items:
+            key = e.get('Key') or ''
+            if 'Axis' in key:
+                axes.setdefault(index, set()).add(re.sub(r'^(Neg_|Pos_)', '', key))
+        # First virtual controller = the index with the most axes (lowest on a tie).
+        first = min(axes, key=lambda i: (-len(axes[i]), i)) if axes else 0
+        for e, index in items:
+            if index >= first:
+                match = re.fullmatch(r'(Neg_|Pos_)?Joy_(\d+)', e.get('Key') or '')
+                if match and int(match.group(2)) <= VIRTUAL_CONTROLLER_SIZE:
+                    number = int(match.group(2)) + VIRTUAL_CONTROLLER_SIZE * (index - first)
+                    e.set('Key', f'{match.group(1) or ""}Joy_{number}')
+            if index != 0:
+                e.set('DeviceIndex', '0')
+
+
 def parseFormData(form_data):
     """Parse form data from Flask request.form (dict-like object).
     
@@ -118,7 +171,9 @@ def parseBindings(runId, xml, displayGroups, errors):
     if len(tree.findall(".//*[@Device='33440197']")) > 0:
         vpcCM3Throttle32buttonmode = len(tree.findall(".//*[@DeviceIndex='1']")) > 0
         
-    xmlBindings = (tree.findall(".//Binding") + 
+    _mergeVirtualControllers(tree)
+
+    xmlBindings = (tree.findall(".//Binding") +
                    tree.findall(".//Primary") + 
                    tree.findall(".//Secondary"))
     

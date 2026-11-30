@@ -82,9 +82,9 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
         m = index.get(dev_id.upper())
         if not m:
             continue
-        # Same hardware in another mode: VKB's "virtual controllers" split the
-        # S-TECS over two device instances with their own numbering, which the
-        # legacy VC1/VC2 templates already cover. Leave those cards to them.
+        # Same hardware in another mode, left to legacy templates. The S-TECS
+        # virtual controllers no longer reach this point: the parser merges
+        # them onto index 0 (parser._mergeVirtualControllers).
         if any(f'{dev_id}::{i}' in devices for i in m.get('legacy_when_index_present') or []):
             continue
         try:
