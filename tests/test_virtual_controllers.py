@@ -68,6 +68,25 @@ class VirtualControllerTest(unittest.TestCase):
         self.assertIn('231D0200::1::Joy_3', physical)
         self.assertIn('231D0200::1', devices)
 
+    def test_same_controller_under_another_index_folds_back(self):
+        # vkbsetup-4-2-6egq: index 2 is the second virtual controller again
+        # (a later session); 64 + 30 would pass the Standard's button 66.
+        from lxml import etree
+        tree = etree.fromstring(binds(
+            ('ThrottleAxis', '231D012D', 0, 'Joy_XAxis'),
+            ('FocusCommsPanel_Buggy', '231D012D', 1, 'Joy_1'),
+            ('FocusCommsPanel', '231D012D', 2, 'Joy_1'),
+            ('ToggleCargoScoop', '231D012D', 2, 'Joy_30'),
+            ('ShipSpotLightToggle', '231D012E', 0, 'Joy_XAxis'),
+            ('NightVisionToggle', '231D012E', 2, 'Joy_2'),       # a real third controller
+        ).encode())
+        parser._mergeVirtualControllers(tree, {'231D012D': 66, '231D012E': 81})
+        got = {(p.getparent().tag, p.get('DeviceIndex'), p.get('Key')) for p in tree.iter('Primary')}
+        self.assertIn(('FocusCommsPanel_Buggy', '0', 'Joy_33'), got)
+        self.assertIn(('FocusCommsPanel', '0', 'Joy_33'), got)
+        self.assertIn(('ToggleCargoScoop', '0', 'Joy_62'), got)
+        self.assertIn(('NightVisionToggle', '0', 'Joy_66'), got)
+
     def test_numbers_above_32_on_a_controller_are_already_physical(self):
         physical, _m, _d = parse(binds(
             ('ThrottleAxis', '231D012D', 0, 'Joy_XAxis'),

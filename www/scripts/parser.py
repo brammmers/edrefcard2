@@ -64,14 +64,46 @@ VIRTUAL_CONTROLLER_DEVICES = frozenset({
 VIRTUAL_CONTROLLER_SIZE = 32
 
 
-def _mergeVirtualControllers(tree):
+def _lastButtons():
+    """Highest button number of each published controller mapping, by device id.
+    Empty when the database is not available (standalone tools, unit tests)."""
+    import json
+    import re
+    try:
+        from . import database
+        rows = database.get_published_controller_mappings()
+    except Exception:
+        return {}
+    last = {}
+    for row in rows:
+        try:
+            mapping = json.loads(row['mapping_json'])
+        except Exception:
+            continue
+        numbers = [int(m.group(1)) for box in mapping.get('boxes') or []
+                   for r in box.get('rows') or []
+                   for m in [re.fullmatch(r'Joy_(\d+)', r.get('joy') or '')] if m]
+        if not numbers:
+            continue
+        for device in mapping.get('device_ids') or [row.get('device_id')]:
+            if device:
+                last[str(device).upper()] = max(numbers)
+    return last
+
+
+def _mergeVirtualControllers(tree, lastButtons=None):
     """Rewrite S-TECS virtual-controller bindings onto DeviceIndex 0 with the
     physical button numbers, so one card shows the whole throttle.
 
     Bindings and modifiers are rewritten alike. Indexes below the first
     virtual controller (leftovers from another session) keep their numbers.
+    The game may also give the same virtual controller another index in a
+    later session: an index whose buttons would land past the last button of
+    the hardware (lastButtons, by device id) is taken as the highest lower
+    virtual controller where they all fit.
     """
     import re
+    lastButtons = lastButtons or {}
     elements = [e for e in tree.iter()
                 if isinstance(e.tag, str)
                 and (e.get('Device') or '').upper() in VIRTUAL_CONTROLLER_DEVICES]
@@ -92,12 +124,24 @@ def _mergeVirtualControllers(tree):
                 axes.setdefault(index, set()).add(re.sub(r'^(Neg_|Pos_)', '', key))
         # First virtual controller = the index with the most axes (lowest on a tie).
         first = min(axes, key=lambda i: (-len(axes[i]), i)) if axes else 0
+        buttons = {}
         for e, index in items:
-            if index >= first:
-                match = re.fullmatch(r'(Neg_|Pos_)?Joy_(\d+)', e.get('Key') or '')
-                if match and int(match.group(2)) <= VIRTUAL_CONTROLLER_SIZE:
-                    number = int(match.group(2)) + VIRTUAL_CONTROLLER_SIZE * (index - first)
-                    e.set('Key', f'{match.group(1) or ""}Joy_{number}')
+            match = re.fullmatch(r'(Neg_|Pos_)?Joy_(\d+)', e.get('Key') or '')
+            if match and int(match.group(2)) <= VIRTUAL_CONTROLLER_SIZE:
+                buttons.setdefault(index, []).append((e, match.group(1) or '', int(match.group(2))))
+        last = lastButtons.get(device.upper())
+        for index, slots in buttons.items():
+            if index <= first:
+                continue
+            rank = index - first
+            if last:
+                highest = max(k for _e, _p, k in slots)
+                fits = [n for n in range(rank, 0, -1)
+                        if VIRTUAL_CONTROLLER_SIZE * n + highest <= last]
+                rank = fits[0] if fits else rank
+            for e, prefix, k in slots:
+                e.set('Key', f'{prefix}Joy_{k + VIRTUAL_CONTROLLER_SIZE * rank}')
+        for e, index in items:
             if index != 0:
                 e.set('DeviceIndex', '0')
 
@@ -171,7 +215,7 @@ def parseBindings(runId, xml, displayGroups, errors):
     if len(tree.findall(".//*[@Device='33440197']")) > 0:
         vpcCM3Throttle32buttonmode = len(tree.findall(".//*[@DeviceIndex='1']")) > 0
         
-    _mergeVirtualControllers(tree)
+    _mergeVirtualControllers(tree, _lastButtons())
 
     xmlBindings = (tree.findall(".//Binding") +
                    tree.findall(".//Primary") + 
