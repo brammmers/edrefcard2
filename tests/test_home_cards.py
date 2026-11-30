@@ -67,6 +67,33 @@ class ControllersTests(unittest.TestCase):
                          {'thrustmaster-sol-r', 'vkb-stecs-standard'})
 
 
+class CardImagesTests(unittest.TestCase):
+    FIRST = {'vkb-stecs-mt-standard-photo', 'sol-r4'}
+
+    def test_the_photo_card_comes_before_an_old_template(self):
+        names = ['vkbsetup-4-2-6egq-keyboard.jpg', 'vkbsetup-4-2-6egq-render.json',
+                 'vkbsetup-4-2-6egq-vkb-gladiator-nxt-premium-right.jpg',
+                 'vkbsetup-4-2-6egq-vkb-stecs-mt-standard-photo.jpg', 'vkbsetup-4-2-6egq.binds']
+        self.assertEqual(home_cards.card_images('vkbsetup-4-2-6egq', names, self.FIRST), [
+            'vkbsetup-4-2-6egq-vkb-stecs-mt-standard-photo.jpg',
+            'vkbsetup-4-2-6egq-vkb-gladiator-nxt-premium-right.jpg',
+            'vkbsetup-4-2-6egq-keyboard.jpg'])
+
+    def test_the_visual_keyboard_comes_last(self):
+        # Seen on the home: 'keyboard-layout' sorted before 'sol-r4'.
+        names = ['solr-keyboard-layout.jpg', 'solr-sol-r4.jpg']
+        self.assertEqual(home_cards.card_images('solr', names),
+                         ['solr-sol-r4.jpg', 'solr-keyboard-layout.jpg'])
+
+    def test_a_second_unit_of_a_photo_card_counts_as_a_photo(self):
+        names = ['a-legacy.jpg', 'a-sol-r4-1.jpg']
+        self.assertEqual(home_cards.card_images('a', names, self.FIRST)[0], 'a-sol-r4-1.jpg')
+
+    def test_images_of_a_longer_sibling_id_are_left_out(self):
+        names = ['ship-4-2-x56.jpg', 'ship-4-2-x1y2.binds', 'ship-4-2-x1y2-x56.jpg', 'ship-4-2.binds']
+        self.assertEqual(home_cards.card_images('ship-4-2', names), ['ship-4-2-x56.jpg'])
+
+
 class SameUploadTests(unittest.TestCase):
     def test_family_strips_the_random_suffix(self):
         self.assertEqual(home_cards.family('ship-4-2'), 'ship-4-2')

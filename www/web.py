@@ -1,5 +1,4 @@
 import os
-import re
 import tempfile
 from pathlib import Path
 from flask import Blueprint, render_template, request, url_for, send_from_directory, current_app, abort, redirect
@@ -317,17 +316,8 @@ def _home_card_images(run_id, listing=None, first=()):
         names = listing(config_dir) if listing else os.listdir(config_dir)
     except OSError:
         return []
-    start = run_id + '-'
-    mine = [n for n in names if n.startswith(start)]
-    siblings = [n[:-len('.binds')] + '-' for n in mine if n.endswith('.binds')]
-    images = [config_dir / n for n in mine
-              if n.endswith('.jpg') and not any(n.startswith(s) for s in siblings)]
-
-    def preferred(path):
-        stem = path.stem[len(start):]
-        return any(stem == f or re.fullmatch(re.escape(f) + r'-\d+', stem) for f in first)
-
-    return sorted(images, key=lambda p: (p.name.endswith('keyboard.jpg'), not preferred(p), p.name))
+    from scripts import home_cards
+    return [config_dir / n for n in home_cards.card_images(run_id, names, first)]
 
 
 def _home_readable(key):
@@ -436,21 +426,23 @@ def home_thumb(run_id):
     """Small preview of a card's first controller image, for the home page.
 
     Built once from the rendered card with Pillow and kept under
-    configs/_thumbs/, so the home never ships full-size card images.
+    configs/_thumbs/, so the home never ships full-size card images. The
+    preview is named after its source image: when the image to show changes
+    (a photo card published, a keyboard image put last), a new one is built.
     """
     if not Config.isValidName(run_id):
         abort(404)
+    try:
+        from scripts import home_cards
+        first = home_cards.mapping_images(database.get_published_controller_mappings())
+    except Exception:
+        first = ()
+    images = _home_card_images(run_id, first=first)
+    if not images:
+        abort(404)
     thumbs_dir = Path(current_app.config['CONFIGS_FOLDER']) / '_thumbs'
-    thumb = thumbs_dir / f'{run_id}.jpg'
+    thumb = thumbs_dir / images[0].name
     if not thumb.exists():
-        try:
-            from scripts import home_cards
-            first = home_cards.mapping_images(database.get_published_controller_mappings())
-        except Exception:
-            first = ()
-        images = _home_card_images(run_id, first=first)
-        if not images:
-            abort(404)
         from PIL import Image
         thumbs_dir.mkdir(parents=True, exist_ok=True)
         with Image.open(images[0]) as img:
@@ -461,7 +453,9 @@ def home_thumb(run_id):
             tmp = thumb.with_suffix('.tmp')
             img.save(tmp, 'JPEG', quality=80, optimize=True)
             os.replace(tmp, thumb)
-    return send_from_directory(thumbs_dir, thumb.name, max_age=86400)
+        # Preview of the former naming (one per card, whatever its source).
+        (thumbs_dir / f'{run_id}.jpg').unlink(missing_ok=True)
+    return send_from_directory(thumbs_dir, thumb.name, max_age=3600)
 
 @web_bp.route('/privacy')
 def privacy():
