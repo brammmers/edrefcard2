@@ -49,6 +49,103 @@ DISPLAY_GROUP_FIELDS = {
 ALL_DISPLAY_GROUPS = tuple(DISPLAY_GROUP_FIELDS.values())
 
 
+# VKB S-TECS family. In "virtual controllers" mode the firmware splits the
+# throttle into devices of 32 buttons sharing one product id: the game sees
+# them as DeviceIndex 0, 1, 2... and numbers each from Joy_1. Virtual
+# controller n carries physical buttons 32(n-1)+1 to 32n, which matches the
+# single-device numbering (the old VC1/VC2 templates of the Standard list
+# VC2 Joy_1..26 as Radio, A1, A2, C1, B1-B5, SW1, SW2, TGL, EN1, EN2, lever,
+# i.e. buttons 33 to 58). The game does not always enumerate them in order:
+# the first virtual controller is the one carrying the axes.
+VIRTUAL_CONTROLLER_DEVICES = frozenset({
+    '231D012B', '231D012C', '231D012D', '231D012E',
+    '231D0136', '231D0137', '231D0138', '231D0139',
+})
+VIRTUAL_CONTROLLER_SIZE = 32
+
+
+def _lastButtons():
+    """Highest button number of each published controller mapping, by device id.
+    Empty when the database is not available (standalone tools, unit tests)."""
+    import json
+    import re
+    try:
+        from . import database
+        rows = database.get_published_controller_mappings()
+    except Exception:
+        return {}
+    last = {}
+    for row in rows:
+        try:
+            mapping = json.loads(row['mapping_json'])
+        except Exception:
+            continue
+        numbers = [int(m.group(1)) for box in mapping.get('boxes') or []
+                   for r in box.get('rows') or []
+                   for m in [re.fullmatch(r'Joy_(\d+)', r.get('joy') or '')] if m]
+        if not numbers:
+            continue
+        for device in mapping.get('device_ids') or [row.get('device_id')]:
+            if device:
+                last[str(device).upper()] = max(numbers)
+    return last
+
+
+def _mergeVirtualControllers(tree, lastButtons=None):
+    """Rewrite S-TECS virtual-controller bindings onto DeviceIndex 0 with the
+    physical button numbers, so one card shows the whole throttle.
+
+    Bindings and modifiers are rewritten alike. Indexes below the first
+    virtual controller (leftovers from another session) keep their numbers.
+    The game may also give the same virtual controller another index in a
+    later session: an index whose buttons would land past the last button of
+    the hardware (lastButtons, by device id) is taken as the highest lower
+    virtual controller where they all fit.
+    """
+    import re
+    lastButtons = lastButtons or {}
+    elements = [e for e in tree.iter()
+                if isinstance(e.tag, str)
+                and (e.get('Device') or '').upper() in VIRTUAL_CONTROLLER_DEVICES]
+    by_device = {}
+    for e in elements:
+        try:
+            index = int(e.get('DeviceIndex') or 0)
+        except ValueError:
+            continue
+        by_device.setdefault(e.get('Device'), []).append((e, index))
+    for device, items in by_device.items():
+        if not any(index > 0 for _e, index in items):
+            continue
+        axes = {}
+        for e, index in items:
+            key = e.get('Key') or ''
+            if 'Axis' in key:
+                axes.setdefault(index, set()).add(re.sub(r'^(Neg_|Pos_)', '', key))
+        # First virtual controller = the index with the most axes (lowest on a tie).
+        first = min(axes, key=lambda i: (-len(axes[i]), i)) if axes else 0
+        buttons = {}
+        for e, index in items:
+            match = re.fullmatch(r'(Neg_|Pos_)?Joy_(\d+)', e.get('Key') or '')
+            if match and int(match.group(2)) <= VIRTUAL_CONTROLLER_SIZE:
+                buttons.setdefault(index, []).append((e, match.group(1) or '', int(match.group(2))))
+        last = lastButtons.get(device.upper())
+        for index, slots in buttons.items():
+            if index <= first:
+                continue
+            rank = index - first
+            if last:
+                highest = max(k for _e, _p, k in slots)
+                fits = [n for n in range(rank, 0, -1)
+                        if VIRTUAL_CONTROLLER_SIZE * n + highest <= last]
+                rank = fits[0] if fits else rank
+            for e, prefix, k in slots:
+                e.set('Key', f'{prefix}Joy_{k + VIRTUAL_CONTROLLER_SIZE * rank}')
+        for e, index in items:
+            if index != 0:
+                e.set('DeviceIndex', '0')
+
+
 def parseFormData(form_data):
     """Parse form data from Flask request.form (dict-like object).
     
@@ -118,7 +215,9 @@ def parseBindings(runId, xml, displayGroups, errors):
     if len(tree.findall(".//*[@Device='33440197']")) > 0:
         vpcCM3Throttle32buttonmode = len(tree.findall(".//*[@DeviceIndex='1']")) > 0
         
-    xmlBindings = (tree.findall(".//Binding") + 
+    _mergeVirtualControllers(tree, _lastButtons())
+
+    xmlBindings = (tree.findall(".//Binding") +
                    tree.findall(".//Primary") + 
                    tree.findall(".//Secondary"))
     
