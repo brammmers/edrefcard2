@@ -314,6 +314,7 @@ class PlayerCardTests(unittest.TestCase):
 
     def test_no_room_for_bigger_text_keeps_the_previous_heights(self):
         mapping = self.right_column()
+        mapping['height'] = 1100        # no empty room below the stack
         placed = lo.reflow_shown(mapping, mapping['boxes'][2:], [400, 400], [94, 94])
         self.assertEqual([b['_reflow'] for b in placed], ['static', 'static'])
         self.assertEqual([b['box_wh'][1] for b in placed], [94, 94])
@@ -334,12 +335,37 @@ class PlayerCardTests(unittest.TestCase):
         mapping = card(box('L1', (100, 400), (800, 100), (1000, 450)),
                        box('R1', (2000, 450), (800, 150), (1500, 700)),
                        box('R2', (2000, 616), (800, 150), (1500, 760)))
+        mapping['height'] = 520         # the card ends under the left stack
         shown = [mapping['boxes'][0], mapping['boxes'][2]]
         placed = lo.reflow_shown(mapping, shown, [300, 94], [90, 94])
         self.assertEqual(placed[0]['_reflow'], 'static')    # 300 px do not fit in 100
         self.assertEqual(placed[0]['box_wh'][1], 90)
         self.assertEqual(placed[1]['_reflow'], 'natural')
         self.assertLessEqual(placed[1]['box_xy'][1], 760 - lo.LEADER_EDGE)
+
+    def test_a_stack_may_grow_into_the_empty_room_below_it(self):
+        # Gunfighter: the right stack needed 3 px more than the full card's stack.
+        mapping = self.right_column()
+        placed = lo.reflow_shown(mapping, mapping['boxes'], [200] * 4, [150] * 4)
+        self.assertEqual({b['_reflow'] for b in placed}, {'natural'})
+        self.assertGreaterEqual(placed[0]['box_xy'][1], 450)      # never higher
+        self.assertGreater(placed[-1]['box_xy'][1] + 200, 1098)    # lower than before
+        self.assertLessEqual(placed[-1]['box_xy'][1] + 200, 2000 - lo.BOTTOM_MARGIN)
+
+    def test_bigger_text_that_bends_leaders_is_not_used(self):
+        # S-TECS Standard: full-size text pushed RST off its control.
+        mapping = card(box('RST', (2000, 450), (800, 100), (1500, 500)),
+                       box('ENC', (2000, 566), (800, 120), (1500, 600)))
+        placed = lo.reflow_shown(mapping, mapping['boxes'], [200, 200], [80, 90])
+        self.assertEqual({b['_reflow'] for b in placed}, {'static'})
+        for b in placed:
+            self.assertEqual(lo.leader_segments(b)[0][0][1], b['button_xy'][1])   # straight
+
+    def test_a_stack_stops_at_the_next_stack_of_its_column(self):
+        mapping = card(box('A', (2000, 100), (800, 150), (1500, 900)),
+                       box('B', (2000, 800), (800, 150), (1500, 900)))
+        placed = lo.reflow_shown(mapping, mapping['boxes'][:1], [94], [94])
+        self.assertLessEqual(placed[0]['box_xy'][1] + 94, 800 - lo.Params().gap)
 
     def test_a_detour_that_avoids_nothing_any_more_is_dropped(self):
         mapping = self.right_column()
