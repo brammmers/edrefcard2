@@ -1728,7 +1728,7 @@ def _reflowShownBoxes(context, sourceImg, mapping, boxes):
     layout_optimizer.reflow_shown). Keeps the boxes as they are when the
     re-placement does not fit or would add a conflict."""
     from .layout_optimizer import reflow_shown
-    heights, static = [], []
+    heights, static, small = [], [], []
     for box in boxes:
         if box.get('no_chrome'):
             return boxes
@@ -1743,18 +1743,17 @@ def _reflowShownBoxes(context, sourceImg, mapping, boxes):
         except ValueError:
             return boxes
         static.append(old_header + sum(before))
-        # A re-placed box gets a full header, even with a single row.
+        # A re-placed box gets a full header, even with a single row, at the
+        # new text size or at the previous one.
         heights.append((40 if labelled else 0) + sum(after))
-    placed = reflow_shown(mapping, boxes, heights, static)
+        small.append((40 if labelled else 0) + sum(before))
+    placed = reflow_shown(mapping, boxes, heights, static, small_heights=small)
     if placed is None:
         return boxes
     for box, original in zip(placed, boxes, strict=True):
-        kind = box.pop('_reflow', None)
-        if box is original or not box.get('label'):
-            continue
-        # Same header as before for a box keeping its previous text size, so
-        # its rows get exactly the space they had.
-        box['_header_h'] = 40 if kind == 'natural' else min(40, original['box_wh'][1] / 4)
+        box.pop('_reflow', None)
+        if box is not original and box.get('label'):
+            box['_header_h'] = 40
     return placed
 
 
