@@ -254,11 +254,121 @@ class ProblemTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lo.build_problem(bare)
 
+    def test_arrange_keeps_only_detours_that_avoid_a_conflict(self):
+        result = lo.arrange(SPACE_MAX, columns=SPACE_MAX_COLUMNS, flexible=SPACE_MAX_FLEXIBLE,
+                            iterations=3000, restarts=1, seed=1)
+        placed = lo.apply_layout(SPACE_MAX, result.boxes)['boxes']
+        count = len(lo.find_conflicts(placed))
+        for i, b in enumerate(placed):
+            if b.get('leader_via_y') is None:
+                continue
+            trial = copy.deepcopy(placed)
+            del trial[i]['leader_via_y']
+            self.assertGreater(len(lo.find_conflicts(trial)), count, b['label'])
+
     def test_leader_edge_matches_the_renderer(self):
         source = (ROOT / 'www/scripts/renderer.py').read_text('utf-8')
         value = re.search(r'^_LEADER_EDGE = (\d+)', source, re.M)
         self.assertIsNotNone(value)
         self.assertEqual(int(value.group(1)), lo.LEADER_EDGE)
+
+
+def card(*boxes):
+    return {'width': 3000, 'height': 2000, 'boxes': list(boxes)}
+
+
+class PlayerCardTests(unittest.TestCase):
+    """reflow_shown: the boxes a player binds move into the room left by the others."""
+
+    def right_column(self):
+        # Four boxes stacked in the right column, controls at 520, 600, 680 and 760:
+        # on the full card only the first one can face its control.
+        return card(box('A', (2000, 450), (800, 150), (1500, 520)),
+                    box('B', (2000, 616), (800, 150), (1500, 600)),
+                    box('C', (2000, 782), (800, 150), (1500, 680)),
+                    box('D', (2000, 948), (800, 150), (1500, 760)))
+
+    def test_a_box_alone_faces_its_control(self):
+        mapping = self.right_column()
+        d = mapping['boxes'][3]
+        placed = lo.reflow_shown(mapping, [d], [94], [94])
+        y, h = placed[0]['box_xy'][1], placed[0]['box_wh'][1]
+        self.assertEqual(h, 94)
+        self.assertLessEqual(y + lo.LEADER_EDGE, 760)
+        self.assertGreaterEqual(y + h - lo.LEADER_EDGE, 760)
+        # straight: the leader leaves the box at the control's height
+        (start, _), *_ = lo.leader_segments(placed[0])
+        self.assertEqual(start[1], 760)
+        self.assertEqual(mapping, self.right_column())
+
+    def test_column_keeps_its_order_without_overlap(self):
+        mapping = self.right_column()
+        placed = lo.reflow_shown(mapping, mapping['boxes'][1:], [94, 94, 94], [94, 94, 94])
+        tops = [b['box_xy'][1] for b in placed]
+        self.assertEqual(tops, sorted(tops))
+        for a, b in zip(placed, placed[1:], strict=False):
+            self.assertGreaterEqual(b['box_xy'][1] - (a['box_xy'][1] + a['box_wh'][1]),
+                                    lo.Params().gap)
+        self.assertGreaterEqual(tops[0], 450)
+        self.assertLessEqual(placed[-1]['box_xy'][1] + placed[-1]['box_wh'][1], 1098)
+
+    def test_no_room_for_bigger_text_keeps_the_previous_heights(self):
+        mapping = self.right_column()
+        placed = lo.reflow_shown(mapping, mapping['boxes'][2:], [400, 400], [94, 94])
+        self.assertEqual([b['_reflow'] for b in placed], ['static', 'static'])
+        self.assertEqual([b['box_wh'][1] for b in placed], [94, 94])
+        # still sliding toward their controls (680 and 760), in order
+        self.assertLessEqual(placed[0]['box_xy'][1] + lo.LEADER_EDGE, 680)
+        self.assertLess(placed[0]['box_xy'][1], placed[1]['box_xy'][1])
+
+    def test_a_box_stays_in_the_stack_of_its_photo(self):
+        # Two photos one above the other, a stack of boxes beside each (URSA MINOR).
+        mapping = card(box('TOP', (2000, 100), (800, 150), (1500, 150)),
+                       box('TOP2', (2000, 266), (800, 150), (1500, 300)),
+                       box('LOW', (2000, 1500), (800, 150), (1500, 600)))
+        placed = lo.reflow_shown(mapping, mapping['boxes'][1:], [94, 94], [94, 94])
+        self.assertGreaterEqual(placed[1]['box_xy'][1], 1500)   # not up beside the top photo
+        self.assertGreaterEqual(placed[0]['box_xy'][1], 100)    # never above the card's boxes
+
+    def test_each_stack_gets_the_text_size_it_has_room_for(self):
+        mapping = card(box('L1', (100, 400), (800, 100), (1000, 450)),
+                       box('R1', (2000, 450), (800, 150), (1500, 700)),
+                       box('R2', (2000, 616), (800, 150), (1500, 760)))
+        shown = [mapping['boxes'][0], mapping['boxes'][2]]
+        placed = lo.reflow_shown(mapping, shown, [300, 94], [90, 94])
+        self.assertEqual(placed[0]['_reflow'], 'static')    # 300 px do not fit in 100
+        self.assertEqual(placed[0]['box_wh'][1], 90)
+        self.assertEqual(placed[1]['_reflow'], 'natural')
+        self.assertLessEqual(placed[1]['box_xy'][1], 760 - lo.LEADER_EDGE)
+
+    def test_a_detour_that_avoids_nothing_any_more_is_dropped(self):
+        mapping = self.right_column()
+        mapping['boxes'][3]['leader_via_y'] = 1200
+        placed = lo.reflow_shown(mapping, [mapping['boxes'][3]], [94], [94])
+        self.assertNotIn('leader_via_y', placed[0])
+
+    def test_imported_sheets_and_flow_cards_are_left_alone(self):
+        mapping = self.right_column()
+        sheet = copy.deepcopy(mapping)
+        sheet['boxes'][0]['no_chrome'] = True
+        self.assertIsNone(lo.reflow_shown(sheet, sheet['boxes'][:1], [94], [94]))
+        self.assertIsNone(lo.reflow_shown({**mapping, 'layout': 'flow'}, mapping['boxes'][:1],
+                                          [94], [94]))
+
+    def test_space_max_player_card_is_never_worse(self):
+        rnd = random.Random(7)
+        checks = lo.Params(shrinks=())
+        anchored = [b for b in SPACE_MAX['boxes'] if b.get('button_xy')]
+        for _ in range(20):
+            shown = rnd.sample(anchored, rnd.randint(3, len(anchored)))
+            shown.sort(key=SPACE_MAX['boxes'].index)
+            heights = [min(134, b['box_wh'][1]) for b in shown]
+            placed = lo.reflow_shown(SPACE_MAX, shown, heights, heights)
+            if placed is None:
+                continue
+            before = [lo._static_shown(b, h) for b, h in zip(shown, heights, strict=True)]
+            self.assertLessEqual(len(lo.find_conflicts(placed, checks)),
+                                 len(lo.find_conflicts(before, checks)))
 
 
 if __name__ == '__main__':
