@@ -30,6 +30,7 @@ Pure Python and numpy: no ImageMagick, so it runs anywhere, tests included.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import math
 import random
 import time
@@ -56,7 +57,10 @@ class Params:
     via_steps: tuple[int, ...] = (-260, -200, -150, -110, 110, 150, 200, 260)
     conflict_weight: float = 100000
     elbow_weight: float = 20000
-    detour_weight: float = 1500
+    # A detour bends the leader twice: worth it only to avoid a conflict, not
+    # to save some leader length (at 1500 the F15EX card got 25 detours out of
+    # 29 leaders, 10 of them useless).
+    detour_weight: float = 60000
     start_temp: float = 300000
     end_temp: float = 1.84
 
@@ -786,12 +790,199 @@ def arrange(mapping, *, columns=None, flexible=None, params=None, iterations=Non
     lay = _Layout(problem, params)
     lay.load(best[1], best[2])
     boxes = _placed(problem, lay)
+    _drop_useless_detours(mapping, boxes, params)
     conflicts = find_conflicts(apply_layout(mapping, boxes)['boxes'], params)
     return Result(boxes=boxes, conflicts=conflicts, cost=lay.cost, iterations=total,
                   elapsed=time.perf_counter() - t0, restarts=restarts,
                   details={'columns': [vars(c) for c in problem.columns],
                            'flexible': [a['label'] for a in problem.anchored
                                         if len(a['allowed']) > 1]})
+
+
+def _drop_useless_detours(mapping, boxes, params):
+    """Remove, in place, every detour whose removal adds no conflict.
+
+    The search keeps a detour when dropping it would move the boxes of its
+    column; with the boxes left where they are, many detours avoid nothing."""
+    count = len(find_conflicts(apply_layout(mapping, boxes)['boxes'], params))
+    for index in sorted(boxes):
+        if boxes[index].get('leader_via_y') is None:
+            continue
+        via = boxes[index]['leader_via_y']
+        boxes[index]['leader_via_y'] = None
+        if len(find_conflicts(apply_layout(mapping, boxes)['boxes'], params)) > count:
+            boxes[index]['leader_via_y'] = via
+
+
+# ---------------------------------------------------------------------------
+# A player's card: only the boxes this player binds are drawn
+
+# Boxes of one column further apart than this belong to different stacks.
+STACK_SPLIT = 250
+
+def _isotonic_l1(targets):
+    """Non-decreasing sequence closest to ``targets`` (sum of distances):
+    pool adjacent violators, each pool at the median of its targets."""
+    pools: list[list[float]] = []
+    for t in targets:
+        pools.append([t])
+        while len(pools) > 1 and _median(pools[-2]) > _median(pools[-1]):
+            last = pools.pop()
+            pools[-1].extend(last)
+    out: list[float] = []
+    for pool in pools:
+        out += [_median(pool)] * len(pool)
+    return out
+
+
+def _median(values):
+    s = sorted(values)
+    return s[(len(s) - 1) // 2]
+
+
+def _level(box):
+    via = box.get('leader_via_y')
+    return via if via is not None else box['button_xy'][1]
+
+
+def _pack_column(items, top, bottom, gap):
+    """Tops for (box, height) items kept in order, each as close as possible to
+    its leader height (anchor-less boxes to where they are), between ``top``
+    and ``bottom``. None when they do not fit."""
+    offsets, total = [], 0.0
+    for _, h in items:
+        offsets.append(total)
+        total += h + gap
+    total -= gap
+    if total > bottom - top:
+        return None
+    wanted = [(_level(b) - h / 2 if b.get('button_xy') else b['box_xy'][1]) - o
+              for (b, h), o in zip(items, offsets, strict=True)]
+    z = [min(max(v, top), bottom - total) for v in _isotonic_l1(wanted)]
+    return [v + o for v, o in zip(z, offsets, strict=True)]
+
+
+def _static_shown(box, height, edge=LEADER_EDGE):
+    """Where the renderer draws a shrunk box left in its reserved area."""
+    x, y = box['box_xy']
+    w, reserved = box['box_wh']
+    height = min(height, reserved)
+    if box.get('button_xy'):
+        level = _level(box)
+        if y <= level <= y + reserved:
+            y = min(max(level - height / 2, y), y + reserved - height)
+    return {**box, 'box_xy': [x, y], 'box_wh': [w, height]}
+
+
+def _stacks(mapping, split=STACK_SPLIT):
+    """The stacks of boxes of a photo card: (top, bottom, column) per run of boxes
+    of one column, a new run starting after a vertical gap wider than
+    ``split`` (a card with several photos, such as the URSA MINOR, has one
+    stack per photo). A shown box moves only inside its own stack."""
+    columns = derive_columns(mapping)
+    stacks = []
+    for c in range(len(columns)):
+        members = sorted((b for b in mapping['boxes'] if _column_of(b, columns) == c),
+                         key=lambda b: b['box_xy'][1])
+        run = None
+        for b in members:
+            y, h = b['box_xy'][1], b['box_wh'][1]
+            if run is not None and y - run[1] <= split:
+                run[1] = max(run[1], y + h)
+            else:
+                run = [y, y + h, c]
+                stacks.append(run)
+    return [(top, bottom, c) for top, bottom, c in stacks]
+
+
+def _stack_of(box, stacks, columns):
+    """Index of the stack of the full card that holds this box: same column,
+    nearest vertical span."""
+    c = _column_of(box, columns)
+    y = box['box_xy'][1]
+    best, distance = None, math.inf
+    for s, (top, bottom, column) in enumerate(stacks):
+        if column != c:
+            continue
+        d = 0 if top <= y <= bottom else min(abs(y - top), abs(y - bottom))
+        if d < distance:
+            best, distance = s, d
+    return best
+
+
+def reflow_shown(mapping, shown, heights, static_heights, params=None):
+    """Re-place the boxes drawn on a player's card.
+
+    A photo card is arranged for all its boxes; a player's card drops the
+    boxes this player does not bind, and the others used to stay where the
+    full card put them, with bent leaders next to empty room. Here each
+    stack of shown boxes (see ``_stacks``) keeps its order and every box
+    slides as close as it can to the height its leader runs at, inside the
+    stack's span; then each detour that no longer avoids anything is dropped.
+
+    ``shown``: the boxes drawn (same order as in the mapping), ``heights``:
+    their heights once re-placed, ``static_heights``: their shrunk heights in
+    their reserved areas (the previous rendering). Returns the boxes to draw:
+    copies for the re-placed ones, marked ``_reflow`` 'natural' (new height)
+    or 'static' (previous height, in a stack without room for the new ones),
+    the very objects of ``shown`` for a stack without room even for those; or None when the previous rendering
+    should stay: an imported sheet, nothing re-placed, or more conflicts than
+    before.
+    """
+    p = params or Params()
+    checks = dataclasses.replace(p, shrinks=())
+    if (mapping.get('layout') == 'flow' or not shown
+            or any(b.get('no_chrome') for b in mapping.get('boxes', []))):
+        return None
+    stacks = _stacks(mapping)
+    before = [_static_shown(b, h) for b, h in zip(shown, static_heights, strict=True)]
+    baseline = len(find_conflicts(before, checks))
+    columns = derive_columns(mapping)
+    homes = [_stack_of(b, stacks, columns) for b in shown]
+
+    def place(vias):
+        """(boxes to draw, boxes as drawn for the checks). A stack whose boxes
+        do not fit keeps them as they are: the very objects of ``shown``."""
+        draw, drawn = list(shown), list(before)
+        for s, (top, bottom, _column) in enumerate(stacks):
+            members = [i for i in range(len(shown)) if homes[i] == s]
+            members.sort(key=lambda i: (shown[i]['box_xy'][1], i))
+            # Full-size text first; a stack without room for it keeps the
+            # smaller text of the previous rendering, its boxes still sliding.
+            for kind, sizes in (('natural', heights), ('static', static_heights)):
+                items = []
+                for i in members:
+                    b = {k: v for k, v in shown[i].items() if k != 'leader_via_y'}
+                    if vias[i] is not None:
+                        b['leader_via_y'] = vias[i]
+                    b['_reflow'] = kind
+                    items.append((b, min(sizes[i], shown[i]['box_wh'][1]) if kind == 'static'
+                                  else sizes[i]))
+                tops = _pack_column(items, top, bottom, p.gap)
+                if tops is not None:
+                    break
+            if tops is None:
+                continue
+            for i, (b, h), y in zip(members, items, tops, strict=True):
+                b['box_xy'] = [b['box_xy'][0], int(round(y))]
+                b['box_wh'] = [b['box_wh'][0], int(math.ceil(h))]
+                draw[i] = drawn[i] = b
+        return draw, drawn
+
+    vias = [b.get('leader_via_y') for b in shown]
+    placed, checked = place(vias)
+    if all(a is b for a, b in zip(placed, shown, strict=True)):
+        return None
+    count = len(find_conflicts(checked, checks))
+    for i in range(len(shown)):
+        if vias[i] is None or placed[i] is shown[i]:
+            continue
+        trial = vias[:i] + [None] + vias[i + 1:]
+        candidate, candidate_checked = place(trial)
+        n = len(find_conflicts(candidate_checked, checks))
+        if n <= count:
+            vias, placed, count = trial, candidate, n
+    return placed if count <= baseline else None
 
 
 def apply_layout(mapping, boxes):

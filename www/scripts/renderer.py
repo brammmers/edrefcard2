@@ -1722,6 +1722,42 @@ def _buildJoyTexts(deviceIds, joyKey, deviceIndex, physicalKeys, modifiers, styl
     return texts
 
 
+def _reflowShownBoxes(context, sourceImg, mapping, boxes):
+    """On a player's photo card, re-place the boxes this player binds so their
+    leaders run straight where the unbound boxes left room (see
+    layout_optimizer.reflow_shown). Keeps the boxes as they are when the
+    re-placement does not fit or would add a conflict."""
+    from .layout_optimizer import reflow_shown
+    heights, static = [], []
+    for box in boxes:
+        if box.get('no_chrome'):
+            return boxes
+        width, reserved = box['box_wh']
+        rows = box.get('rows', [])
+        labelled = bool(box.get('label'))
+        old_header = min(40, reserved / 4) if labelled else 0
+        try:
+            before, _ = _dataDrivenRowHeights(context, sourceImg, rows, width,
+                                              reserved - old_header, 40)
+            after, _ = _dataDrivenRowHeights(context, sourceImg, rows, width, 10 ** 6, 40)
+        except ValueError:
+            return boxes
+        static.append(old_header + sum(before))
+        # A re-placed box gets a full header, even with a single row.
+        heights.append((40 if labelled else 0) + sum(after))
+    placed = reflow_shown(mapping, boxes, heights, static)
+    if placed is None:
+        return boxes
+    for box, original in zip(placed, boxes, strict=True):
+        kind = box.pop('_reflow', None)
+        if box is original or not box.get('label'):
+            continue
+        # Same header as before for a box keeping its previous text size, so
+        # its rows get exactly the space they had.
+        box['_header_h'] = 40 if kind == 'natural' else min(40, original['box_wh'][1] / 4)
+    return placed
+
+
 def createDataDrivenImage(mapping, config, public, physicalKeys=None, modifiers=None,
                           styling=None, imageDevices=None, deviceIndex=0):
     """Render a data-driven controller card from a mapping_json structure.
@@ -1841,6 +1877,8 @@ def createDataDrivenImage(mapping, config, public, physicalKeys=None, modifiers=
                 context.rectangle(left=hx, top=hy + 10, width=sourceImg.width - 2 * hx, height=3)
                 context.pop()
 
+            if physicalKeys is not None and not flow:
+                boxes = _reflowShownBoxes(context, sourceImg, mapping, boxes)
             for box in boxes:
                 _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling=styling,
                                    compact=physicalKeys is not None)
