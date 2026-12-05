@@ -141,6 +141,11 @@ def validate(form):
     return values, errors
 
 
+def _header_safe(value):
+    """Control characters (CR, LF...) would break or inject mail headers."""
+    return re.sub(r'[\x00-\x1f\x7f]', ' ', value or '').strip() or '(none)'
+
+
 def build_message(values, settings, ip, user_agent):
     """The mail to the maintainers. Only validated values reach the headers."""
     msg = EmailMessage()
@@ -153,6 +158,11 @@ def build_message(values, settings, ip, user_agent):
     msg['Message-ID'] = make_msgid(domain=settings['user'].rpartition('@')[2] or None)
     if values['email']:
         msg['Reply-To'] = values['email']
+    # IP and User-Agent go in headers, not in the body: a reply quotes the body,
+    # and the visitor would be surprised to see them there. Still readable in
+    # the mail client's headers view when a message looks like abuse.
+    msg['X-EDRefCard-IP'] = _header_safe(ip)
+    msg['X-EDRefCard-User-Agent'] = _header_safe(user_agent)[:300]
 
     lines = [
         f'Subject: {SUBJECTS[values["subject"]]}',
@@ -162,8 +172,6 @@ def build_message(values, settings, ip, user_agent):
     if values['card']:
         lines.append(f'Card: {CARD_URL.format(values["card"])}')
     lines += [
-        f'IP: {ip}',
-        f'User-Agent: {user_agent[:300]}',
         '',
         values['message'],
         '',

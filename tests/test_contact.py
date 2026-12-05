@@ -107,8 +107,11 @@ class ContactTests(unittest.TestCase):
         self.assertEqual(msg['Subject'], '[EDRefCard] Missing controller (custom-4-2-s8j5)')
         body = msg.get_content()
         self.assertIn('https://edrefcard.info/binds/custom-4-2-s8j5', body)
-        self.assertIn('IP: 127.0.0.1', body)
-        self.assertIn('User-Agent:', body)
+        # IP and User-Agent in headers only, so a reply quoting the body leaves them out
+        self.assertEqual(msg['X-EDRefCard-IP'], '127.0.0.1')
+        self.assertTrue(msg['X-EDRefCard-User-Agent'])
+        self.assertNotIn('127.0.0.1', body)
+        self.assertNotIn('User-Agent', body)
         self.assertIn('My VKB Gladiator', body)
         self.assertIn('Message sent', self.client.get(response.headers['Location']).get_data(as_text=True))
 
