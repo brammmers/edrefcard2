@@ -483,7 +483,8 @@ def changelog():
     except Exception as e:
         logError(f'changelog: cannot load controller news: {e}\n')
         news = []
-    days = whats_new.entries(news, i18n.gettext, alias_name=_home_readable)
+    # 'VPC-WarBRD-DELTA-Left' -> 'VPC WarBRD DELTA Left' (the legacy card's key)
+    days = whats_new.entries(news, i18n.gettext, alias_name=lambda key: key.replace('-', ' '))
     return render_template('changelog.html', days=days)
 
 @web_bp.route('/generate', methods=['POST'])

@@ -962,8 +962,10 @@ def dismiss_unknown_device(device_id):
 def get_new_controller_dates():
     """Dated controller news for the public "What's new" page.
 
-    One entry per published mapping, dated by its first publication (the
-    audit log; its creation when the log has none), and one per legacy alias
+    One entry per published mapping, dated by the earlier of its creation and
+    its first logged publication (publications are only logged since October
+    2026, and some cards were published by script without a log entry), and
+    one per legacy alias
     (a newer hardware ID now drawn on an existing card), dated by its creation.
     Returns [{'date': 'YYYY-MM-DD', 'kind': 'card' | 'alias', 'name': ...}]."""
     published = {row['id']: row for row in get_published_controller_mappings()}
@@ -975,7 +977,8 @@ def get_new_controller_dates():
             'SELECT legacy_key, created_at FROM legacy_device_aliases').fetchall()
     news = []
     for mapping_id, row in published.items():
-        when = first.get(mapping_id) or row.get('created_at')
+        dates = [str(d)[:10] for d in (first.get(mapping_id), row.get('created_at')) if d]
+        when = min(dates) if dates else None
         name = row.get('device_name')
         if not name:
             try:
@@ -983,7 +986,7 @@ def get_new_controller_dates():
             except (TypeError, ValueError):
                 name = None
         if when and name:
-            news.append({'date': str(when)[:10], 'kind': 'card', 'name': name})
+            news.append({'date': when, 'kind': 'card', 'name': name})
     for row in aliases:
         if row['created_at']:
             news.append({'date': str(row['created_at'])[:10], 'kind': 'alias', 'name': row['legacy_key']})
