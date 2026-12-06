@@ -167,6 +167,47 @@ class PickTests(unittest.TestCase):
     def test_empty_catalogue(self):
         self.assertEqual(pick([]), [])
 
+    def test_three_thumbnails_show_three_different_controllers(self):
+        # Both rudder cards would show the Orion rudder: the second one shows
+        # its other controller, a card with only that rudder is skipped.
+        rows = [row('custom-4-2-aw8k', 0, *X56),
+                row('first-custom-4-2', 60, *HOTASX),
+                row('custom-4-2-to0j', 120, 'T16000MFCS::0=t16000mfcs'),
+                row('custom-4-2-zzzz', 180, 'SaitekX52Pro::0=x52pro')]
+        images = {'custom-4-2-aw8k': ['orion-rudder', 'x56', 'keyboard'],
+                  'first-custom-4-2': ['orion-rudder', 'warthog', 'keyboard'],
+                  'custom-4-2-to0j': ['orion-rudder', 'keyboard'],
+                  'custom-4-2-zzzz': ['x52pro']}
+        candidates = [home_cards.describe(r, NAMES, MAPPED) for r in rows]
+        chosen = home_cards.pick(candidates, lambda r: images[r['id']])
+        self.assertEqual([(c['row']['id'], c['thumb']) for c in chosen],
+                         [('custom-4-2-aw8k', 'orion-rudder'), ('first-custom-4-2', 'warthog'),
+                          ('custom-4-2-zzzz', 'x52pro')])
+
+    def test_a_second_unit_is_the_same_controller_and_a_controller_card_never_shows_the_keyboard(self):
+        self.assertEqual(home_cards.controller_of('vkb-stecs-standard-1'), 'vkb-stecs-standard')
+        self.assertEqual(home_cards.controller_of('keyboard-layout'), 'keyboard')
+        rows = [row('custom-4-2-aaaa', 0, *X56), row('custom-4-2-bbbb', 60, *HOTASX)]
+        candidates = [home_cards.describe(r, NAMES, MAPPED) for r in rows]
+        images = {'custom-4-2-aaaa': ['x56'], 'custom-4-2-bbbb': ['x56-1', 'keyboard']}
+        chosen = home_cards.pick(candidates, lambda r: images[r['id']])
+        self.assertEqual([c['row']['id'] for c in chosen], ['custom-4-2-aaaa'])
+
+    def test_a_random_draw_still_puts_photo_cards_first_and_lists_newest_first(self):
+        import random
+        rows = [row(f'custom-4-2-{i:04d}', i * 60, 'T16000MFCS::0=t16000mfcs') for i in range(12)]
+        rows.append(row('solr', 2000, '044F0422::0='))
+        candidates = [home_cards.describe(r, NAMES, MAPPED) for r in rows]
+        seen = set()
+        for seed in range(6):
+            chosen = home_cards.pick(candidates, lambda r: [r['id']], rng=random.Random(seed))
+            ids = [c['row']['id'] for c in chosen]
+            self.assertIn('solr', ids)                     # the only photo card, always kept
+            dates = [c['date'] for c in chosen]
+            self.assertEqual(dates, sorted(dates, reverse=True))
+            seen.add(tuple(ids))
+        self.assertGreater(len(seen), 1)                   # the draw does change
+
 
 class TextLinesTests(unittest.TestCase):
     def test_latest_cards_one_per_upload_and_none_from_a_thumbnail_upload(self):

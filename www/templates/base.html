@@ -42,7 +42,7 @@
         <a href="{{ forum }}">the thread on the official Elite: Dangerous forums</a>.
         {% endtrans %}
       </p>
-      <p><a href="/">← {{ _('Home') }}</a> | <a href="{{ url_for('contact.contact_form') }}">{{ _('Contact') }}</a> | <a href="{{ url_for('web.privacy') }}">{{ _('Privacy Policy & Legal Notice') }}</a></p>
+      <p><a href="/">← {{ _('Home') }}</a> | <a href="{{ url_for('contact.contact_form') }}">{{ _('Contact') }}</a> | <a href="/changelog">{{ _("What's new") }}</a> | <a href="{{ url_for('web.privacy') }}">{{ _('Privacy Policy & Legal Notice') }}</a></p>
       {% include "_lang_switch.html" %}
     </div>
   </footer>

@@ -873,3 +873,47 @@ msgstr ""
 msgid "New Configurations"
 msgstr ""
 
+msgid "What's new - EDRefCard"
+msgstr ""
+
+msgid "What's new"
+msgstr ""
+
+msgid "New controllers and changes to the site, newest first"
+msgstr ""
+
+msgid "New controllers: %(names)s"
+msgstr ""
+
+msgid "Newer versions now recognised on the existing cards: %(names)s"
+msgstr ""
+
+msgid "Nothing yet."
+msgstr ""
+
+msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
+msgstr ""
+
+msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
+msgstr ""
+
+msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
+msgstr ""
+
+msgid "New home page."
+msgstr ""
+
+msgid "Contact form, for a missing controller, a wrong card or anything else."
+msgstr ""
+
+msgid "The site is available in German and French, and a card can be drawn in German or French."
+msgstr ""
+
+msgid "The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller mode included."
+msgstr ""
+
+msgid "Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring for a press, turning arrows for encoders, double arrows for axes."
+msgstr ""
+
+msgid "Visual keyboard in German QWERTZ."
+msgstr ""

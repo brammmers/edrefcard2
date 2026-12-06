@@ -10,6 +10,11 @@ now shows three different setups:
   file sent again (an id plus the random suffix added when the name is taken);
 - cards drawn by a published controller mapping (the modern photo cards)
   first, then the other controllers, then keyboard-only cards.
+- three different controllers on the thumbnails (2026-12-06): a card whose
+  controllers are all shown already is skipped, otherwise its thumbnail shows
+  one not shown yet;
+- drawn at random among the recent cards, the draw renewed every hour
+  (web._home_data seeds it), shown newest first.
 
 Pure functions, no Flask and no database: web._home_data feeds them.
 """
@@ -139,25 +144,50 @@ def describe(row, names, mapped):
     }
 
 
-def pick(candidates, has_images, count=3):
-    """Up to count varied candidates (newest first among those kept).
+def controller_of(image):
+    """Controller drawn by a card image stem: a second unit ('-1') is the same
+    controller, both keyboard pictures are the keyboard."""
+    if image in ('keyboard', 'keyboard-layout'):
+        return 'keyboard'
+    return re.sub(r'-\d+$', '', image)
 
-    candidates: newest first, as returned by describe(). has_images(row) is
-    only asked for candidates that pass the other rules (a disk lookup).
+
+def pick(candidates, images_of, count=3, rng=None):
+    """Up to count varied candidates (newest first among those kept), each with
+    'thumb': the image stem its thumbnail shows, never the controller of
+    another thumbnail.
+
+    candidates: newest first, as returned by describe(). images_of(row) is
+    only asked for candidates that pass the other rules (a disk lookup); it
+    returns the card's image stems in the order to prefer (True / False: an
+    image whose controller is unknown, or none). rng: a random.Random to draw
+    the cards in a random order (each tier still before the next).
     """
-    chosen = []
+    chosen, shown = [], set()
     for tier in (0, 1, 2):
-        for c in candidates:
+        pool = [c for c in candidates if c['tier'] == tier]
+        if rng is not None:
+            rng.shuffle(pool)
+        for c in pool:
             if len(chosen) == count:
                 break
-            if c['tier'] != tier or any(c is k for k in chosen):
+            if any(c is k for k in chosen):
                 continue
             if any(c['setup'] == k['setup'] or same_upload(c, k) for k in chosen):
                 continue
-            if has_images(c['row']):
-                chosen.append(c)
+            images = images_of(c['row'])
+            if images is True:
+                images = ['#' + c['row']['id']]      # nothing to compare: always new
+            for image in images or ():
+                if tier < 2 and controller_of(image) == 'keyboard':
+                    continue                      # a controller card shows a controller
+                if controller_of(image) not in shown:
+                    shown.add(controller_of(image))
+                    chosen.append({**c, 'thumb': image})
+                    break
     order = {id(c): i for i, c in enumerate(candidates)}
-    return sorted(chosen, key=lambda c: order[id(c)])
+    position = {id(c['row']): order[id(c)] for c in candidates}
+    return sorted(chosen, key=lambda c: position[id(c['row'])])
 
 
 def latest(candidates, exclude=(), count=3):

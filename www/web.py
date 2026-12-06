@@ -392,10 +392,15 @@ def _home_data():
                 listings[folder] = os.listdir(folder)
             return listings[folder]
 
-        def has_images(row):
-            return Config.isValidName(row['id']) and bool(_home_card_images(row['id'], listing, first))
+        def images_of(row):
+            if not Config.isValidName(row['id']):
+                return []
+            start = len(row['id']) + 1
+            return [p.name[start:-len('.jpg')] for p in _home_card_images(row['id'], listing, first)]
 
-        chosen = home_cards.pick(candidates, has_images)
+        # A new random draw every hour among the recent cards
+        import random
+        chosen = home_cards.pick(candidates, images_of, rng=random.Random(int(time.time() // 3600)))
 
         def item(c):
             return {
@@ -406,7 +411,8 @@ def _home_data():
             }
 
         for c in chosen:
-            data['cards'].append({**item(c), 'thumb': url_for('web.home_thumb', run_id=c['row']['id'])})
+            data['cards'].append({**item(c), 'thumb': url_for('web.home_thumb', run_id=c['row']['id'],
+                                                              image=c['thumb'])})
         data['rows'] = [item(c) for c in home_cards.latest(candidates, chosen)]
     except Exception as e:
         logError(f'home: cannot load recent cards: {e}\n')
@@ -441,12 +447,16 @@ def home_thumb(run_id):
     images = _home_card_images(run_id, first=first)
     if not images:
         abort(404)
+    # ?image=<stem>: the controller the home chose for this card (one of its
+    # own images only), else its first image
+    wanted = request.args.get('image', '')
+    source = next((p for p in images if p.name == f'{run_id}-{wanted}.jpg'), images[0])
     thumbs_dir = Path(current_app.config['CONFIGS_FOLDER']) / '_thumbs'
-    thumb = thumbs_dir / images[0].name
+    thumb = thumbs_dir / source.name
     if not thumb.exists():
         from PIL import Image
         thumbs_dir.mkdir(parents=True, exist_ok=True)
-        with Image.open(images[0]) as img:
+        with Image.open(source) as img:
             img = img.convert('RGB')
             if img.width > _HOME_THUMB_WIDTH:
                 img = img.resize((_HOME_THUMB_WIDTH, round(img.height * _HOME_THUMB_WIDTH / img.width)),
@@ -462,6 +472,20 @@ def home_thumb(run_id):
 def privacy():
     """Render the Privacy Policy and Legal Notice page."""
     return render_template('privacy.html')
+
+
+@web_bp.route('/changelog')
+def changelog():
+    """What's new: the site's milestones and the controllers added, by day."""
+    import whats_new
+    try:
+        news = database.get_new_controller_dates()
+    except Exception as e:
+        logError(f'changelog: cannot load controller news: {e}\n')
+        news = []
+    # 'VPC-WarBRD-DELTA-Left' -> 'VPC WarBRD DELTA Left' (the legacy card's key)
+    days = whats_new.entries(news, i18n.gettext, alias_name=lambda key: key.replace('-', ' '))
+    return render_template('changelog.html', days=days)
 
 @web_bp.route('/generate', methods=['POST'])
 @limiter.limit("10 per hour")
@@ -676,6 +700,19 @@ def stats():
         daily_labels.reverse()
         daily_values.reverse()
         
+        # Readable names, as on the home ("Saitek X-56", not "x56"); two
+        # templates of one controller add up
+        try:
+            names = _home_device_names(database.get_published_controller_mappings())
+        except Exception as e:
+            logError(f'stats: cannot load controller names: {e}\n')
+            names = {}
+        merged = {}
+        for row in stats_data['popular_devices']:
+            name = names.get(row['device_display_name'], row['device_display_name'])
+            merged[name] = merged.get(name, 0) + row['count']
+        stats_data['popular_devices'] = [{'device_display_name': n, 'count': c}
+                                         for n, c in sorted(merged.items(), key=lambda kv: -kv[1])]
         device_labels = [row['device_display_name'] for row in stats_data['popular_devices']]
         device_values = [row['count'] for row in stats_data['popular_devices']]
         

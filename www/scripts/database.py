@@ -456,11 +456,12 @@ def get_configuration_stats():
             ORDER BY date DESC
         """).fetchall()
         
-        # Most popular devices
+        # Most popular controllers: the keyboard is on nearly every card (it is
+        # a PC game), so it would only crowd the top of the ranking
         popular_devices = conn.execute("""
             SELECT device_display_name, COUNT(*) as count
             FROM config_devices
-            WHERE device_display_name IS NOT NULL
+            WHERE device_display_name IS NOT NULL AND LOWER(device_display_name) != 'keyboard'
             GROUP BY device_display_name
             ORDER BY count DESC
             LIMIT 10
@@ -956,6 +957,40 @@ def dismiss_unknown_device(device_id):
     with get_db() as conn:
         conn.execute("DELETE FROM unknown_device_sightings WHERE device_id = ?",
                      (device_id,))
+
+
+def get_new_controller_dates():
+    """Dated controller news for the public "What's new" page.
+
+    One entry per published mapping, dated by the earlier of its creation and
+    its first logged publication (publications are only logged since October
+    2026, and some cards were published by script without a log entry), and
+    one per legacy alias
+    (a newer hardware ID now drawn on an existing card), dated by its creation.
+    Returns [{'date': 'YYYY-MM-DD', 'kind': 'card' | 'alias', 'name': ...}]."""
+    published = {row['id']: row for row in get_published_controller_mappings()}
+    with get_db() as conn:
+        first = {row['mapping_id']: row['first'] for row in conn.execute(
+            "SELECT mapping_id, MIN(created_at) AS first FROM mapping_audit_log "
+            "WHERE action = 'publish' AND mapping_id IS NOT NULL GROUP BY mapping_id")}
+        aliases = conn.execute(
+            'SELECT legacy_key, created_at FROM legacy_device_aliases').fetchall()
+    news = []
+    for mapping_id, row in published.items():
+        dates = [str(d)[:10] for d in (first.get(mapping_id), row.get('created_at')) if d]
+        when = min(dates) if dates else None
+        name = row.get('device_name')
+        if not name:
+            try:
+                name = json.loads(row.get('mapping_json') or '{}').get('title')
+            except (TypeError, ValueError):
+                name = None
+        if when and name:
+            news.append({'date': when, 'kind': 'card', 'name': name})
+    for row in aliases:
+        if row['created_at']:
+            news.append({'date': str(row['created_at'])[:10], 'kind': 'alias', 'name': row['legacy_key']})
+    return news
 
 
 def list_legacy_device_aliases():
