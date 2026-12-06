@@ -949,3 +949,47 @@ msgstr "Utilisations"
 msgid "New Configurations"
 msgstr "Nouvelles configurations"
 
+msgid "What's new - EDRefCard"
+msgstr "Nouveautés - EDRefCard"
+
+msgid "What's new"
+msgstr "Nouveautés"
+
+msgid "New controllers and changes to the site, newest first"
+msgstr "Nouveaux contrôleurs et changements du site, du plus récent au plus ancien"
+
+msgid "New controllers: %(names)s"
+msgstr "Nouveaux contrôleurs : %(names)s"
+
+msgid "Newer versions now recognised on the existing cards: %(names)s"
+msgstr "Versions récentes désormais reconnues sur les cartes existantes : %(names)s"
+
+msgid "Nothing yet."
+msgstr "Rien pour l’instant."
+
+msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
+msgstr "Votre contrôleur manque encore ? Dites-le-nous avec le <a href=\"%(contact)s\">formulaire de contact</a>."
+
+msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
+msgstr "Première carte dessinée sur une photo du contrôleur (VIRPIL CDT-AEROMAX R), sur beta.edrefcard.info."
+
+msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
+msgstr "edrefcard.info passe à la nouvelle version du site, testée depuis juillet sur beta.edrefcard.info."
+
+msgid "New home page."
+msgstr "Nouvelle page d’accueil."
+
+msgid "Contact form, for a missing controller, a wrong card or anything else."
+msgstr "Formulaire de contact, pour un contrôleur absent, une carte fausse ou autre chose."
+
+msgid "The site is available in German and French, and a card can be drawn in German or French."
+msgstr "Le site existe en allemand et en français, et une carte peut être dessinée en allemand ou en français."
+
+msgid "The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller mode included."
+msgstr "Les cartes des VKB S-TECS Modern Throttle sont dessinées sur une photo de la manette, mode contrôleurs virtuels compris."
+
+msgid "Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring for a press, turning arrows for encoders, double arrows for axes."
+msgstr "Toutes les cartes utilisent les mêmes symboles, choisis par un vote sur le forum : des flèches pour les directions, un rond pour un appui, des flèches tournantes pour les encodeurs, des doubles flèches pour les axes."
+
+msgid "Visual keyboard in German QWERTZ."
+msgstr "Clavier dessiné en QWERTZ allemand."

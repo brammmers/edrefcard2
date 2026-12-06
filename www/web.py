@@ -473,6 +473,19 @@ def privacy():
     """Render the Privacy Policy and Legal Notice page."""
     return render_template('privacy.html')
 
+
+@web_bp.route('/changelog')
+def changelog():
+    """What's new: the site's milestones and the controllers added, by day."""
+    import whats_new
+    try:
+        news = database.get_new_controller_dates()
+    except Exception as e:
+        logError(f'changelog: cannot load controller news: {e}\n')
+        news = []
+    days = whats_new.entries(news, i18n.gettext, alias_name=_home_readable)
+    return render_template('changelog.html', days=days)
+
 @web_bp.route('/generate', methods=['POST'])
 @limiter.limit("10 per hour")
 def generate():

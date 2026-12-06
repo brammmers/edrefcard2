@@ -939,3 +939,47 @@ msgstr "Verwendungen"
 msgid "New Configurations"
 msgstr "Neue Konfigurationen"
 
+msgid "What's new - EDRefCard"
+msgstr "Neuigkeiten - EDRefCard"
+
+msgid "What's new"
+msgstr "Neuigkeiten"
+
+msgid "New controllers and changes to the site, newest first"
+msgstr "Neue Controller und Änderungen an der Seite, das Neueste zuerst"
+
+msgid "New controllers: %(names)s"
+msgstr "Neue Controller: %(names)s"
+
+msgid "Newer versions now recognised on the existing cards: %(names)s"
+msgstr "Neuere Versionen werden jetzt auf den bestehenden Karten erkannt: %(names)s"
+
+msgid "Nothing yet."
+msgstr "Noch nichts."
+
+msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
+msgstr "Dein Controller fehlt noch? Sag es uns über das <a href=\"%(contact)s\">Kontaktformular</a>."
+
+msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
+msgstr "Erste Karte auf einem Foto des Controllers (VIRPIL CDT-AEROMAX R), auf beta.edrefcard.info."
+
+msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
+msgstr "edrefcard.info läuft jetzt mit der neuen Version der Seite, die seit Juli auf beta.edrefcard.info getestet wurde."
+
+msgid "New home page."
+msgstr "Neue Startseite."
+
+msgid "Contact form, for a missing controller, a wrong card or anything else."
+msgstr "Kontaktformular für einen fehlenden Controller, eine falsche Karte oder alles andere."
+
+msgid "The site is available in German and French, and a card can be drawn in German or French."
+msgstr "Die Seite gibt es auf Deutsch und Französisch, und eine Karte kann auf Deutsch oder Französisch erstellt werden."
+
+msgid "The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller mode included."
+msgstr "Die Karten der VKB S-TECS Modern Throttle zeigen ein Foto des Throttles, auch im Modus mit virtuellen Controllern."
+
+msgid "Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring for a press, turning arrows for encoders, double arrows for axes."
+msgstr "Alle Karten verwenden dieselben Symbole, per Abstimmung im Forum gewählt: Pfeile für Richtungen, ein Ring für einen Druck, Drehpfeile für Encoder, Doppelpfeile für Achsen."
+
+msgid "Visual keyboard in German QWERTZ."
+msgstr "Grafische Tastatur im deutschen QWERTZ-Layout."
