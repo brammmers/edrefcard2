@@ -1359,8 +1359,8 @@ _LEADER_EDGE = 12   # a straight leader keeps this far from the box's top and bo
 # Card notation "A" (forum vote of 2026-11-27, chosen 2026-12-06): the original
 # EdRefCard arrows, drawn as vector shapes because Exo 2 has no arrow glyphs.
 # Thin arrows for directions, a ring for a press, a half / full disc for the two
-# stages of a trigger, an arc for encoder turns and rotary axes, a double arrow
-# for linear axes. Levers keep the words push / pull.
+# stages of a trigger, Phosphor icons for encoder turns and rotary axes
+# (_ICON_PATHS), a double arrow for linear axes. Levers keep push / pull.
 _SYMBOL_GLYPHS = {
     'press': '○', 'up': '↑', 'right': '→', 'down': '↓', 'left': '←',
     'stage1': '◐', 'stage2': '●', 'push': 'push', 'pull': 'pull',
@@ -1440,8 +1440,37 @@ def _arrowHead(context, tip, angle, size):
                               angle, *tip))
 
 
+# Turns are Phosphor icons (https://github.com/phosphor-icons/core, MIT licence):
+# arrow-clockwise-bold / arrow-counter-clockwise-bold for encoder turns (same
+# stroke weight as the drawn arrows), arrows-clockwise for a rotary axis.
+_ICON_PATHS = {
+    'cw': 'M244 56v48a12 12 0 0 1-12 12h-48a12 12 0 1 1 0-24h17.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76 76 0 1 0 127 204h1a75.53 75.53 0 0 0 52.15-20.72a12 12 0 0 1 16.49 17.45A99.45 99.45 0 0 1 128 228h-1.37a100 100 0 1 1 71.88-170.94L220 76.72V56a12 12 0 0 1 24 0',
+    'ccw': 'M228 128a100 100 0 0 1-98.66 100H128a99.4 99.4 0 0 1-68.62-27.29a12 12 0 0 1 16.48-17.45a76 76 0 1 0-1.57-109c-.13.13-.25.25-.39.37L54.89 92H72a12 12 0 0 1 0 24H24a12 12 0 0 1-12-12V56a12 12 0 0 1 24 0v20.72l21.48-19.66A100 100 0 0 1 228 128',
+    'axis_rot': 'M224 48v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h28.69l-14.63-14.63a79.56 79.56 0 0 0-56.13-23.43h-.45a79.52 79.52 0 0 0-55.89 22.77a8 8 0 0 1-11.18-11.44a96 96 0 0 1 135 .79L208 76.69V48a8 8 0 0 1 16 0m-37.59 135.29a80 80 0 0 1-112.47-.66L59.31 168H88a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v48a8 8 0 0 0 16 0v-28.69l14.63 14.63A95.43 95.43 0 0 0 130 222.06h.53a95.36 95.36 0 0 0 67.07-27.33a8 8 0 0 0-11.18-11.44Z',
+}
+_ICON_CACHE = {}
+
+
+def _drawIcon(context, symbol, cx, cy, size):
+    """Composite a Phosphor icon, size x size, centred on (cx, cy)."""
+    size = max(8, int(round(size)))
+    key = (symbol, size)
+    if key not in _ICON_CACHE:
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">'
+               f'<path fill="{_SYMBOL_INK}" d="{_ICON_PATHS[symbol]}"/></svg>').encode()
+        with Image(blob=svg, format='svg', background=Color('transparent'), resolution=300) as icon:
+            icon.resize(size, size)
+            _ICON_CACHE[key] = icon.make_blob('png')
+    with Image(blob=_ICON_CACHE[key], format='png') as icon:
+        context.composite(operator='over', left=cx - size / 2, top=cy - size / 2,
+                          width=size, height=size, image=icon)
+
+
 def _drawGlyph(context, symbol, cx, cy, size):
     """Draw one notation glyph centred on (cx, cy) in a size x size square."""
+    if symbol in _ICON_PATHS:
+        _drawIcon(context, symbol, cx, cy, size)
+        return
     angles = {'up': 0, 'right': 90, 'down': 180, 'left': 270, 'axis_v': 0, 'axis_h': 90}
     half = size * 0.46
     context.push()
@@ -1459,16 +1488,6 @@ def _drawGlyph(context, symbol, cx, cy, size):
         context.line(end_a, end_b)
         _arrowHead(context, end_b, angles[symbol], size * 0.85)
         _arrowHead(context, end_a, angles[symbol] + 180, size * 0.85)
-    elif symbol in ('cw', 'ccw', 'axis_rot'):
-        r = size * 0.36
-        # 300 degree arc, open at the top; the head points into the opening
-        context.arc((cx - r, cy - r), (cx + r, cy + r), (-60, 240))
-        if symbol == 'ccw':     # head at the start of the arc, turning anticlockwise
-            t = math.radians(-60)
-            _arrowHead(context, (cx + r * math.cos(t), cy + r * math.sin(t)), 300, size)
-        else:                   # head at the end of the arc, turning clockwise
-            t = math.radians(240)
-            _arrowHead(context, (cx + r * math.cos(t), cy + r * math.sin(t)), 60, size)
     elif symbol in ('press', 'stage1', 'stage2'):
         r = size * 0.30
         context.circle((cx, cy), (cx + r, cy))

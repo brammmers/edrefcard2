@@ -102,6 +102,9 @@ class RenderingSafetyTests(unittest.TestCase):
             'getFontPath': lambda *args: 'test-font', 'layoutText': layout,
             '_LEADER_COLOR': '#962320', '_LEADER_EDGE': 12, '_SYMBOL_GLYPHS': {'press':'○','up':'↑','stage1':'◐','push':'push','axis_h':'↔','axis_v':'↕','axis_rot':'⟳'},
             '_SYMBOL_WORDS': ('push', 'pull'), '_SYMBOL_INK': '#333333',
+            '_ICON_PATHS': {'cw': 'M0 0', 'ccw': 'M0 0', 'axis_rot': 'M0 0'},
+            '_drawIcon': lambda context, symbol, cx, cy, size: context.shapes.append(
+                ('icon', [(cx - size / 2, cy - size / 2), (cx + size / 2, cy + size / 2)])),
             '_AXIS_KEYS': {'Joy_XAxis': 'X', 'Joy_YAxis': 'Y', 'Joy_ZAxis': 'Z', 'Joy_RXAxis': 'RX',
                            'Joy_RYAxis': 'RY', 'Joy_RZAxis': 'RZ', 'Joy_UAxis': 'U', 'Joy_VAxis': 'V'},
             '_AXIS_ROTARY_WORDS': ('DIAL', 'KNOB', 'ROTARY', 'WHEEL', 'TWIST', 'RING', 'ENCODER'),

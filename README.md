@@ -276,6 +276,8 @@ New controllers are added in the admin Mapping Editor, not in code: see
 
 EDRefCard is derived with permission from code originally developed by CMDR jgm.
 
+Turn and rotary-axis symbols on the cards: [Phosphor Icons](https://github.com/phosphor-icons/core) (MIT licence).
+
 ## License
 
 See [LICENSE](LICENSE) file.
