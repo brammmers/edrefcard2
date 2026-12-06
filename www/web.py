@@ -392,10 +392,15 @@ def _home_data():
                 listings[folder] = os.listdir(folder)
             return listings[folder]
 
-        def has_images(row):
-            return Config.isValidName(row['id']) and bool(_home_card_images(row['id'], listing, first))
+        def images_of(row):
+            if not Config.isValidName(row['id']):
+                return []
+            start = len(row['id']) + 1
+            return [p.name[start:-len('.jpg')] for p in _home_card_images(row['id'], listing, first)]
 
-        chosen = home_cards.pick(candidates, has_images)
+        # A new random draw every hour among the recent cards
+        import random
+        chosen = home_cards.pick(candidates, images_of, rng=random.Random(int(time.time() // 3600)))
 
         def item(c):
             return {
@@ -406,7 +411,8 @@ def _home_data():
             }
 
         for c in chosen:
-            data['cards'].append({**item(c), 'thumb': url_for('web.home_thumb', run_id=c['row']['id'])})
+            data['cards'].append({**item(c), 'thumb': url_for('web.home_thumb', run_id=c['row']['id'],
+                                                              image=c['thumb'])})
         data['rows'] = [item(c) for c in home_cards.latest(candidates, chosen)]
     except Exception as e:
         logError(f'home: cannot load recent cards: {e}\n')
@@ -441,12 +447,16 @@ def home_thumb(run_id):
     images = _home_card_images(run_id, first=first)
     if not images:
         abort(404)
+    # ?image=<stem>: the controller the home chose for this card (one of its
+    # own images only), else its first image
+    wanted = request.args.get('image', '')
+    source = next((p for p in images if p.name == f'{run_id}-{wanted}.jpg'), images[0])
     thumbs_dir = Path(current_app.config['CONFIGS_FOLDER']) / '_thumbs'
-    thumb = thumbs_dir / images[0].name
+    thumb = thumbs_dir / source.name
     if not thumb.exists():
         from PIL import Image
         thumbs_dir.mkdir(parents=True, exist_ok=True)
-        with Image.open(images[0]) as img:
+        with Image.open(source) as img:
             img = img.convert('RGB')
             if img.width > _HOME_THUMB_WIDTH:
                 img = img.resize((_HOME_THUMB_WIDTH, round(img.height * _HOME_THUMB_WIDTH / img.width)),
