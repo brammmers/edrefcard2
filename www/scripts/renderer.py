@@ -1356,24 +1356,69 @@ _LEADER_COLOR = '#962320'
 _LEADER_EDGE = 12   # a straight leader keeps this far from the box's top and bottom edges
 
 
-# Legacy EdRefCard uses TEXT glyphs in the symbol column (matches the reference
-# cards), not drawn shapes: ^ > v < 0 for hat up/right/down/left/press, and words
-# for trigger stages / levers.
+# Card notation "A" (forum vote of 2026-11-27, chosen 2026-12-06): the original
+# EdRefCard arrows, drawn as vector shapes because Exo 2 has no arrow glyphs.
+# Thin arrows for directions, a ring for a press, a half / full disc for the two
+# stages of a trigger, Phosphor icons for encoder turns and rotary axes
+# (_ICON_PATHS), a double arrow for linear axes. Levers keep push / pull.
 _SYMBOL_GLYPHS = {
-    'press': '0', 'up': '^', 'right': '>', 'down': 'v', 'left': '<',
-    'stage1': 'stage 1', 'stage2': 'stage 2', 'push': 'push', 'pull': 'pull',
-    'ccw': 'ccw', 'cw': 'cw', 'mid': 'mid',  # encoder turns, switch centre
+    'press': '○', 'up': '↑', 'right': '→', 'down': '↓', 'left': '←',
+    'stage1': '◐', 'stage2': '●', 'push': 'push', 'pull': 'pull',
+    'ccw': '↺', 'cw': '↻', 'mid': '–',   # encoder turns, switch centre
+    'axis_h': '↔', 'axis_v': '↕', 'axis_rot': '⟳',
 }
+_SYMBOL_WORDS = ('push', 'pull')
+_SYMBOL_INK = '#333333'
+
+_AXIS_KEYS = {'Joy_XAxis': 'X', 'Joy_YAxis': 'Y', 'Joy_ZAxis': 'Z', 'Joy_RXAxis': 'RX',
+              'Joy_RYAxis': 'RY', 'Joy_RZAxis': 'RZ', 'Joy_UAxis': 'U', 'Joy_VAxis': 'V'}
+# Axis glyph from the box label, then from the axis letter.
+_AXIS_ROTARY_WORDS = ('DIAL', 'KNOB', 'ROTARY', 'WHEEL', 'TWIST', 'RING', 'ENCODER', 'POTENTIOMETER')
+_AXIS_LINEAR_WORDS = ('THROTTLE', 'LEVER', 'SLIDER', 'PADDLE', 'BRAKE', 'TOE', 'COLLECTIVE')
+
+
+def _axisSymbol(joy, label):
+    """Default glyph of an axis row: rotary for a dial, vertical for a lever, else by letter."""
+    words = (label or '').upper()
+    if any(w in words for w in _AXIS_ROTARY_WORDS):
+        return 'axis_rot'
+    if 'RUDDER' in words:
+        return 'axis_h'
+    if any(w in words for w in _AXIS_LINEAR_WORDS):
+        return 'axis_v'
+    letter = _AXIS_KEYS.get(joy)
+    if letter in ('X', 'RX'):
+        return 'axis_h'
+    if letter in ('Y', 'RY'):
+        return 'axis_v'
+    return 'axis_rot'
+
+
+def _notationRows(box, mapped_rows):
+    """Rows of a box with the card notation applied (the box is a render copy).
+
+    A plain button (the only row of its box in the mapping) gets no symbol;
+    an axis row without a symbol gets one from _axisSymbol, and its letter in
+    the number column when the mapping gives none."""
+    lone = mapped_rows == 1
+    for row in box.get('rows', []):
+        symbol = row.get('symbol')
+        if lone and symbol == 'press':
+            row['symbol'] = None
+        joy = row.get('joy')
+        if joy in _AXIS_KEYS:
+            if not symbol:
+                row['symbol'] = _axisSymbol(joy, box.get('label'))
+            if row.get('number') in (None, ''):
+                row['number'] = _AXIS_KEYS[joy]
+    return box
 
 
 def _symbolColumnWidth(symbol):
-    """Width reserved for the symbol column (wider for word glyphs like 'stage 1')."""
-    g = _SYMBOL_GLYPHS.get(symbol or '', '')
-    if not g:
+    """Width reserved for the symbol column (wider for the words push / pull)."""
+    if not _SYMBOL_GLYPHS.get(symbol or ''):
         return 0
-    if len(g) > 3:
-        return 150
-    return 70 if len(g) == 3 else 44
+    return 80 if symbol in _SYMBOL_WORDS else 44
 
 
 def _numberColumnWidth(number):
@@ -1382,18 +1427,97 @@ def _numberColumnWidth(number):
     return 56 + 14 * max(0, len(str(number)) - 3)
 
 
-def _drawControlSymbol(context, x, y_center, symbol, scale=1):
-    """Render the legacy text glyph for a control, vertically centred on y_center."""
-    g = _SYMBOL_GLYPHS.get(symbol or '')
-    if not g:
+def _rotated(points, angle, cx, cy):
+    """Points around (0, 0) turned by angle degrees (clockwise, y down) and moved to (cx, cy)."""
+    a = math.radians(angle)
+    c, s = math.cos(a), math.sin(a)
+    return [(cx + px * c - py * s, cy + px * s + py * c) for px, py in points]
+
+
+def _arrowHead(context, tip, angle, size):
+    """Open chevron at tip; angle 0 points up."""
+    context.polyline(_rotated([(-size * 0.24, size * 0.27), (0, 0), (size * 0.24, size * 0.27)],
+                              angle, *tip))
+
+
+# Turns are Phosphor icons (https://github.com/phosphor-icons/core, MIT licence):
+# arrow-clockwise-bold / arrow-counter-clockwise-bold for encoder turns (same
+# stroke weight as the drawn arrows), arrows-clockwise for a rotary axis.
+_ICON_PATHS = {
+    'cw': 'M244 56v48a12 12 0 0 1-12 12h-48a12 12 0 1 1 0-24h17.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76 76 0 1 0 127 204h1a75.53 75.53 0 0 0 52.15-20.72a12 12 0 0 1 16.49 17.45A99.45 99.45 0 0 1 128 228h-1.37a100 100 0 1 1 71.88-170.94L220 76.72V56a12 12 0 0 1 24 0',
+    'ccw': 'M228 128a100 100 0 0 1-98.66 100H128a99.4 99.4 0 0 1-68.62-27.29a12 12 0 0 1 16.48-17.45a76 76 0 1 0-1.57-109c-.13.13-.25.25-.39.37L54.89 92H72a12 12 0 0 1 0 24H24a12 12 0 0 1-12-12V56a12 12 0 0 1 24 0v20.72l21.48-19.66A100 100 0 0 1 228 128',
+    'axis_rot': 'M224 48v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h28.69l-14.63-14.63a79.56 79.56 0 0 0-56.13-23.43h-.45a79.52 79.52 0 0 0-55.89 22.77a8 8 0 0 1-11.18-11.44a96 96 0 0 1 135 .79L208 76.69V48a8 8 0 0 1 16 0m-37.59 135.29a80 80 0 0 1-112.47-.66L59.31 168H88a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v48a8 8 0 0 0 16 0v-28.69l14.63 14.63A95.43 95.43 0 0 0 130 222.06h.53a95.36 95.36 0 0 0 67.07-27.33a8 8 0 0 0-11.18-11.44Z',
+}
+_ICON_CACHE = {}
+
+
+def _drawIcon(context, symbol, cx, cy, size):
+    """Composite a Phosphor icon, size x size, centred on (cx, cy)."""
+    size = max(8, int(round(size)))
+    key = (symbol, size)
+    if key not in _ICON_CACHE:
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">'
+               f'<path fill="{_SYMBOL_INK}" d="{_ICON_PATHS[symbol]}"/></svg>').encode()
+        with Image(blob=svg, format='svg', background=Color('transparent'), resolution=300) as icon:
+            icon.resize(size, size)
+            _ICON_CACHE[key] = icon.make_blob('png')
+    with Image(blob=_ICON_CACHE[key], format='png') as icon:
+        context.composite(operator='over', left=cx - size / 2, top=cy - size / 2,
+                          width=size, height=size, image=icon)
+
+
+def _drawGlyph(context, symbol, cx, cy, size):
+    """Draw one notation glyph centred on (cx, cy) in a size x size square."""
+    if symbol in _ICON_PATHS:
+        _drawIcon(context, symbol, cx, cy, size)
         return
+    angles = {'up': 0, 'right': 90, 'down': 180, 'left': 270, 'axis_v': 0, 'axis_h': 90}
+    half = size * 0.46
     context.push()
-    context.stroke_color = Color('transparent')
-    context.fill_color = Color('#333333')
-    context.font = getFontPath('Bold', 'Normal')
-    context.font_size = max(1, 28 * scale)
-    context.text(x=int(x), y=int(y_center + 10 * scale), body=g)
+    context.stroke_color = Color(_SYMBOL_INK)
+    context.fill_color = Color('transparent')
+    context.stroke_width = max(2, size * 0.1)
+    context.stroke_line_cap = 'round'
+    context.stroke_line_join = 'round'
+    if symbol in ('up', 'right', 'down', 'left'):
+        tail, tip = _rotated([(0, half), (0, -half)], angles[symbol], cx, cy)
+        context.line(tail, tip)
+        _arrowHead(context, tip, angles[symbol], size)
+    elif symbol in ('axis_h', 'axis_v'):
+        end_a, end_b = _rotated([(0, half), (0, -half)], angles[symbol], cx, cy)
+        context.line(end_a, end_b)
+        _arrowHead(context, end_b, angles[symbol], size * 0.85)
+        _arrowHead(context, end_a, angles[symbol] + 180, size * 0.85)
+    elif symbol in ('press', 'stage1', 'stage2'):
+        r = size * 0.30
+        context.circle((cx, cy), (cx + r, cy))
+        if symbol != 'press':
+            context.fill_color = Color(_SYMBOL_INK)
+            context.stroke_width = 1
+            if symbol == 'stage2':
+                context.circle((cx, cy), (cx + r, cy))
+            else:               # left half filled
+                context.polygon([(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+                                 for a in range(90, 271, 10)])
+    elif symbol == 'mid':
+        context.line((cx - size * 0.25, cy), (cx + size * 0.25, cy))
     context.pop()
+
+
+def _drawControlSymbol(context, x, y_center, symbol, scale=1):
+    """Render the glyph of a control in the symbol column, vertically centred on y_center."""
+    if not _SYMBOL_GLYPHS.get(symbol or ''):
+        return
+    if symbol in _SYMBOL_WORDS:
+        context.push()
+        context.stroke_color = Color('transparent')
+        context.fill_color = Color(_SYMBOL_INK)
+        context.font = getFontPath('Bold', 'Normal')
+        context.font_size = max(1, 24 * scale)
+        context.text(x=int(x), y=int(y_center + 8 * scale), body=symbol)
+        context.pop()
+        return
+    _drawGlyph(context, symbol, x + 14 * scale, y_center, 30 * scale)
 
 
 def _dataDrivenRowHeights(context, sourceImg, rows, width, available_height, biggestFontSize):
@@ -1815,7 +1939,7 @@ def createDataDrivenImage(mapping, config, public, physicalKeys=None, modifiers=
                 continue
             if not box.get('no_chrome'):
                 box = {**box, 'rows': kept}
-        boxes.append(box)
+        boxes.append(_notationRows(box, len(original_box.get('rows', []))))
 
     headings = []
     if flow:

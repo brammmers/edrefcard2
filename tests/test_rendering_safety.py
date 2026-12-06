@@ -36,6 +36,7 @@ class DrawingProbe:
         self.lines = []
         self.circles = []
         self.rectangles = []
+        self.shapes = []
 
     def push(self):
         self.balance += 1
@@ -57,6 +58,15 @@ class DrawingProbe:
 
     def line(self, *args):
         self.lines.append((args, self.stroke_color, self.stroke_width))
+
+    def polyline(self, points):
+        self.shapes.append(('polyline', points))
+
+    def polygon(self, points):
+        self.shapes.append(('polygon', points))
+
+    def arc(self, *args):
+        self.shapes.append(('arc', args))
 
     def circle(self, *args):
         self.circles.append((args, self.stroke_color, self.stroke_width, self.fill_color))
@@ -85,11 +95,20 @@ class RenderingSafetyTests(unittest.TestCase):
         style = {'Font': 'test-font', 'Color': 'green'}
         self.env = functions('www/scripts/renderer.py',
                              ['_drawDataDrivenBox', '_drawControlSymbol', '_symbolColumnWidth', '_numberColumnWidth',
+                              '_drawGlyph', '_rotated', '_arrowHead', '_notationRows', '_axisSymbol',
                               '_buildJoyTexts', '_dataDrivenRowHeights',
                               'calculateBestFitFontSize', 'calculateBestFontSize'], {
             'math': math, 'Image': ImageProbe, 'Color': lambda c: c,
             'getFontPath': lambda *args: 'test-font', 'layoutText': layout,
-            '_LEADER_COLOR': '#962320', '_LEADER_EDGE': 12, '_SYMBOL_GLYPHS': {'press':'0','up':'^','stage1':'stage 1'},
+            '_LEADER_COLOR': '#962320', '_LEADER_EDGE': 12, '_SYMBOL_GLYPHS': {'press':'○','up':'↑','stage1':'◐','push':'push','axis_h':'↔','axis_v':'↕','axis_rot':'⟳'},
+            '_SYMBOL_WORDS': ('push', 'pull'), '_SYMBOL_INK': '#333333',
+            '_ICON_PATHS': {'cw': 'M0 0', 'ccw': 'M0 0', 'axis_rot': 'M0 0'},
+            '_drawIcon': lambda context, symbol, cx, cy, size: context.shapes.append(
+                ('icon', [(cx - size / 2, cy - size / 2), (cx + size / 2, cy + size / 2)])),
+            '_AXIS_KEYS': {'Joy_XAxis': 'X', 'Joy_YAxis': 'Y', 'Joy_ZAxis': 'Z', 'Joy_RXAxis': 'RX',
+                           'Joy_RYAxis': 'RY', 'Joy_RZAxis': 'RZ', 'Joy_UAxis': 'U', 'Joy_VAxis': 'V'},
+            '_AXIS_ROTARY_WORDS': ('DIAL', 'KNOB', 'ROTARY', 'WHEEL', 'TWIST', 'RING', 'ENCODER'),
+            '_AXIS_LINEAR_WORDS': ('THROTTLE', 'LEVER', 'SLIDER', 'PADDLE', 'BRAKE', 'TOE', 'COLLECTIVE'),
             'normalize_input': runtime.normalize_input, 'matches_input': runtime.matches_input,
             'card_language': card_language,
             'groupStyles': {'Ship': style, 'Modifier': style, 'General': style},
@@ -97,6 +116,39 @@ class RenderingSafetyTests(unittest.TestCase):
             'ModifierStyles': SimpleNamespace(index=lambda n: style),
             'isRedundantSpecialisation': lambda control, bind: False,
         })
+
+    def test_notation_lone_button_has_no_symbol_and_axes_get_glyph_and_letter(self):
+        notation = self.env['_notationRows']
+        lone = notation({'label': 'FIRE', 'rows': [{'symbol': 'press', 'joy': 'Joy_1', 'number': '1'}]}, 1)
+        self.assertIsNone(lone['rows'][0]['symbol'])
+        hat = notation({'label': 'HAT', 'rows': [{'symbol': 'press', 'joy': 'Joy_5'}]}, 5)
+        self.assertEqual(hat['rows'][0]['symbol'], 'press')   # only the push of a hat is bound
+        stick = notation({'label': 'MINI-STICK', 'rows': [
+            {'symbol': None, 'joy': 'Joy_XAxis', 'number': 'X'},
+            {'symbol': None, 'joy': 'Joy_YAxis', 'number': None},
+            {'symbol': 'axis_rot', 'joy': 'Joy_RXAxis', 'number': 'RX'}]}, 3)
+        self.assertEqual([r['symbol'] for r in stick['rows']], ['axis_h', 'axis_v', 'axis_rot'])
+        self.assertEqual([r['number'] for r in stick['rows']], ['X', 'Y', 'RX'])
+        axis = self.env['_axisSymbol']
+        self.assertEqual(axis('Joy_XAxis', 'THROTTLE LEVERS'), 'axis_v')
+        self.assertEqual(axis('Joy_VAxis', 'DIAL'), 'axis_rot')
+        self.assertEqual(axis('Joy_RZAxis', 'RUDDER'), 'axis_h')
+        self.assertEqual(axis('Joy_RZAxis', 'STICK'), 'axis_rot')
+
+    def test_every_glyph_draws_balanced_shapes(self):
+        for symbol in ['press', 'up', 'right', 'down', 'left', 'stage1', 'stage2', 'cw', 'ccw',
+                       'mid', 'axis_h', 'axis_v', 'axis_rot']:
+            context = DrawingProbe()
+            self.env['_drawGlyph'](context, symbol, 100, 100, 30)
+            self.assertEqual(context.balance, 0, symbol)
+            self.assertTrue(context.lines or context.circles or context.shapes, symbol)
+            points = [p for args, *_ in context.lines for p in args] +                      [p for kind, pts in context.shapes if kind != 'arc' for p in pts]
+            for px, py in points:   # stays near its 30 px square (arc heads overhang a little)
+                self.assertLessEqual(abs(px - 100), 19, symbol)
+                self.assertLessEqual(abs(py - 100), 19, symbol)
+        words = DrawingProbe()
+        self.env['_drawControlSymbol'](words, 0, 50, 'push')
+        self.assertEqual(words.written[0]['body'], 'push')
 
     def test_sol_small_box_has_positive_text_area(self):
         row = {'symbol':'press','number':'1','_texts':[{'Text':'Fire'}]}
@@ -434,8 +486,9 @@ class FlowLayoutAndPrecedenceTests(unittest.TestCase):
                              ['_flowColumnWidth', '_flowPositions', '_symbolColumnWidth'], {
             'math': math, '_FLOW_MARGIN': 40, '_FLOW_GAP': 24, '_FLOW_TOP': 160,
             '_FLOW_HEADING_H': 64, '_FLOW_ZONE_GAP': 40,
-            '_SYMBOL_GLYPHS': {'press': '0', 'push': 'push', 'stage1': 'stage 1',
-                               'ccw': 'ccw', 'cw': 'cw', 'mid': 'mid'},
+            '_SYMBOL_GLYPHS': {'press': '○', 'push': 'push', 'stage1': '◐',
+                               'ccw': '↺', 'cw': '↻', 'mid': '–'},
+            '_SYMBOL_WORDS': ('push', 'pull'),
         })
 
     def test_flow_packs_zones_in_columns_without_holes(self):
@@ -467,10 +520,11 @@ class FlowLayoutAndPrecedenceTests(unittest.TestCase):
         self.assertEqual(placed[0]['box_xy'], [40, 160])
         self.assertEqual(self.env['_flowPositions']([], [], 2400), ([], [], 160))
 
-    def test_new_word_glyphs_keep_existing_gutters(self):
+    def test_drawn_glyphs_share_one_gutter_words_get_a_wider_one(self):
         width = self.env['_symbolColumnWidth']
-        self.assertEqual([width('press'), width('push'), width('stage1')], [44, 150, 150])
-        self.assertEqual([width('cw'), width('ccw'), width('mid'), width(None)], [44, 70, 70, 0])
+        self.assertEqual([width('press'), width('push'), width('stage1')], [44, 80, 44])
+        self.assertEqual([width('cw'), width('ccw'), width('mid'), width(None), width('bogus')],
+                         [44, 44, 44, 0, 0])
 
     def test_published_mapping_replaces_legacy_template_except_virtual_controllers(self):
         drawn = []
