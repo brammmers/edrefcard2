@@ -35,6 +35,7 @@ _CONFIG_SERVABLE_EXTS = frozenset({'.jpg', '.jpeg', '.binds'})
 # keyboard_display form value -> visual layout name in keyboardLayouts
 _VISUAL_KEYBOARD_LAYOUTS = {
     'visual-ansi': 'ANSI 104',
+    'visual-iso-qwertz': 'ISO 105 QWERTZ',
     'visual-iso-azerty': 'ISO 105 AZERTY',
 }
 

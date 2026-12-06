@@ -433,10 +433,13 @@ msgstr ""
 msgid "Visual ANSI 104 keyboard, QWERTY key labels"
 msgstr ""
 
+msgid "Visual ISO 105 keyboard, QWERTZ key labels"
+msgstr ""
+
 msgid "Visual ISO 105 keyboard, AZERTY key labels"
 msgstr ""
 
-msgid "Text list works with every layout. QWERTZ is not available yet."
+msgid "Text list works with every layout."
 msgstr ""
 
 msgid "Card title"
