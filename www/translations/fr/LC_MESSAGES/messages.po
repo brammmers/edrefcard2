@@ -461,11 +461,14 @@ msgstr "Liste texte"
 msgid "Visual ANSI 104 keyboard, QWERTY key labels"
 msgstr "Clavier ANSI 104 dessiné, touches en QWERTY"
 
+msgid "Visual ISO 105 keyboard, QWERTZ key labels"
+msgstr "Clavier ISO 105 dessiné, touches en QWERTZ"
+
 msgid "Visual ISO 105 keyboard, AZERTY key labels"
 msgstr "Clavier ISO 105 dessiné, touches en AZERTY"
 
-msgid "Text list works with every layout. QWERTZ is not available yet."
-msgstr "La liste texte fonctionne avec toutes les dispositions. Le QWERTZ n’est pas encore disponible."
+msgid "Text list works with every layout."
+msgstr "La liste texte fonctionne avec toutes les dispositions."
 
 msgid "Card title"
 msgstr "Titre de la carte"

@@ -157,7 +157,7 @@ and translate the new entries of `translations/{de,fr}/LC_MESSAGES/messages.po` 
 file to compile). Players report translation errors with the "Translation error" subject of the contact form.
 
 ### Keyboard Cards
-Keyboard bindings can be shown as a text list or on a visual keyboard (US ANSI 104 or French AZERTY ISO 105).
+Keyboard bindings can be shown as a text list or on a visual keyboard (US ANSI 104, German QWERTZ ISO 105 or French AZERTY ISO 105).
 
 ### Unlisted Cards
 Cards are listed in the public catalogue by default; the uploader can untick the option to keep a card

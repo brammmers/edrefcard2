@@ -115,9 +115,10 @@
         <div class="seg">
           <label><input type="radio" name="keyboard_display" value="text" checked>{{ _('Text list') }}</label>
           <label title="{{ _('Visual ANSI 104 keyboard, QWERTY key labels') }}"><input type="radio" name="keyboard_display" value="visual-ansi">QWERTY</label>
+          <label title="{{ _('Visual ISO 105 keyboard, QWERTZ key labels') }}"><input type="radio" name="keyboard_display" value="visual-iso-qwertz">QWERTZ</label>
           <label title="{{ _('Visual ISO 105 keyboard, AZERTY key labels') }}"><input type="radio" name="keyboard_display" value="visual-iso-azerty">AZERTY</label>
         </div>
-        <p class="hint">{{ _('Text list works with every layout. QWERTZ is not available yet.') }}</p>
+        <p class="hint">{{ _('Text list works with every layout.') }}</p>
       </fieldset>
       <div class="opt">
         <label class="lbl" for="description">{{ _('Card title') }}</label>

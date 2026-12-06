@@ -455,11 +455,14 @@ msgstr "Textliste"
 msgid "Visual ANSI 104 keyboard, QWERTY key labels"
 msgstr "Grafische ANSI-104-Tastatur, QWERTY-Beschriftung"
 
+msgid "Visual ISO 105 keyboard, QWERTZ key labels"
+msgstr "Grafische ISO-105-Tastatur, QWERTZ-Beschriftung"
+
 msgid "Visual ISO 105 keyboard, AZERTY key labels"
 msgstr "Grafische ISO-105-Tastatur, AZERTY-Beschriftung"
 
-msgid "Text list works with every layout. QWERTZ is not available yet."
-msgstr "Die Textliste funktioniert mit jedem Layout. QWERTZ gibt es noch nicht."
+msgid "Text list works with every layout."
+msgstr "Die Textliste funktioniert mit jedem Layout."
 
 msgid "Card title"
 msgstr "Kartentitel"
