@@ -676,6 +676,19 @@ def stats():
         daily_labels.reverse()
         daily_values.reverse()
         
+        # Readable names, as on the home ("Saitek X-56", not "x56"); two
+        # templates of one controller add up
+        try:
+            names = _home_device_names(database.get_published_controller_mappings())
+        except Exception as e:
+            logError(f'stats: cannot load controller names: {e}\n')
+            names = {}
+        merged = {}
+        for row in stats_data['popular_devices']:
+            name = names.get(row['device_display_name'], row['device_display_name'])
+            merged[name] = merged.get(name, 0) + row['count']
+        stats_data['popular_devices'] = [{'device_display_name': n, 'count': c}
+                                         for n, c in sorted(merged.items(), key=lambda kv: -kv[1])]
         device_labels = [row['device_display_name'] for row in stats_data['popular_devices']]
         device_values = [row['count'] for row in stats_data['popular_devices']]
         

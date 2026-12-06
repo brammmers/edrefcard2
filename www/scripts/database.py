@@ -456,11 +456,12 @@ def get_configuration_stats():
             ORDER BY date DESC
         """).fetchall()
         
-        # Most popular devices
+        # Most popular controllers: the keyboard is on nearly every card (it is
+        # a PC game), so it would only crowd the top of the ranking
         popular_devices = conn.execute("""
             SELECT device_display_name, COUNT(*) as count
             FROM config_devices
-            WHERE device_display_name IS NOT NULL
+            WHERE device_display_name IS NOT NULL AND LOWER(device_display_name) != 'keyboard'
             GROUP BY device_display_name
             ORDER BY count DESC
             LIMIT 10
