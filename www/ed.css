@@ -1234,6 +1234,11 @@ main {
   transform: none;
 }
 
+#content .missing-commands li:hover {
+  background: none;
+  transform: none;
+}
+
 .missing-commands-share {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
