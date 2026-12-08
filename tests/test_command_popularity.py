@@ -63,7 +63,7 @@ class MissingPopularTests(unittest.TestCase):
         self.assertEqual(result, [('Ship', [('UseBoostJuice', 0.99), ('LandingGearToggle', 0.8)])])
 
     def test_rare_commands_stay_out(self):
-        data = shares(UseBoostJuice=0.99, LandingGearToggle=0.59)
+        data = shares(UseBoostJuice=0.99, LandingGearToggle=0.79)
         result = cp.missing_popular(binds('PrimaryFire'), self.GROUPS, data)
         self.assertEqual(result, [('Ship', [('UseBoostJuice', 0.99)])])
 

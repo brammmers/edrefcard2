@@ -15,7 +15,7 @@ from lxml import etree
 from .controlsData import controls
 
 FILENAME = 'command_popularity.json'
-THRESHOLD = 0.6
+THRESHOLD = 0.8
 # Cosmetic or camera-only groups: nobody misses them on a reference card.
 SKIPPED_GROUPS = {'Camera', 'Holo-Me'}
 # Below this many cards the shares mean nothing.
