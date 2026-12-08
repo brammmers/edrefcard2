@@ -138,6 +138,35 @@
             <a href="{{ contact }}">tell us</a>, your card reference is filled in for you.
             {% endtrans %}</p>
 
+        {% if missing_commands %}
+        {% set count = namespace(n=0) %}
+        {% for group, items in missing_commands %}{% set count.n = count.n + items|length %}{% endfor %}
+        <details class="missing-commands">
+            <summary>{% trans trimmed n=count.n %}
+                {{ n }} command most players bind is unbound on this card
+                {% pluralize %}
+                {{ n }} commands most players bind are unbound on this card
+                {% endtrans %}</summary>
+            <p class="missing-commands-note">{% trans trimmed %}
+                Each one is bound on most of the public cards, but not on this one.
+                Leaving it out may be a choice; it may also be something you forgot.
+                Only the groups shown on this card are checked.
+                {% endtrans %}</p>
+            <div class="missing-commands-groups">
+                {% for group, items in missing_commands %}
+                <section>
+                    <h4>{{ group }}</h4>
+                    <ul>
+                        {% for label, percent in items %}
+                        <li><span>{{ label }}</span> <span class="missing-commands-share" title="{{ _('Share of public cards that bind this command') }}">{{ percent }} %</span></li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                {% endfor %}
+            </div>
+        </details>
+        {% endif %}
+
         <div class="form-section tools-section" style="margin-top: 2rem;">
             <h3>🔗 {{ _('Export & Tools') }}</h3>
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 16:28+0100\n"
+"POT-Creation-Date: 2026-12-08 14:15+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -13,7 +13,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.16.0\n"
 
 msgid "Please choose what your message is about."
 msgstr "Bitte wähle, worum es geht."
@@ -155,6 +155,42 @@ msgstr "Öffne zuerst die Seite der Referenzkarte und versuche es dann erneut."
 msgid "Error generating PDF"
 msgstr "Fehler beim Erstellen des PDF"
 
+msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
+msgstr "Erste Karte auf einem Foto des Controllers (VIRPIL CDT-AEROMAX R), auf beta.edrefcard.info."
+
+msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
+msgstr ""
+"edrefcard.info läuft jetzt mit der neuen Version der Seite, die seit Juli auf beta.edrefcard.info"
+" getestet wurde."
+
+msgid "New home page."
+msgstr "Neue Startseite."
+
+msgid "Contact form, for a missing controller, a wrong card or anything else."
+msgstr "Kontaktformular für einen fehlenden Controller, eine falsche Karte oder alles andere."
+
+msgid "The site is available in German and French, and a card can be drawn in German or French."
+msgstr ""
+"Die Seite gibt es auf Deutsch und Französisch, und eine Karte kann auf Deutsch oder Französisch "
+"erstellt werden."
+
+msgid ""
+"The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller "
+"mode included."
+msgstr ""
+"Die Karten der VKB S-TECS Modern Throttle zeigen ein Foto des Throttles, auch im Modus mit "
+"virtuellen Controllern."
+
+msgid ""
+"Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring "
+"for a press, turning arrows for encoders, double arrows for axes."
+msgstr ""
+"Alle Karten verwenden dieselben Symbole, per Abstimmung im Forum gewählt: Pfeile für Richtungen, "
+"ein Ring für einen Druck, Drehpfeile für Encoder, Doppelpfeile für Achsen."
+
+msgid "Visual keyboard in German QWERTZ."
+msgstr "Grafische Tastatur im deutschen QWERTZ-Layout."
+
 msgid "Language"
 msgstr "Sprache"
 
@@ -182,17 +218,41 @@ msgstr "Startseite"
 msgid "Contact"
 msgstr "Kontakt"
 
+msgid "What's new"
+msgstr "Neuigkeiten"
+
 msgid "Privacy Policy & Legal Notice"
 msgstr "Datenschutz & Impressum"
+
+msgid "What's new - EDRefCard"
+msgstr "Neuigkeiten - EDRefCard"
+
+msgid "New controllers and changes to the site, newest first"
+msgstr "Neue Controller und Änderungen an der Seite, das Neueste zuerst"
+
+msgid "Return to homepage"
+msgstr "Zurück zur Startseite"
+
+#, python-format
+msgid "New controllers: %(names)s"
+msgstr "Neue Controller: %(names)s"
+
+#, python-format
+msgid "Newer versions now recognised on the existing cards: %(names)s"
+msgstr "Neuere Versionen werden jetzt auf den bestehenden Karten erkannt: %(names)s"
+
+msgid "Nothing yet."
+msgstr "Noch nichts."
+
+#, python-format
+msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
+msgstr "Dein Controller fehlt noch? Sag es uns über das <a href=\"%(contact)s\">Kontaktformular</a>."
 
 msgid "Contact - EDRefCard"
 msgstr "Kontakt - EDRefCard"
 
 msgid "A missing controller, a wrong card, anything else: write to the maintainers"
 msgstr "Ein fehlender Controller, eine falsche Karte oder etwas anderes: schreib den Betreuern"
-
-msgid "Return to homepage"
-msgstr "Zurück zur Startseite"
 
 msgid "Message sent, thank you."
 msgstr "Nachricht gesendet, danke."
@@ -860,6 +920,20 @@ msgstr ""
 "gezeichneter Controller: <a href=\"%(contact)s\">sag uns Bescheid</a>, deine Kartenreferenz ist "
 "schon eingetragen."
 
+#, python-format
+msgid "%(n)s command most players bind is unbound on this card"
+msgid_plural "%(n)s commands most players bind are unbound on this card"
+msgstr[0] "%(n)s Befehl, den die meisten Spieler belegen, ist auf dieser Karte nicht belegt"
+msgstr[1] "%(n)s Befehle, die die meisten Spieler belegen, sind auf dieser Karte nicht belegt"
+
+msgid ""
+"Each one is bound on most of the public cards, but not on this one. Leaving it out may be a "
+"choice; it may also be something you forgot. Only the groups shown on this card are checked."
+msgstr "Jeder davon ist auf den meisten öffentlichen Karten belegt, aber nicht auf dieser. Das kann Absicht sein oder ein Versehen. Geprüft werden nur die Gruppen, die diese Karte zeigt."
+
+msgid "Share of public cards that bind this command"
+msgstr "Anteil der öffentlichen Karten, die diesen Befehl belegen"
+
 msgid "Export & Tools"
 msgstr "Export & Werkzeuge"
 
@@ -939,47 +1013,3 @@ msgstr "Verwendungen"
 msgid "New Configurations"
 msgstr "Neue Konfigurationen"
 
-msgid "What's new - EDRefCard"
-msgstr "Neuigkeiten - EDRefCard"
-
-msgid "What's new"
-msgstr "Neuigkeiten"
-
-msgid "New controllers and changes to the site, newest first"
-msgstr "Neue Controller und Änderungen an der Seite, das Neueste zuerst"
-
-msgid "New controllers: %(names)s"
-msgstr "Neue Controller: %(names)s"
-
-msgid "Newer versions now recognised on the existing cards: %(names)s"
-msgstr "Neuere Versionen werden jetzt auf den bestehenden Karten erkannt: %(names)s"
-
-msgid "Nothing yet."
-msgstr "Noch nichts."
-
-msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
-msgstr "Dein Controller fehlt noch? Sag es uns über das <a href=\"%(contact)s\">Kontaktformular</a>."
-
-msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
-msgstr "Erste Karte auf einem Foto des Controllers (VIRPIL CDT-AEROMAX R), auf beta.edrefcard.info."
-
-msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
-msgstr "edrefcard.info läuft jetzt mit der neuen Version der Seite, die seit Juli auf beta.edrefcard.info getestet wurde."
-
-msgid "New home page."
-msgstr "Neue Startseite."
-
-msgid "Contact form, for a missing controller, a wrong card or anything else."
-msgstr "Kontaktformular für einen fehlenden Controller, eine falsche Karte oder alles andere."
-
-msgid "The site is available in German and French, and a card can be drawn in German or French."
-msgstr "Die Seite gibt es auf Deutsch und Französisch, und eine Karte kann auf Deutsch oder Französisch erstellt werden."
-
-msgid "The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller mode included."
-msgstr "Die Karten der VKB S-TECS Modern Throttle zeigen ein Foto des Throttles, auch im Modus mit virtuellen Controllern."
-
-msgid "Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring for a press, turning arrows for encoders, double arrows for axes."
-msgstr "Alle Karten verwenden dieselben Symbole, per Abstimmung im Forum gewählt: Pfeile für Richtungen, ein Ring für einen Druck, Drehpfeile für Encoder, Doppelpfeile für Achsen."
-
-msgid "Visual keyboard in German QWERTZ."
-msgstr "Grafische Tastatur im deutschen QWERTZ-Layout."
