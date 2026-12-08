@@ -71,7 +71,7 @@
         </nav>
         {% endif %}
 
-        {% if created_images or data_driven_images or device_for_block_image %}
+        {% if created_images or data_driven_images or keyboard_layout_image or device_for_block_image %}
         {% for image in created_images %}
         {% if '::' in image %}
         {% set parts = image.split('::') %}
