@@ -1176,3 +1176,60 @@ main {
 .card-report a {
   font-weight: 600;
 }
+
+/* Popular commands a card leaves unbound (scripts/command_popularity.py) */
+.missing-commands {
+  margin: var(--spacing-md) auto 0;
+  max-width: 720px;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+.missing-commands summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ed-orange-light);
+}
+
+.missing-commands-note {
+  margin: var(--spacing-sm) 0 var(--spacing-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.missing-commands-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--spacing-md) var(--spacing-lg);
+}
+
+.missing-commands h4 {
+  margin: 0 0 var(--spacing-xs);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.missing-commands ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missing-commands li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255, 140, 0, 0.08);
+}
+
+.missing-commands-share {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -468,3 +468,28 @@ def arrange_mapping_command(device_id, time_limit, restarts, seed, flexible, top
                    'Not published: review it in the editor first.')
     else:
         click.echo('Dry run: nothing saved.')
+
+
+@click.command('command-popularity')
+@with_appcontext
+def command_popularity_command():
+    """Share of public cards that bind each command (for the card pages).
+
+    Writes configs/command_popularity.json, read by the card pages to list
+    the commands most players bind and a card leaves unbound."""
+    from flask import current_app
+    from scripts import command_popularity, database
+
+    configs_dir = current_app.config['CONFIGS_FOLDER']
+    with database.get_db() as conn:
+        ids = [row[0] for row in conn.execute(
+            'SELECT id FROM configurations WHERE is_public = 1')]
+    started = time.time()
+    paths = (configs_dir / run_id[:2] / f'{run_id}.binds' for run_id in ids)
+    data = command_popularity.compute(paths)
+    path = command_popularity.write(data, configs_dir)
+    popular = sum(1 for share in data['shares'].values()
+                  if share >= command_popularity.THRESHOLD)
+    click.echo(f"{data['cards']} public cards read in {time.time() - started:.1f} s; "
+               f"{popular} commands bound on {command_popularity.THRESHOLD:.0%} of them or more. "
+               f"Saved to {path}.")

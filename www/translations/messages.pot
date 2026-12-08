@@ -1,14 +1,12 @@
 msgid "Please choose what your message is about."
 msgstr ""
 
-msgid ""
-"This email address does not look valid. Leave it empty if you do not want"
-" a reply."
+msgid "This email address does not look valid. Leave it empty if you do not want a reply."
 msgstr ""
 
 msgid ""
-"This is not a card reference: only letters, digits, \"-\" and \"_\", for "
-"example custom-4-2-s8j5. Leave it empty if you have no card."
+"This is not a card reference: only letters, digits, \"-\" and \"_\", for example custom-4-2-s8j5."
+" Leave it empty if you have no card."
 msgstr ""
 
 msgid "Please write a message (a few words at least)."
@@ -24,9 +22,7 @@ msgstr ""
 msgid "That was very quick. Please check your message and send it again."
 msgstr ""
 
-msgid ""
-"Your message could not be sent right now. Please try again later, or post"
-" it on the forum thread."
+msgid "Your message could not be sent right now. Please try again later, or post it on the forum thread."
 msgstr ""
 
 msgid "Unknown controller detected"
@@ -34,9 +30,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"You have a device that is not supported at this time. Please report it "
-"with the link below (your card reference \"%(ref)s\" is filled in for "
-"you) and we will attempt to add support for it."
+"You have a device that is not supported at this time. Please report it with the link below (your "
+"card reference \"%(ref)s\" is filled in for you) and we will attempt to add support for it."
 msgstr ""
 
 msgid "Incomplete controller card:"
@@ -44,19 +39,17 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(device)s has bound inputs not covered by its template: %(inputs)s. "
-"These commands are missing from the card. Please report this "
-"configuration reference."
+"%(device)s has bound inputs not covered by its template: %(inputs)s. These commands are missing "
+"from the card. Please report this configuration reference."
 msgstr ""
 
 msgid "Virtual Warthog device detected"
 msgstr ""
 
 msgid ""
-"This bindings file refers to a combined virtual Warthog device, commonly "
-"created by Thrustmaster TARGET. This does not establish which software is"
-" currently running. If controls are missing, check the virtual-device "
-"mapping and the in-game bindings."
+"This bindings file refers to a combined virtual Warthog device, commonly created by Thrustmaster "
+"TARGET. This does not establish which software is currently running. If controls are missing, "
+"check the virtual-device mapping and the in-game bindings."
 msgstr ""
 
 msgid "System Error"
@@ -65,22 +58,18 @@ msgstr ""
 msgid "Unexpected System Error"
 msgstr ""
 
-msgid ""
-"An unexpected error occurred while processing your request. Please try "
-"again later."
+msgid "An unexpected error occurred while processing your request. Please try again later."
 msgstr ""
 
-msgid ""
-"The file supplied does not have any bindings for a supported controller "
-"or keyboard."
+msgid "The file supplied does not have any bindings for a supported controller or keyboard."
 msgstr ""
 
 msgid "Source file missing."
 msgstr ""
 
 msgid ""
-"The .binds file for this configuration is missing from the server. "
-"Showing archived images if available."
+"The .binds file for this configuration is missing from the server. Showing archived images if "
+"available."
 msgstr ""
 
 msgid "Configuration not found"
@@ -93,9 +82,7 @@ msgstr ""
 msgid "That is not a valid description. Leading punctuation is not allowed."
 msgstr ""
 
-msgid ""
-"No bindings file supplied; please go back and select your binds file as "
-"per the instructions."
+msgid "No bindings file supplied; please go back and select your binds file as per the instructions."
 msgstr ""
 
 msgid "Only .binds files are allowed"
@@ -134,15 +121,41 @@ msgstr ""
 msgid "Error generating PDF"
 msgstr ""
 
+msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
+msgstr ""
+
+msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
+msgstr ""
+
+msgid "New home page."
+msgstr ""
+
+msgid "Contact form, for a missing controller, a wrong card or anything else."
+msgstr ""
+
+msgid "The site is available in German and French, and a card can be drawn in German or French."
+msgstr ""
+
+msgid ""
+"The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller "
+"mode included."
+msgstr ""
+
+msgid ""
+"Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring "
+"for a press, turning arrows for encoders, double arrows for axes."
+msgstr ""
+
+msgid "Visual keyboard in German QWERTZ."
+msgstr ""
+
 msgid "Language"
 msgstr ""
 
 msgid "Report a translation error"
 msgstr ""
 
-msgid ""
-"Generate printable reference cards for your Elite: Dangerous keyboard and"
-" controller bindings"
+msgid "Generate printable reference cards for your Elite: Dangerous keyboard and controller bindings"
 msgstr ""
 
 #, python-format
@@ -151,9 +164,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Please direct questions, suggestions and support requests to <a "
-"href=\"%(forum)s\">the thread on the official Elite: Dangerous "
-"forums</a>."
+"Please direct questions, suggestions and support requests to <a href=\"%(forum)s\">the thread on "
+"the official Elite: Dangerous forums</a>."
 msgstr ""
 
 msgid "Home"
@@ -162,18 +174,40 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
+msgid "What's new"
+msgstr ""
+
 msgid "Privacy Policy & Legal Notice"
+msgstr ""
+
+msgid "What's new - EDRefCard"
+msgstr ""
+
+msgid "New controllers and changes to the site, newest first"
+msgstr ""
+
+msgid "Return to homepage"
+msgstr ""
+
+#, python-format
+msgid "New controllers: %(names)s"
+msgstr ""
+
+#, python-format
+msgid "Newer versions now recognised on the existing cards: %(names)s"
+msgstr ""
+
+msgid "Nothing yet."
+msgstr ""
+
+#, python-format
+msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
 msgstr ""
 
 msgid "Contact - EDRefCard"
 msgstr ""
 
-msgid ""
-"A missing controller, a wrong card, anything else: write to the "
-"maintainers"
-msgstr ""
-
-msgid "Return to homepage"
+msgid "A missing controller, a wrong card, anything else: write to the maintainers"
 msgstr ""
 
 msgid "Message sent, thank you."
@@ -190,8 +224,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Please post your message on <a href=\"%(forum)s\">the thread on the "
-"official Elite: Dangerous forums</a> instead."
+"Please post your message on <a href=\"%(forum)s\">the thread on the official Elite: Dangerous "
+"forums</a> instead."
 msgstr ""
 
 msgid "Some fields need a correction: see the message in red below."
@@ -225,10 +259,8 @@ msgid "(optional)"
 msgstr ""
 
 msgid ""
-"The end of your card's address "
-"(edrefcard.info/binds/<strong>custom-4-2-s8j5</strong>). With it we can "
-"read your bindings file and your controller's hardware IDs, so there is "
-"nothing to attach."
+"The end of your card's address (edrefcard.info/binds/<strong>custom-4-2-s8j5</strong>). With it "
+"we can read your bindings file and your controller's hardware IDs, so there is nothing to attach."
 msgstr ""
 
 msgid "Message"
@@ -251,9 +283,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Your message, your address and your IP address go to the maintainers' "
-"mailbox and are only used to answer you. See the <a "
-"href=\"%(privacy)s\">privacy policy</a>."
+"Your message, your address and your IP address go to the maintainers' mailbox and are only used "
+"to answer you. See the <a href=\"%(privacy)s\">privacy policy</a>."
 msgstr ""
 
 msgid "EDRefCard - Supported Devices"
@@ -279,9 +310,7 @@ msgid "Search configurations using this device"
 msgstr ""
 
 #, python-format
-msgid ""
-"Don't see your device? <a href=\"%(forum)s\">Request support on the "
-"forums</a>."
+msgid "Don't see your device? <a href=\"%(forum)s\">Request support on the forums</a>."
 msgstr ""
 
 msgid "EDRefCard - Error"
@@ -318,8 +347,8 @@ msgid "Every binding.<br><em>One printed sheet.</em>"
 msgstr ""
 
 msgid ""
-"Upload your Elite: Dangerous <b>.binds</b> file and get a reference card "
-"for each of your controllers, ready to print and pin next to your HOTAS."
+"Upload your Elite: Dangerous <b>.binds</b> file and get a reference card for each of your "
+"controllers, ready to print and pin next to your HOTAS."
 msgstr ""
 
 msgid "cards generated"
@@ -449,9 +478,8 @@ msgid "e.g. My HOTAS setup for combat"
 msgstr ""
 
 msgid ""
-"List it in the public catalogue so other CMDRs can borrow ideas. Untick "
-"to keep it unlisted: only people with the link will see it. Titles are "
-"curated."
+"List it in the public catalogue so other CMDRs can borrow ideas. Untick to keep it unlisted: only"
+" people with the link will see it. Titles are curated."
 msgstr ""
 
 msgid "Generate my cards"
@@ -494,9 +522,7 @@ msgstr ""
 msgid "open source, run by CMDRs for CMDRs"
 msgstr ""
 
-msgid ""
-"Elite Dangerous © Frontier Developments plc. Game imagery used for non-"
-"commercial purposes."
+msgid "Elite Dangerous © Frontier Developments plc. Game imagery used for non-commercial purposes."
 msgstr ""
 
 msgid "Forum thread"
@@ -568,8 +594,8 @@ msgid "System Maintenance"
 msgstr ""
 
 msgid ""
-"We're performing scheduled maintenance to improve your experience. The "
-"service will be back online shortly."
+"We're performing scheduled maintenance to improve your experience. The service will be back "
+"online shortly."
 msgstr ""
 
 msgid "Maintenance in progress..."
@@ -585,10 +611,9 @@ msgid "Legal Notice (Mentions Légales)"
 msgstr ""
 
 msgid ""
-"In accordance with the French law \"Loi pour la Confiance dans l'Économie"
-" Numérique\" (LCEN) for private, non-commercial individuals, the "
-"publisher of this website has chosen to remain anonymous. The contact "
-"details of the publisher have been securely communicated to the hosting "
+"In accordance with the French law \"Loi pour la Confiance dans l'Économie Numérique\" (LCEN) for "
+"private, non-commercial individuals, the publisher of this website has chosen to remain "
+"anonymous. The contact details of the publisher have been securely communicated to the hosting "
 "provider."
 msgstr ""
 
@@ -602,42 +627,36 @@ msgid "Privacy Policy (GDPR Compliance)"
 msgstr ""
 
 msgid ""
-"This website is a free, community-driven tool provided without any "
-"commercial interest. We are committed to minimizing data collection to "
-"respect your privacy."
+"This website is a free, community-driven tool provided without any commercial interest. We are "
+"committed to minimizing data collection to respect your privacy."
 msgstr ""
 
 msgid "1. What data do we collect?"
 msgstr ""
 
 msgid ""
-"<strong>Absolutely no personal identifying information is collected, "
-"stored, or processed</strong> beyond what is strictly necessary for the "
-"technical operation of the service and security, and what you choose to "
-"send us through the contact form (see section 3)."
+"<strong>Absolutely no personal identifying information is collected, stored, or "
+"processed</strong> beyond what is strictly necessary for the technical operation of the service "
+"and security, and what you choose to send us through the contact form (see section 3)."
 msgstr ""
 
 msgid ""
-"<strong>No tracking:</strong> We do not use Google Analytics, tracking "
-"pixels, or any third-party marketing tools."
+"<strong>No tracking:</strong> We do not use Google Analytics, tracking pixels, or any third-party"
+" marketing tools."
+msgstr ""
+
+msgid "<strong>No cookies:</strong> We do not set any tracking cookies on your device."
 msgstr ""
 
 msgid ""
-"<strong>No cookies:</strong> We do not set any tracking cookies on your "
-"device."
+"If you pick a language at the bottom of a page, a single functional cookie named "
+"<code>lang</code> remembers that choice for a year. It holds nothing else."
 msgstr ""
 
 msgid ""
-"If you pick a language at the bottom of a page, a single functional "
-"cookie named <code>lang</code> remembers that choice for a year. It holds"
-" nothing else."
-msgstr ""
-
-msgid ""
-"<strong>Uploaded files:</strong> The <code>.binds</code> files you upload"
-" are parsed to generate reference cards and do not intrinsically contain "
-"personal data. By uploading them, you agree to make the configurations "
-"publicly accessible on this site and its API. <em>Please ensure you do "
+"<strong>Uploaded files:</strong> The <code>.binds</code> files you upload are parsed to generate "
+"reference cards and do not intrinsically contain personal data. By uploading them, you agree to "
+"make the configurations publicly accessible on this site and its API. <em>Please ensure you do "
 "not manually write personal data into your bindings descriptions.</em>"
 msgstr ""
 
@@ -645,30 +664,29 @@ msgid "2. Server Logs and IP Addresses"
 msgstr ""
 
 msgid ""
-"Like all web servers, our infrastructure temporarily logs connection data"
-" (including IP addresses, browser User-Agent, and requested URLs) in "
-"server access logs."
+"Like all web servers, our infrastructure temporarily logs connection data (including IP "
+"addresses, browser User-Agent, and requested URLs) in server access logs."
 msgstr ""
 
 msgid ""
-"This processing is based on <strong>Legitimate Interest (Article 6(1)(f) "
-"GDPR)</strong> for the sole purposes of:"
+"This processing is based on <strong>Legitimate Interest (Article 6(1)(f) GDPR)</strong> for the "
+"sole purposes of:"
 msgstr ""
 
 msgid "Ensuring the security and availability of the infrastructure."
 msgstr ""
 
 msgid ""
-"Preventing abuse through rate limiting (e.g., preventing automated "
-"spamming or brute-force attacks)."
+"Preventing abuse through rate limiting (e.g., preventing automated spamming or brute-force "
+"attacks)."
 msgstr ""
 
 msgid "Troubleshooting technical errors."
 msgstr ""
 
 msgid ""
-"These temporary logs are not shared with any third party and are "
-"automatically rotated and deleted after a short period."
+"These temporary logs are not shared with any third party and are automatically rotated and "
+"deleted after a short period."
 msgstr ""
 
 msgid "3. Contact Form"
@@ -676,52 +694,49 @@ msgstr ""
 
 #, python-format
 msgid ""
-"When you write to us through the <a href=\"%(contact)s\">contact "
-"form</a>, we receive by email your message, the card reference if you "
-"give one, your email address if you choose to give it (it is optional), "
-"and your IP address and browser User-Agent (to fight spam and abuse)."
+"When you write to us through the <a href=\"%(contact)s\">contact form</a>, we receive by email "
+"your message, the card reference if you give one, your email address if you choose to give it (it"
+" is optional), and your IP address and browser User-Agent (to fight spam and abuse)."
 msgstr ""
 
 msgid ""
-"<strong>Purpose:</strong> answering your message and fixing the problem "
-"you report (for example adding support for your controller). Nothing "
-"else: no newsletter, no profiling, no sharing with third parties."
+"<strong>Purpose:</strong> answering your message and fixing the problem you report (for example "
+"adding support for your controller). Nothing else: no newsletter, no profiling, no sharing with "
+"third parties."
 msgstr ""
 
 msgid ""
-"<strong>Storage:</strong> the message is only kept in the maintainers' "
-"mailboxes. It is not stored in the website's database."
+"<strong>Storage:</strong> the message is only kept in the maintainers' mailboxes. It is not "
+"stored in the website's database."
 msgstr ""
 
 msgid ""
-"<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR),"
-" and your consent for the optional email address."
+"<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR), and your consent for "
+"the optional email address."
 msgstr ""
 
 msgid ""
-"<strong>Retention:</strong> as long as needed to handle your request; you"
-" can ask for its deletion at any time through the same form."
+"<strong>Retention:</strong> as long as needed to handle your request; you can ask for its "
+"deletion at any time through the same form."
 msgstr ""
 
 msgid "4. Your Rights"
 msgstr ""
 
 msgid ""
-"Under the General Data Protection Regulation (GDPR), you have the right "
-"to access, rectify, or erase any personal data concerning you. However, "
-"since we do not require account creation and do not associate uploaded "
-"configurations with identifiable individuals (we do not collect names, "
-"and an email address only when you give one in the contact form), we "
-"generally cannot identify which data belongs to you."
+"Under the General Data Protection Regulation (GDPR), you have the right to access, rectify, or "
+"erase any personal data concerning you. However, since we do not require account creation and do "
+"not associate uploaded configurations with identifiable individuals (we do not collect names, and"
+" an email address only when you give one in the contact form), we generally cannot identify which"
+" data belongs to you."
 msgstr ""
 
 #, python-format
 msgid ""
-"If you wish to have a configuration you uploaded removed, please contact "
-"the administrators through the <a href=\"%(contact)s\">contact form</a> "
-"or the community forums linked in the footer, providing the unique "
-"6-character ID of the configuration to prove it is the one you wish to "
-"delete."
+"If you wish to have a configuration you uploaded removed, please contact the administrators "
+"through the <a href=\"%(contact)s\">contact form</a> or the community forums linked in the "
+"footer, providing the unique 6-character ID of the configuration to prove it is the one you wish "
+"to delete."
 msgstr ""
 
 msgid "Return to Home"
@@ -734,9 +749,8 @@ msgid "Report this controller through the contact form"
 msgstr ""
 
 msgid ""
-"<strong>Unlisted card</strong>: it will not appear in the public "
-"catalogue. Only people with the link can view it, so keep the URL below "
-"if you want to find it again."
+"<strong>Unlisted card</strong>: it will not appear in the public catalogue. Only people with the "
+"link can view it, so keep the URL below if you want to find it again."
 msgstr ""
 
 msgid "Unsupported Controller(s) Detected:"
@@ -745,8 +759,8 @@ msgstr ""
 #, python-format
 msgid ""
 "These controllers do not have a visual layout yet. Please report them <a "
-"href=\"%(contact)s\">through the contact form</a> (your card reference is"
-" filled in for you) so we can add support for them."
+"href=\"%(contact)s\">through the contact form</a> (your card reference is filled in for you) so "
+"we can add support for them."
 msgstr ""
 
 msgid "Card language"
@@ -755,9 +769,7 @@ msgstr ""
 msgid "Card language:"
 msgstr ""
 
-msgid ""
-"Pick the language you play in: the card uses the words of your in-game "
-"Controls menu."
+msgid "Pick the language you play in: the card uses the words of your in-game Controls menu."
 msgstr ""
 
 #, python-format
@@ -782,8 +794,8 @@ msgid "Tools"
 msgstr ""
 
 msgid ""
-"No reference card could be generated for this file yet, so the sharing "
-"and PDF tools are unavailable. You can still retrieve your file:"
+"No reference card could be generated for this file yet, so the sharing and PDF tools are "
+"unavailable. You can still retrieve your file:"
 msgstr ""
 
 msgid "Download .binds"
@@ -791,9 +803,22 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Something wrong on this card? A missing button, a wrong label, a "
-"controller drawn wrong: <a href=\"%(contact)s\">tell us</a>, your card "
-"reference is filled in for you."
+"Something wrong on this card? A missing button, a wrong label, a controller drawn wrong: <a "
+"href=\"%(contact)s\">tell us</a>, your card reference is filled in for you."
+msgstr ""
+
+#, python-format
+msgid "%(n)s command most players bind is unbound on this card"
+msgid_plural "%(n)s commands most players bind are unbound on this card"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Each one is bound on most of the public cards, but not on this one. Leaving it out may be a "
+"choice; it may also be something you forgot. Only the groups shown on this card are checked."
+msgstr ""
+
+msgid "Share of public cards that bind this command"
 msgstr ""
 
 msgid "Export & Tools"
@@ -833,8 +858,8 @@ msgid "Scan to open on mobile"
 msgstr ""
 
 msgid ""
-"You can replace your existing custom binds file with the downloaded "
-".binds file to use these controls."
+"You can replace your existing custom binds file with the downloaded .binds file to use these "
+"controls."
 msgstr ""
 
 msgid "Copied!"
@@ -873,47 +898,3 @@ msgstr ""
 msgid "New Configurations"
 msgstr ""
 
-msgid "What's new - EDRefCard"
-msgstr ""
-
-msgid "What's new"
-msgstr ""
-
-msgid "New controllers and changes to the site, newest first"
-msgstr ""
-
-msgid "New controllers: %(names)s"
-msgstr ""
-
-msgid "Newer versions now recognised on the existing cards: %(names)s"
-msgstr ""
-
-msgid "Nothing yet."
-msgstr ""
-
-msgid "Your controller is still missing? Tell us on the <a href=\"%(contact)s\">contact form</a>."
-msgstr ""
-
-msgid "First card drawn on a photo of the controller (VIRPIL CDT-AEROMAX R), on beta.edrefcard.info."
-msgstr ""
-
-msgid "edrefcard.info now runs the new version of the site, tested since July on beta.edrefcard.info."
-msgstr ""
-
-msgid "New home page."
-msgstr ""
-
-msgid "Contact form, for a missing controller, a wrong card or anything else."
-msgstr ""
-
-msgid "The site is available in German and French, and a card can be drawn in German or French."
-msgstr ""
-
-msgid "The VKB S-TECS Modern Throttle cards are drawn on a photo of the throttle, virtual-controller mode included."
-msgstr ""
-
-msgid "Every card uses the same symbols, chosen by a vote on the forum: arrows for directions, a ring for a press, turning arrows for encoders, double arrows for axes."
-msgstr ""
-
-msgid "Visual keyboard in German QWERTZ."
-msgstr ""

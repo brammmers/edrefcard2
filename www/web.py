@@ -286,6 +286,26 @@ def _error_html(title, detail=None):
     return message
 
 
+def _missing_commands(xml, display_groups, card_lang='en'):
+    """Popular commands the card leaves unbound, labelled as on the card.
+
+    [(group title, [(command label, percent of public cards), ...]), ...];
+    empty when the shares were never computed (flask command-popularity)."""
+    from scripts import command_popularity
+    from scripts.controlsData import controls
+    try:
+        data = command_popularity.load(current_app.config['CONFIGS_FOLDER'])
+        groups = command_popularity.missing_popular(xml, display_groups, data)
+    except Exception as e:
+        logError(f'missing commands unavailable: {e}\n')
+        return []
+    with card_language.use(card_lang):
+        return [(card_language.group(group),
+                 [(card_language.label(controls[name]), round(share * 100))
+                  for name, share in items])
+                for group, items in groups]
+
+
 def _config_not_found(run_id=None):
     """404 page for an unknown or malformed config id."""
     if run_id is None:
@@ -685,7 +705,8 @@ def generate():
                            refcard_url=refcard_url_dynamic,
                            binds_url=binds_url_dynamic,
                            unsupported_devices=unsupported_devices,
-                           supported_devices=supportedDevices)
+                           supported_devices=supportedDevices,
+                           missing_commands=_missing_commands(xml, display_groups))
 
 @web_bp.route('/stats')
 def stats():
@@ -1007,6 +1028,8 @@ def show_binds(run_id):
                            card_languages=i18n.card_languages(),
                            card_lang_url=i18n.card_lang_url,
                            card_language_names=i18n.NAMES,
+                           missing_commands=_missing_commands(xml, display_groups, card_lang)
+                           if not source_missing else [],
                            image_dir=run_id[:2] if card_lang == 'en' else f'{run_id[:2]}/{card_lang}')
 
 
