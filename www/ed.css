@@ -1214,18 +1214,24 @@ main {
   color: var(--text-secondary);
 }
 
-.missing-commands ul {
+#content .missing-commands ul {
+  display: block;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.missing-commands li {
+/* #content ul li draws every list item as a card: not here */
+#content .missing-commands li {
   display: flex;
   justify-content: space-between;
   gap: var(--spacing-sm);
-  padding: 2px 0;
+  padding: 3px 0;
+  background: none;
+  border-radius: 0;
+  border-left: none;
   border-bottom: 1px solid rgba(255, 140, 0, 0.08);
+  transform: none;
 }
 
 .missing-commands-share {
