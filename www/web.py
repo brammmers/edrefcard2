@@ -223,6 +223,19 @@ def _store_render_cache(config, signature, result):
             os.unlink(temp_name)
 
 
+_IGNORED_DEVICES = ('Mouse::0', 'ArduinoLeonardo::0', 'vJoy::0', 'vJoy::1', '16D00AEA::0')
+
+
+def _unknown_device_keys(devices, handled_dd=()):
+    """Device keys of the bindings that no card draws (legacy or published mapping)."""
+    return [key for key, device in devices.items()
+            if device is None and key not in _IGNORED_DEVICES and key not in handled_dd]
+
+
+def _unknown_controller_warning(run_id):
+    return f'<h1>Unknown controller detected</h1>You have a device that is not supported at this time. Please report it with the link below (your card reference "{run_id}" is filled in for you) and we will attempt to add support for it.'
+
+
 def generate_legacy_images(physical_keys, modifiers, devices, config, public,
                            styling, misconfiguration_warnings, skip_device_keys=()):
     """Render the legacy template-based cards for every supported device
@@ -642,27 +655,25 @@ def generate():
         traceback.print_exc()
         errors.errors = '<h1>Unexpected System Error</h1><p>An unexpected error occurred while processing your request. Please try again later.</p>'
     
-    for device_key, device in devices.items():
-        ignored_devices = ['Mouse::0', 'ArduinoLeonardo::0', 'vJoy::0', 'vJoy::1', '16D00AEA::0']
-        if device is None and device_key not in ignored_devices and device_key not in handled_dd:
-            logError(f'{run_id}: found unsupported device {device_key} '
-                     f'-> scaffold: /admin/mapping-editor?device={device_key.split("::")[0]}&from={run_id}\n')
-            # Feed the admin triage queue (/admin/controllers); ping Discord
-            # only on the FIRST sighting of a device.
-            try:
-                if database.record_unknown_device(device_key.split('::')[0], run_id):
-                    try:
-                        from admin.backup import DiscordNotifier
-                        DiscordNotifier.from_settings().send_notification(
-                            'New unknown controller',
-                            f'Device {device_key.split("::")[0]} seen for the first time '
-                            f'(config "{run_id}"). Triage it on /admin/controllers.')
-                    except Exception:
-                        pass
-            except Exception as e:
-                logError(f'{run_id}: cannot record unknown device sighting: {e}\n')
-            if errors.unhandledDevicesWarnings == '':
-                errors.unhandledDevicesWarnings = f'<h1>Unknown controller detected</h1>You have a device that is not supported at this time. Please report it with the link below (your card reference "{run_id}" is filled in for you) and we will attempt to add support for it.'
+    for device_key in _unknown_device_keys(devices, handled_dd):
+        logError(f'{run_id}: found unsupported device {device_key} '
+                 f'-> scaffold: /admin/mapping-editor?device={device_key.split("::")[0]}&from={run_id}\n')
+        # Feed the admin triage queue (/admin/controllers); ping Discord
+        # only on the FIRST sighting of a device.
+        try:
+            if database.record_unknown_device(device_key.split('::')[0], run_id):
+                try:
+                    from admin.backup import DiscordNotifier
+                    DiscordNotifier.from_settings().send_notification(
+                        'New unknown controller',
+                        f'Device {device_key.split("::")[0]} seen for the first time '
+                        f'(config "{run_id}"). Triage it on /admin/controllers.')
+                except Exception:
+                    pass
+        except Exception as e:
+            logError(f'{run_id}: cannot record unknown device sighting: {e}\n')
+        if errors.unhandledDevicesWarnings == '':
+            errors.unhandledDevicesWarnings = _unknown_controller_warning(run_id)
     
     if len(created_images) == 0 and len(data_driven_images) == 0 and not errors.misconfigurationWarnings and not errors.unhandledDevicesWarnings and not errors.errors:
         errors.errors = '<h1>The file supplied does not have any bindings for a supported controller or keyboard.</h1>'
@@ -935,6 +946,9 @@ def show_binds(run_id):
                 created_images, unsupported_devices = generate_legacy_images(
                     physical_keys, modifiers, devices, images, True, styling,
                     errors.misconfigurationWarnings, handled_dd)
+                # Same notice as on upload (the sighting itself was recorded then)
+                if _unknown_device_keys(devices, handled_dd) and not errors.unhandledDevicesWarnings:
+                    errors.unhandledDevicesWarnings = _unknown_controller_warning(run_id)
 
                 if devices.get('Keyboard::0') is not None:
                     keyboard_display = db_config.get('keyboard_display', 'text') if db_config else 'text'

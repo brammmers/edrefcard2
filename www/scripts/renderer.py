@@ -444,9 +444,14 @@ def _writeCenteredWrapableText(context, sourceImg, x, y, w, h, text):
 def _drawFaceBands(context, sourceImg, faceBands, faceX, faceWidth, faceTop, faceBottom):
     """Draw one horizontal colored band per binding on the key face."""
     bandTop = faceTop
-    bandHeight = int((faceBottom - faceTop) / len(faceBands))
-    bandWidth = 30
+    # Wand refuses a rectangle of zero or negative size: a narrow key holding
+    # many bindings, or a binding with several modifiers (one strip each),
+    # used to break the whole card (width must be positive, not -15).
+    bandHeight = max(int((faceBottom - faceTop) / len(faceBands)), 3)
     for bandIndex, controlSet in faceBands.items():
+        # modifier strips share the key face, leaving room for the label
+        strips = len(controlSet['StripColors'])
+        bandWidth = min(30, max((faceWidth - 20) // strips, 1)) if strips else 30
         context.stroke_color = Color('DarkGrey')
         context.stroke_width = 1
         bandInset = 0
@@ -463,7 +468,7 @@ def _drawFaceBands(context, sourceImg, faceBands, faceX, faceWidth, faceTop, fac
 
         context.fill_color = controlSet['Color']
         context.rectangle(int(faceX + bandInset), top=bandTop,
-                          width=faceWidth - bandInset, height=bandHeight - 2, radius=5)
+                          width=max(faceWidth - bandInset, 1), height=bandHeight - 2, radius=5)
         # Text should be drawn solid, without the border stroke from the rectangle
         context.stroke_color = Color('transparent')
         context.fill_color = _contrastColor(controlSet['Color'])

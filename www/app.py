@@ -169,6 +169,7 @@ app.cli.add_command(command_popularity_command)
 # The scheduler runs automatic nightly backups ONLY when:
 # 1. APP_ENV=production
 # 2. auto_backup_enabled=True in backup settings (Admin UI), read every hour
+# It also computes the command popularity again once a day (card pages).
 
 def init_backup_scheduler():
     """Initialize the backup scheduler for automatic nightly backups."""
@@ -218,8 +219,22 @@ def init_backup_scheduler():
             misfire_grace_time=1800,
             coalesce=True
         )
+        # Share of public cards binding each command (unbound commands block
+        # of the card pages): computed again once the file is a day old, and
+        # within ten minutes of a start when the file is missing.
+        from functools import partial
+        from scripts.command_popularity import refresh_if_stale
+        scheduler.add_job(
+            partial(refresh_if_stale, app.config['CONFIGS_FOLDER']),
+            CronTrigger(minute=10),
+            id='command_popularity',
+            replace_existing=True,
+            misfire_grace_time=1800,
+            coalesce=True
+        )
         scheduler.start()
-        print("Backup scheduler ENABLED - hourly check of the backup settings (UTC)")
+        print("Backup scheduler ENABLED - hourly check of the backup settings (UTC), "
+              "daily command popularity")
 
     except Exception as e:
         print(f"Warning: Could not initialize backup scheduler: {e}")
