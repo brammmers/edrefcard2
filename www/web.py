@@ -22,6 +22,7 @@ from scripts import database
 import i18n
 from i18n import _
 from scripts import card_language
+from scripts import render_errors
 
 
 
@@ -651,6 +652,7 @@ def generate():
         errors.errors = f'<h1>System Error</h1><p>{escape(str(e))}</p>'
     except Exception as e:
         logError(f'Unexpected error in generation for {run_id}: {e}\n')
+        render_errors.record(run_id, e)
         import traceback
         traceback.print_exc()
         errors.errors = '<h1>Unexpected System Error</h1><p>An unexpected error occurred while processing your request. Please try again later.</p>'
@@ -997,9 +999,13 @@ def show_binds(run_id):
         errors.errors = f'<h1>System Error</h1><p>{escape(str(e))}</p>'
     except Exception as e:
         logError(f'Unexpected error in generation for {run_id}: {e}\n')
+        render_errors.record(run_id, e)
         # import traceback
         # traceback.print_exc()
         errors.errors = '<h1>Unexpected System Error</h1><p>An unexpected error occurred while processing your request. Please try again later.</p>'
+
+    if rendered and not errors.errors:
+        render_errors.clear(run_id)
 
     # Only a complete, error-free render is worth remembering
     if rendered and signature and not errors.errors:

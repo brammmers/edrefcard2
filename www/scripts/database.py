@@ -131,6 +131,17 @@ def init_db(db_path):
                 created_by TEXT
             );
 
+            -- Cards that failed to draw (daily Discord digest, scripts/render_errors.py)
+            CREATE TABLE IF NOT EXISTS card_render_errors (
+                run_id TEXT NOT NULL,
+                error TEXT NOT NULL,
+                occurrences INTEGER NOT NULL DEFAULT 1,
+                first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                notified_at TIMESTAMP,
+                PRIMARY KEY (run_id, error)
+            );
+
             -- Create indexes
             CREATE INDEX IF NOT EXISTS idx_config_created ON configurations(created_at);
             CREATE INDEX IF NOT EXISTS idx_config_public ON configurations(is_public);
@@ -940,6 +951,40 @@ def record_unknown_device(device_id, run_id):
                 last_seen = CURRENT_TIMESTAMP
         """, (device_id, run_id))
         return known is None
+
+
+def record_card_render_error(run_id, error):
+    """Remember that a card failed to draw (one row per card and error)."""
+    with get_db() as conn:
+        conn.execute("""
+            INSERT INTO card_render_errors (run_id, error) VALUES (?, ?)
+            ON CONFLICT(run_id, error) DO UPDATE SET
+                occurrences = occurrences + 1,
+                last_seen = CURRENT_TIMESTAMP
+        """, (run_id, error[:500]))
+
+
+def clear_card_render_errors(run_id):
+    """The card drew without error: forget its past failures."""
+    with get_db() as conn:
+        conn.execute("DELETE FROM card_render_errors WHERE run_id = ?", (run_id,))
+
+
+def list_unnotified_card_render_errors():
+    with get_db() as conn:
+        rows = conn.execute("""
+            SELECT * FROM card_render_errors WHERE notified_at IS NULL
+            ORDER BY first_seen
+        """).fetchall()
+        return [dict(row) for row in rows]
+
+
+def mark_card_render_errors_notified(rows):
+    with get_db() as conn:
+        conn.executemany(
+            "UPDATE card_render_errors SET notified_at = CURRENT_TIMESTAMP "
+            "WHERE run_id = ? AND error = ?",
+            [(row['run_id'], row['error']) for row in rows])
 
 
 def list_unknown_devices():
