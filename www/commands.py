@@ -478,16 +478,12 @@ def command_popularity_command():
     Writes configs/command_popularity.json, read by the card pages to list
     the commands most players bind and a card leaves unbound."""
     from flask import current_app
-    from scripts import command_popularity, database
+    from scripts import command_popularity
 
     configs_dir = current_app.config['CONFIGS_FOLDER']
-    with database.get_db() as conn:
-        ids = [row[0] for row in conn.execute(
-            'SELECT id FROM configurations WHERE is_public = 1')]
     started = time.time()
-    paths = (configs_dir / run_id[:2] / f'{run_id}.binds' for run_id in ids)
-    data = command_popularity.compute(paths)
-    path = command_popularity.write(data, configs_dir)
+    data = command_popularity.refresh(configs_dir)
+    path = configs_dir / command_popularity.FILENAME
     popular = sum(1 for share in data['shares'].values()
                   if share >= command_popularity.THRESHOLD)
     click.echo(f"{data['cards']} public cards read in {time.time() - started:.1f} s; "

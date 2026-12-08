@@ -1,9 +1,14 @@
 """Popular commands a card leaves unbound (scripts/command_popularity.py)."""
+import os
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import command_popularity as cp
+from scripts import database
 
 
 def binds(*bound, unbound=()):
@@ -81,6 +86,52 @@ class MissingPopularTests(unittest.TestCase):
         self.assertEqual(cp.missing_popular(binds('PrimaryFire'), self.GROUPS, data), [])
         self.assertEqual(cp.missing_popular(binds('PrimaryFire'), self.GROUPS, None), [])
         self.assertEqual(cp.missing_popular('<Root/>', self.GROUPS, shares(UseBoostJuice=0.99)), [])
+
+
+class RefreshTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='edrefcard-popularity-tests-')
+        self.addCleanup(self.temp.cleanup)
+        self.addCleanup(setattr, database, 'DB_PATH', database.DB_PATH)
+        self.configs = Path(self.temp.name)
+        # The backup module imports the web app; stub only its unrelated table setup.
+        backup = types.ModuleType('admin.backup')
+        backup.init_backup_tables = lambda conn: None
+        with patch.dict(sys.modules, {'admin.backup': backup}):
+            database.init_db(self.configs / 'test.db')
+
+    def card(self, card_id, xml, public=True):
+        database.create_configuration(card_id, is_public=public)
+        (self.configs / card_id[:2]).mkdir(exist_ok=True)
+        (self.configs / card_id[:2] / f'{card_id}.binds').write_text(xml, 'utf-8')
+
+    def test_refresh_reads_the_public_cards_only(self):
+        self.card('pub1', binds('UseBoostJuice'))
+        self.card('pub2', binds('UseBoostJuice', 'LandingGearToggle'))
+        self.card('priv', binds('LandingGearToggle'), public=False)
+        data = cp.refresh(self.configs)
+        self.assertEqual(data['cards'], 2)
+        self.assertEqual(data['shares']['LandingGearToggle'], 0.5)
+        self.assertEqual(cp.load(self.configs)['cards'], 2)
+
+    def test_refresh_if_stale_computes_a_missing_or_old_file_only(self):
+        self.card('pub1', binds('UseBoostJuice'))
+        self.assertTrue(cp.refresh_if_stale(self.configs))  # no file yet
+        path = self.configs / cp.FILENAME
+        now = path.stat().st_mtime
+        self.assertFalse(cp.refresh_if_stale(self.configs, now=now + cp.MAX_AGE - 60))
+        self.assertTrue(cp.refresh_if_stale(self.configs, now=now + cp.MAX_AGE + 60))
+
+    def test_a_failed_refresh_keeps_the_previous_file(self):
+        self.card('pub1', binds('UseBoostJuice'))
+        cp.refresh(self.configs)
+        path = self.configs / cp.FILENAME
+        before = path.read_text('utf-8')
+        old = path.stat().st_mtime - cp.MAX_AGE - 60
+        os.utime(path, (old, old))
+        with patch.object(cp, 'compute', side_effect=RuntimeError('disk')),                 self.assertLogs(cp.logger, 'ERROR'):
+            self.assertFalse(cp.refresh_if_stale(self.configs))
+        self.assertEqual(path.read_text('utf-8'), before)
 
 
 if __name__ == '__main__':
