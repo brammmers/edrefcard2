@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 14:15+0100\n"
+"POT-Creation-Date: 2026-12-11 18:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -192,6 +192,12 @@ msgstr ""
 
 msgid "Visual keyboard in German QWERTZ."
 msgstr "Clavier dessiné en QWERTZ allemand."
+
+msgid "Each card lists the commands most players bind that it leaves unbound."
+msgstr "Chaque carte liste les commandes que la plupart des joueurs assignent et qu’elle laisse sans assignation."
+
+msgid "Cards show the Manifest Scan Neutraliser of the Law and Disorder update, and the on-foot Ping."
+msgstr "Les cartes affichent le neutraliseur de scan de manifeste de la mise à jour Law and Disorder, et le Ping à pied."
 
 msgid "Language"
 msgstr "Langue"
@@ -942,7 +948,9 @@ msgstr[1] "%(n)s commandes que la plupart des joueurs assignent ne sont pas assi
 msgid ""
 "Each one is bound on most of the public cards, but not on this one. Leaving it out may be a "
 "choice; it may also be something you forgot. Only the groups shown on this card are checked."
-msgstr "Chacune est assignée sur la plupart des cartes publiques, mais pas sur celle-ci. C’est peut-être un choix, ou peut-être un oubli. Seuls les groupes affichés sur cette carte sont vérifiés."
+msgstr ""
+"Chacune est assignée sur la plupart des cartes publiques, mais pas sur celle-ci. C’est peut-être "
+"un choix, ou peut-être un oubli. Seuls les groupes affichés sur cette carte sont vérifiés."
 
 msgid "Share of public cards that bind this command"
 msgstr "Part des cartes publiques qui assignent cette commande"

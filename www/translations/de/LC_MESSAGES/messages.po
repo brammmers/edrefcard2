@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 14:15+0100\n"
+"POT-Creation-Date: 2026-12-11 18:50+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -190,6 +190,12 @@ msgstr ""
 
 msgid "Visual keyboard in German QWERTZ."
 msgstr "Grafische Tastatur im deutschen QWERTZ-Layout."
+
+msgid "Each card lists the commands most players bind that it leaves unbound."
+msgstr "Jede Karte zeigt die Befehle, die die meisten Spieler belegen und die auf ihr unbelegt sind."
+
+msgid "Cards show the Manifest Scan Neutraliser of the Law and Disorder update, and the on-foot Ping."
+msgstr "Die Karten zeigen den Manifest-Scan-Neutralisator aus dem Update Law and Disorder und den Ping zu Fuß."
 
 msgid "Language"
 msgstr "Sprache"
@@ -929,7 +935,9 @@ msgstr[1] "%(n)s Befehle, die die meisten Spieler belegen, sind auf dieser Karte
 msgid ""
 "Each one is bound on most of the public cards, but not on this one. Leaving it out may be a "
 "choice; it may also be something you forgot. Only the groups shown on this card are checked."
-msgstr "Jeder davon ist auf den meisten öffentlichen Karten belegt, aber nicht auf dieser. Das kann Absicht sein oder ein Versehen. Geprüft werden nur die Gruppen, die diese Karte zeigt."
+msgstr ""
+"Jeder davon ist auf den meisten öffentlichen Karten belegt, aber nicht auf dieser. Das kann "
+"Absicht sein oder ein Versehen. Geprüft werden nur die Gruppen, die diese Karte zeigt."
 
 msgid "Share of public cards that bind this command"
 msgstr "Anteil der öffentlichen Karten, die diesen Befehl belegen"
