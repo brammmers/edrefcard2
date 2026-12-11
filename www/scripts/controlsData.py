@@ -191,6 +191,8 @@ controls = {
     'UseShieldCell': {'Group': 'Ship', 'Category': 'Combat', 'Order': 117, 'Name': 'SCB', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
     'ChargeECM': {'Group': 'Ship', 'Category': 'Combat', 'Order': 118, 'Name': 'ECM', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
     'TriggerFieldNeutraliser': {'Group': 'Ship', 'Category': 'Combat', 'Order': 119, 'Name': 'Field Neutraliser', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
+    # Manifest Scan Neutraliser, Copperhead module (Law and Disorder, 4.5.0.0, 2026-12-09)
+    'TriggerScanNeutraliser': {'Group': 'Ship', 'Category': 'Combat', 'Order': 120, 'Name': 'Scan Neutraliser', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
 
     # Managing power
     'ResetPowerDistribution': {'Group': 'Ship', 'Category': 'Combat', 'Order': 201, 'Name': 'RST', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
@@ -447,6 +449,7 @@ controls = {
     'HumanoidToggleFlashlightButton': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 126, 'Name': 'Flashlight', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
     'HumanoidToggleJumpAssistModuleButton': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 127, 'Name': 'Jump Assist', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
     'HumanoidToggleMissionHelpPanelButton': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 128, 'Name': 'Mission Help', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
+    'HumanoidPing': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 133, 'Name': 'Ping', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
     'HumanoidToggleNightVisionButton': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 129, 'Name': 'Night Vision', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': ['NightVisionToggle']},
     'HumanoidToggleShieldBoosterModuleButton': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 130, 'Name': 'Shield Boost', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
     'HumanoidToggleShieldsButton': {'Group': 'OnFoot', 'Category': 'Combat', 'Order': 131, 'Name': 'Shields', 'Type': 'Digital', 'HasAnalogue': False, 'HideIfSameAs': []},
