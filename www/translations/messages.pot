@@ -149,6 +149,12 @@ msgstr ""
 msgid "Visual keyboard in German QWERTZ."
 msgstr ""
 
+msgid "Each card lists the commands most players bind that it leaves unbound."
+msgstr ""
+
+msgid "Cards show the Manifest Scan Neutraliser of the Law and Disorder update, and the on-foot Ping."
+msgstr ""
+
 msgid "Language"
 msgstr ""
 

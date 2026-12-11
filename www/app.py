@@ -169,7 +169,8 @@ app.cli.add_command(command_popularity_command)
 # The scheduler runs automatic nightly backups ONLY when:
 # 1. APP_ENV=production
 # 2. auto_backup_enabled=True in backup settings (Admin UI), read every hour
-# It also computes the command popularity again once a day (card pages).
+# It also computes the command popularity again once a day (card pages) and
+# sends the daily Discord digest of the cards that failed to draw.
 
 def init_backup_scheduler():
     """Initialize the backup scheduler for automatic nightly backups."""
@@ -232,9 +233,20 @@ def init_backup_scheduler():
             misfire_grace_time=1800,
             coalesce=True
         )
+        # Cards that failed to draw: one Discord digest a day at most, only
+        # when new failures appeared (scripts/render_errors.py).
+        from scripts.render_errors import send_daily_digest
+        scheduler.add_job(
+            send_daily_digest,
+            CronTrigger(minute=20),
+            id='card_error_digest',
+            replace_existing=True,
+            misfire_grace_time=1800,
+            coalesce=True
+        )
         scheduler.start()
         print("Backup scheduler ENABLED - hourly check of the backup settings (UTC), "
-              "daily command popularity")
+              "daily command popularity, daily card error digest")
 
     except Exception as e:
         print(f"Warning: Could not initialize backup scheduler: {e}")
