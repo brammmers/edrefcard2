@@ -1068,6 +1068,24 @@ def attach_legacy_device_alias(device_id, legacy_key, actor):
             'VALUES (?, ?, ?)', (device_id, legacy_key, actor))
 
 
+def detach_legacy_device_alias(device_id, legacy_key, actor):
+    """Remove a reviewed alias, for instance once a photo card of its own replaces it.
+
+    The caller names the legacy key it expects, so a wrong ID never removes another
+    alias. Workers that already loaded the alias keep it in memory until they restart;
+    a published mapping for the same ID is drawn first anyway."""
+    with get_db() as conn:
+        existing = conn.execute(
+            'SELECT * FROM legacy_device_aliases WHERE device_id = ?',
+            (device_id,)).fetchone()
+        if existing is None:
+            raise ValueError(f'{device_id} has no alias.')
+        if existing['legacy_key'] != legacy_key:
+            raise ValueError(f'{device_id} is attached to {existing["legacy_key"]}, not {legacy_key}.')
+        conn.execute('DELETE FROM legacy_device_aliases WHERE device_id = ?', (device_id,))
+    log_mapping_action('detach-alias', actor, None, device_id, legacy_key)
+
+
 def count_configs_for_device_ids(device_ids):
     """Count distinct configurations using any of these hardware IDs.
 

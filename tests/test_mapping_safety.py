@@ -93,6 +93,15 @@ class MappingSafetyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             db.attach_legacy_device_alias('07382221', 'SaitekX52', 'mapper')
 
+    def test_legacy_alias_detach_checks_the_key(self):
+        db.attach_legacy_device_alias('07382221', 'SaitekX56', 'mapper')
+        with self.assertRaises(ValueError):
+            db.detach_legacy_device_alias('07382221', 'SaitekX52', 'mapper')
+        db.detach_legacy_device_alias('07382221', 'SaitekX56', 'mapper')
+        self.assertEqual(db.list_legacy_device_aliases(), [])
+        with self.assertRaises(ValueError):
+            db.detach_legacy_device_alias('07382221', 'SaitekX56', 'mapper')
+
     def test_pdf_requires_owner_verification_before_publication(self):
         mapping = document()
         mapping['input_verification_required'] = True
