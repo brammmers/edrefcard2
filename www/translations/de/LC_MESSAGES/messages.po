@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:18+0100\n"
+"POT-Creation-Date: 2026-12-13 12:22+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -1174,6 +1174,12 @@ msgstr "Belegung der Karte <a href=\"%(link)s\">%(card)s</a>."
 
 msgid "Your bindings file"
 msgstr "Deine Belegungsdatei"
+
+msgid "Choose a .binds file"
+msgstr ".binds-Datei auswählen"
+
+msgid "or drop it here"
+msgstr "oder hier ablegen"
 
 #, python-format
 msgid ""

@@ -1045,6 +1045,12 @@ msgstr ""
 msgid "Your bindings file"
 msgstr ""
 
+msgid "Choose a .binds file"
+msgstr ""
+
+msgid "or drop it here"
+msgstr ""
+
 #, python-format
 msgid ""
 "It is in <code>%(folder)s</code>, usually <code>Custom.4.2.binds</code>. Nothing is stored: the "

@@ -1255,6 +1255,36 @@ main {
   overflow-wrap: anywhere;
 }
 
+.transpose-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.transpose-file.is-over {
+  border-color: var(--ed-orange);
+}
+
+.transpose-file-name {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Hidden but still focusable, so the browser can flag a missing file. */
+.transpose-page input.transpose-file-input {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .transpose-steps {
   margin: var(--spacing-md) 0;
   padding-left: var(--spacing-lg);
