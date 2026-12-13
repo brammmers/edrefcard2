@@ -74,6 +74,8 @@
   <input type="text" id="title" placeholder="Title (e.g. VIRPIL AEROMAX R)">
   <label style="font-size:.78rem;white-space:nowrap" title="Print the title on the card. Untick when the artwork already carries the controller name. The title and the card URL can be dragged on the photo."><input type="checkbox" id="showtitle" checked> show title</label>
   <input type="text" id="deviceid" placeholder="Device ID (e.g. 231D0F0F)">
+  <input type="text" id="layoutname" placeholder="Layout name" style="width:180px"
+         title="Only for a controller drawn in several layouts (same hardware ID, other modules or numbering): the name players pick on the card, e.g. 'MB1 mini-stick'. Leave empty otherwise.">
   <button id="btnaddbox" class="ghost">+ Box</button>
   <select id="stamp" title="Burst mode: pick a stamp then click each physical control on the photo (1 click = 1 anchored box)">
     <option value="">Stamp: off</option>
@@ -348,6 +350,7 @@ function loadExisting(){
     $("#title").value = state.title||EXISTING.device_name||"";
     $("#imgname").value = state.image||"";
     $("#deviceid").value = EXISTING.device_id||"";
+    $("#layoutname").value = state.layout_name||"";
     $('#deviceid').readOnly = Boolean(mappingId);
     syncStampCounters();
     if(state.image){ loadImage(state.image); }
@@ -794,7 +797,10 @@ function bindPanel(){
 function mapping(){
   const did=$("#deviceid").value.trim();
   const ids=[...new Set([did,...(state.device_ids||[])].filter(Boolean).map(id=>id.trim().toUpperCase()))];
-  return {...state,title:$("#title").value, image:state.image, device_ids:ids,
+  const layoutName=$("#layoutname").value.trim();
+  const extra=layoutName?{layout_name:layoutName}:{};
+  const base={...state}; delete base.layout_name;
+  return {...base,...extra,title:$("#title").value, image:state.image, device_ids:ids,
           styling:state.styling||'Group', width:state.width, height:state.height, boxes:state.boxes};
 }
 
@@ -918,6 +924,7 @@ bindAsync('#jsonfile',async()=>{
   state=Object.assign({title:'',image:null,width:0,height:0,boxes:[]}, m);
   if(mappingId) state.device_ids=[...new Set([...knownIds,...(state.device_ids||[])])];
   $("#title").value=m.title||'';
+  $("#layoutname").value=m.layout_name||'';
   if(Array.isArray(m.device_ids)&&m.device_ids[0]&&!$("#deviceid").value) $("#deviceid").value=m.device_ids[0];
   $("#imgname").value=m.image||'';
   clearSel(); syncStampCounters();
@@ -1095,7 +1102,7 @@ async function runChecks(){
 // ---- preview picker: recent uploads that really use this controller ----
 let referencesFor=null;
 async function loadReferences(){
-  const ids=mapping().device_ids, key=ids.join(','), picker=$('#previewpicker');
+  const ids=state.variant_of?[state.variant_of]:mapping().device_ids, key=ids.join(','), picker=$('#previewpicker');
   if(key===referencesFor) return;
   referencesFor=key;
   if(!ids.length){ picker.hidden=true; return; }

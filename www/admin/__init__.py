@@ -1177,6 +1177,8 @@ def controllers_duplicate():
     mapping_id = request.form.get('mapping_id')
     new_device_id = (request.form.get('new_device_id') or '').strip().upper()
     row = database.get_controller_mapping(mapping_id) if mapping_id else None
+    if row and request.form.get('layout'):
+        return _add_layout_variant(row)
     if not row or not new_device_id:
         flash('Source mapping and new device ID required.', 'error')
         return redirect(url_for('admin.controllers'))
@@ -1224,6 +1226,34 @@ def controllers_duplicate():
     database.dismiss_unknown_device(new_device_id)
     flash(f'Mapping duplicated (id {mid}). Open it to adjust.', 'success')
     return redirect(url_for('admin.mapping_editor', device=new_device_id))
+
+
+def _add_layout_variant(row):
+    """Another layout of the same controller (same hardware ID, other modules or
+    numbering), started as a draft copy of this one. Stored under its own key
+    '<ID>~<n>' with 'variant_of': <ID>; the card renderer picks the layout that
+    fits each card (mapping_runtime.choose_layout)."""
+    import json
+    m = json.loads(row['mapping_json'])
+    real_id = (m.get('variant_of') or row['device_id']).upper()
+    taken = {r['device_id'].upper() for r in database.get_all_controller_mappings()}
+    n = 2
+    while f'{real_id}~{n}' in taken:
+        n += 1
+    key = f'{real_id}~{n}'
+    m['variant_of'] = real_id
+    m['device_ids'] = [key]
+    m['layout_name'] = (request.form.get('layout_name') or '').strip()[:60] or f'Layout {n}'
+    user_name, _ = current_user()
+    mid = database.create_controller_mapping(
+        key, row['device_name'], row['template_name'], row['image_filename'],
+        row['image_width'], row['image_height'], json.dumps(m),
+        status='draft', updated_by=user_name)
+    database.log_mapping_action('duplicate', user_name, mid, key,
+                                f'other layout of "{row["device_name"]}" ({real_id})')
+    flash(f'Layout "{m["layout_name"]}" added as a draft (id {mid}). Name the first layout too, '
+          'in its editor, so players can tell them apart.', 'success')
+    return redirect(url_for('admin.mapping_editor', device=key))
 
 
 @admin_bp.route('/controllers/delete', methods=['POST'])
@@ -1518,6 +1548,8 @@ def mapping_editor_preview():
     mapping = data.get('mapping')
     physical_keys, modifiers, coverage = None, None, None
     device_ids = mapping.get('device_ids', []) if isinstance(mapping, dict) else []
+    if isinstance(mapping, dict) and mapping.get('variant_of'):
+        device_ids = [str(mapping['variant_of'])]  # another layout: the real hardware ID
     device_index = 0
     try:
         validate_mapping(mapping)

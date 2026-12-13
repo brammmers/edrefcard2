@@ -904,13 +904,29 @@ def set_controller_publication(mapping_id, state, base_updated_at, actor):
                          'WHERE id = ?', (state, now, actor, mapping_id))
 
 
-def get_published_controller_mappings():
-    """Public consumers must never read editable draft documents."""
+def is_layout_variant(row):
+    """A second layout of a controller already on the site (same hardware ID,
+    other modules or numbering): its document names the ID in 'variant_of'."""
+    try:
+        return bool(json.loads(row.get('mapping_json') or '{}').get('variant_of'))
+    except ValueError:
+        return False
+
+
+def get_published_controller_mappings(variants=False):
+    """Public consumers must never read editable draft documents.
+
+    Layout variants are left out unless asked for: they are another drawing of
+    a controller listed once (home page, /devices, What's new, names); only the
+    card renderer needs them."""
     result = []
     for row in get_all_controller_mappings():
         if row.get('status') != 'published' or not row.get('published_snapshot'):
             continue
-        result.append({**row, **json.loads(row['published_snapshot'])})
+        published = {**row, **json.loads(row['published_snapshot'])}
+        if not variants and is_layout_variant(published):
+            continue
+        result.append(published)
     return result
 
 

@@ -884,6 +884,18 @@ msgstr ""
 msgid "Pick the language you play in: the card uses the words of your in-game Controls menu."
 msgstr ""
 
+msgid "Controller layout"
+msgstr ""
+
+#, python-format
+msgid "%(controller)s comes in several layouts:"
+msgstr ""
+
+msgid ""
+"The card shows the layout that fits these bindings best. If its buttons do not match your "
+"controller, pick the other one."
+msgstr ""
+
 #, python-format
 msgid "%(device)s reference card"
 msgstr ""
