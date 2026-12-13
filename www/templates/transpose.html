@@ -41,6 +41,7 @@
         <script type="application/json" id="transpose-file">{{ result.file|tojson }}</script>
 
         {% macro table(items, show_share) %}
+        <div class="transpose-table-wrap">
         <table class="transpose-table">
             <thead><tr>
                 <th>{{ _('Command') }}</th><th>{{ _('Old controller') }}</th><th>{{ _('New controller') }}</th>
@@ -59,6 +60,7 @@
             {% endfor %}
             </tbody>
         </table>
+        </div>
         {% endmacro %}
 
         {% if g.moved %}

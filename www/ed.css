@@ -1275,6 +1275,10 @@ main {
   padding: var(--spacing-sm) 0;
 }
 
+.transpose-table-wrap {
+  overflow-x: auto;
+}
+
 .transpose-table th,
 .transpose-table td {
   padding: var(--spacing-sm) var(--spacing-md);
@@ -1294,5 +1298,10 @@ main {
   .transpose-table td {
     padding: var(--spacing-xs) var(--spacing-sm);
     font-size: 0.85rem;
+  }
+
+  .transpose-table th {
+    letter-spacing: 0;
+    font-size: 0.7rem;
   }
 }
