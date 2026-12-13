@@ -84,7 +84,8 @@ class IndexTests(unittest.TestCase):
         cards = (('aaa001', 'x56 explorer', X56_EXPLORER, 1),
                  ('aaa002', 'hosas', HOSAS_PEDALS, 1),
                  ('aaa003', 'kbm', KEYBOARD, 1),
-                 ('aaa004', 'private x56', X56_EXPLORER, 0))
+                 ('aaa004', 'private x56', X56_EXPLORER, 0),
+                 ('aaa005', 'x56 explorer', X56_EXPLORER, 1))  # the same card uploaded again
         for run_id, description, xml, public in cards:
             path = self.configs / run_id[:2] / f'{run_id}.binds'
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +100,7 @@ class IndexTests(unittest.TestCase):
         return cs.build(self.configs, embedder=embedder, names=NAMES)
 
     def test_public_cards_only_and_vectors_reused(self):
-        self.assertEqual(self.build(), {'cards': 3, 'embedded': 3, 'error': None})
+        self.assertEqual(self.build(), {'cards': 4, 'embedded': 3, 'error': None})
         calls = []
         self.assertEqual(self.build(lambda t: calls.append(t) or fake_embedder(t))['embedded'], 0)
         self.assertEqual(calls, [])
@@ -108,7 +109,9 @@ class IndexTests(unittest.TestCase):
         self.build()
         found = cs.search(self.configs, 'X56 for exploration', embedder=fake_embedder)
         self.assertTrue(found['dense'])
-        self.assertEqual([r['id'] for r in found['results']], ['aaa001'])  # x56 is a hard filter
+        # x56 is a hard filter, and the copy uploaded again shows once
+        self.assertEqual(len(found['results']), 1)
+        self.assertIn(found['results'][0]['id'], ('aaa001', 'aaa005'))
         self.assertIn('Scanners', found['results'][0]['reasons'])
         found = cs.search(self.configs, 'two sticks and rudder pedals', embedder=fake_embedder)
         self.assertEqual(found['results'][0]['id'], 'aaa002')

@@ -343,7 +343,7 @@ def load(configs_dir):
     conn = _connect(path)
     try:
         cards = [dict(r) for r in conn.execute(
-            'SELECT c.id, c.description, c.controllers, c.profile, c.views, v.vec FROM cards c '
+            'SELECT c.id, c.description, c.controllers, c.profile, c.views, c.text_hash, v.vec FROM cards c '
             'LEFT JOIN vectors v ON v.text_hash = c.text_hash AND v.model = ?', (MODEL,))]
     finally:
         conn.close()
@@ -445,8 +445,9 @@ def facets(query):
 
 
 def _controller_match(names, token):
-    text = _fold(' | '.join(names))
-    return any(part in text for part in token.split('|'))
+    # 'S-TECS' and 'STECS', 'SOL-R' and 'SOLR' are the same controller
+    text = _fold(' | '.join(names)).replace('-', '')
+    return any(part.replace('-', '') in text for part in token.split('|'))
 
 
 def _facet_score(card, plan):
@@ -562,9 +563,17 @@ def search(configs_dir, query, limit=60, embedder=embed):
         # facets first, then the fused rank, then a light popularity nudge
         results.append((share, score + bonus + 0.0005 * np.log1p(card['views']), cid, reasons))
     results.sort(key=lambda r: (-r[0], -r[1]))
+    # the same card uploaded again (same description, controllers and coverage) shows once
+    seen, unique = set(), []
+    for item in results:
+        text_hash = data['cards'][item[2]].get('text_hash')
+        if text_hash in seen:
+            continue
+        seen.add(text_hash)
+        unique.append(item)
     return {
         'results': [{'id': cid, 'reasons': reasons, 'controllers': data['cards'][cid]['profile']['controllers']}
-                    for _, _, cid, reasons in results[:limit]],
+                    for _, _, cid, reasons in unique[:limit]],
         'facets': plan,
         'dense': dense,
     }
