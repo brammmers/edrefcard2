@@ -127,6 +127,8 @@ app.register_blueprint(web_bp)
 # Register Contact blueprint (/contact)
 from contact import contact_bp  # noqa: E402
 app.register_blueprint(contact_bp)
+from transpose_page import transpose_bp  # noqa: E402
+app.register_blueprint(transpose_bp)
 
 
 # Initialize Limiter

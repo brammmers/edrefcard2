@@ -1244,3 +1244,55 @@ main {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* ===== Move bindings to a new controller (/transpose) ===== */
+.transpose-page {
+  max-width: 860px;
+}
+
+.transpose-page code {
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.transpose-steps {
+  margin: var(--spacing-md) 0;
+  padding-left: var(--spacing-lg);
+}
+
+.transpose-steps li + li {
+  margin-top: var(--spacing-xs);
+}
+
+.transpose-group {
+  margin-top: var(--spacing-lg);
+}
+
+.transpose-group summary {
+  cursor: pointer;
+  color: var(--ed-orange);
+  font-weight: 600;
+  padding: var(--spacing-sm) 0;
+}
+
+.transpose-table th,
+.transpose-table td {
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.transpose-table td .text-muted {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.transpose-table td:last-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .transpose-table th,
+  .transpose-table td {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.85rem;
+  }
+}

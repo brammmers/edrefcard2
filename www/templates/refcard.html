@@ -187,6 +187,7 @@
                     <a href="{{ binds_url }}" class="btn-secondary" download>
                         💾 {{ _('Download .binds') }}
                     </a>
+                    <a href="{{ url_for('transpose.transpose', **{'from': run_id}) }}" class="btn-secondary">{{ _('New controller? Move these bindings') }}</a>
                     <div class="dropdown">
                         <button class="btn-secondary">📄 {{ _('Download PDF') }} ▼</button>
                         <div class="dropdown-content">

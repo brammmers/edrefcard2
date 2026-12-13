@@ -72,6 +72,57 @@ msgid ""
 "available."
 msgstr ""
 
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
+
+#, python-format
+msgid "%(axis)s axis"
+msgstr ""
+
+msgid "up"
+msgstr ""
+
+msgid "down"
+msgstr ""
+
+msgid "left"
+msgstr ""
+
+msgid "right"
+msgstr ""
+
+#, python-format
+msgid "Hat %(n)s %(direction)s"
+msgstr ""
+
+msgid "Choose your .binds file."
+msgstr ""
+
+msgid "Only .binds files are allowed"
+msgstr ""
+
+msgid "File too large. Maximum size is 500KB"
+msgstr ""
+
+msgid "Invalid file encoding. UTF-8 required"
+msgstr ""
+
+msgid "This is not an Elite Dangerous bindings file."
+msgstr ""
+
+msgid "Choose the controller you are leaving: it must be one of the file."
+msgstr ""
+
+msgid "Choose your new controller in the list."
+msgstr ""
+
+msgid "This file already uses that controller."
+msgstr ""
+
+msgid "Something went wrong. Please try again later."
+msgstr ""
+
 msgid "Configuration not found"
 msgstr ""
 
@@ -85,16 +136,7 @@ msgstr ""
 msgid "No bindings file supplied; please go back and select your binds file as per the instructions."
 msgstr ""
 
-msgid "Only .binds files are allowed"
-msgstr ""
-
-msgid "File too large. Maximum size is 500KB"
-msgstr ""
-
 msgid "Invalid XML structure detected"
-msgstr ""
-
-msgid "Invalid file encoding. UTF-8 required"
 msgstr ""
 
 msgid "File validation failed"
@@ -836,6 +878,9 @@ msgstr ""
 msgid "Copy to Clipboard"
 msgstr ""
 
+msgid "New controller? Move these bindings"
+msgstr ""
+
 msgid "Download PDF"
 msgstr ""
 
@@ -902,5 +947,144 @@ msgid "Usage Count"
 msgstr ""
 
 msgid "New Configurations"
+msgstr ""
+
+msgid "New controller - EDRefCard"
+msgstr ""
+
+msgid "Move your bindings to a new controller"
+msgstr ""
+
+msgid "Keep your commands when you change joystick, throttle or pedals"
+msgstr ""
+
+msgid ""
+"Each button of your old controller moves, with every command it carries, to the button where the "
+"owners of the new controller put those commands most often. The choice comes from the cards "
+"stored on EDRefCard; your keyboard, mouse and other controllers are left as they are."
+msgstr ""
+
+#, python-format
+msgid "%(n)s of your %(total)s bindings moved to the %(name)s."
+msgstr ""
+
+#, python-format
+msgid "%(n)s to redo by hand, listed below."
+msgstr ""
+
+#, python-format
+msgid "Download %(file)s"
+msgstr ""
+
+msgid "Keep a copy of your current file: the download has the same name."
+msgstr ""
+
+msgid ""
+"Put the new file in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
+"Dangerous\\Options\\Bindings</code>, in place of the old one."
+msgstr ""
+
+msgid ""
+"Start the game and check the controls: axis inversion and dead zones are those of your old "
+"controller."
+msgstr ""
+
+#, python-format
+msgid "Based on %(n)s cards of owners of this controller. The file uses the hardware ID %(id)s."
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Old controller"
+msgstr ""
+
+msgid "New controller"
+msgstr ""
+
+msgid "Share of the owners who bind this command on this input"
+msgstr ""
+
+msgid "Owners"
+msgstr ""
+
+msgid "its modifier button has no place"
+msgstr ""
+
+msgid "no free input left"
+msgstr ""
+
+#, python-format
+msgid "Moved where the owners put them (%(n)s)"
+msgstr ""
+
+#, python-format
+msgid "Moved to a free input (%(n)s)"
+msgstr ""
+
+msgid ""
+"Their usual places were taken by commands more owners agree on, or no owner binds them: check "
+"that these inputs suit you."
+msgstr ""
+
+#, python-format
+msgid "To redo by hand (%(n)s)"
+msgstr ""
+
+msgid "Move another controller"
+msgstr ""
+
+#, python-format
+msgid "Bindings of the card <a href=\"%(link)s\">%(card)s</a>."
+msgstr ""
+
+msgid "Your bindings file"
+msgstr ""
+
+msgid ""
+"It is in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite Dangerous\\Options\\Bindings</code>, "
+"usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new "
+"one."
+msgstr ""
+
+msgid "The controller you are leaving"
+msgstr ""
+
+msgid "Choose your file first"
+msgstr ""
+
+msgid "Unknown controller"
+msgstr ""
+
+#, python-format
+msgid "%(num)d binding"
+msgid_plural "%(num)d bindings"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Your new controller"
+msgstr ""
+
+#, python-format
+msgid "%(num)d card"
+msgid_plural "%(num)d cards"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Controllers with at least 30 cards on EDRefCard."
+msgstr ""
+
+msgid "Hardware ID"
+msgstr ""
+
+msgid ""
+"This controller exists under several IDs; the most common one is chosen. Change it only if the "
+"game does not recognise your controller with the new file."
+msgstr ""
+
+msgid "Move my bindings"
+msgstr ""
+
+msgid "No controller in this file: only keyboard and mouse."
 msgstr ""
 
