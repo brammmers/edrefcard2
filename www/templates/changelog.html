@@ -19,10 +19,18 @@
                 <li>{{ text }}</li>
                 {% endfor %}
                 {% if day.cards %}
-                <li>{{ _('New controllers: %(names)s', names=day.cards|join(', ')) }}</li>
+                <li>{{ ngettext('New controller:', 'New controllers:', day.cards|length) }}
+                    <ul>
+                        {% for name in day.cards %}<li>{{ name }}</li>{% endfor %}
+                    </ul>
+                </li>
                 {% endif %}
                 {% if day.aliases %}
-                <li>{{ _('Newer versions now recognised on the existing cards: %(names)s', names=day.aliases|join(', ')) }}</li>
+                <li>{{ _('Newer versions now recognised on the existing cards:') }}
+                    <ul>
+                        {% for name in day.aliases %}<li>{{ name }}</li>{% endfor %}
+                    </ul>
+                </li>
                 {% endif %}
             </ul>
         </div>

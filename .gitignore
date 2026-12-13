@@ -41,3 +41,6 @@ docs/internal/
 
 # Local controller drafts and evidence (large, not versioned)
 /output/
+
+# Compiled translations (the site reads the .po files)
+*.mo

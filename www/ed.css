@@ -1245,6 +1245,23 @@ main {
   white-space: nowrap;
 }
 
+/* What's new: controllers listed one per line, as plain bullets inside the day's card */
+#content.changelog ul ul {
+  display: block;
+  list-style: disc;
+  margin: var(--spacing-xs) 0 0;
+  padding-left: var(--spacing-lg);
+}
+
+#content.changelog ul ul li,
+#content.changelog ul ul li:hover {
+  padding: 2px 0;
+  background: none;
+  border-radius: 0;
+  border-left: none;
+  transform: none;
+}
+
 /* ===== Move bindings to a new controller (/transpose) ===== */
 .transpose-page {
   max-width: 860px;
