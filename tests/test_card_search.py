@@ -147,6 +147,80 @@ class IndexTests(unittest.TestCase):
         self.assertIsNone(cs.search(self.configs, 'anything', embedder=fake_embedder))
 
 
+def x56_card(exploration, combat, offset=0):
+    """An X56 card with this many exploration and combat commands on the controllers."""
+    scanners = ['ExplorationFSSEnter', 'ExplorationFSSQuit', 'ExplorationFSSCameraPitchIncreaseButton',
+                'ExplorationFSSCameraPitchDecreaseButton', 'ExplorationFSSZoomIn', 'ExplorationFSSZoomOut',
+                'GalaxyMapOpen', 'SystemMapOpen', 'Hyperspace', 'Supercruise']
+    weapons = ['PrimaryFire', 'SecondaryFire', 'CycleFireGroupNext', 'CycleFireGroupPrevious',
+               'SelectHighestThreat', 'DeployHardpointToggle', 'ChargeECM', 'FireChaffLauncher',
+               'UseShieldCell', 'DeployHeatSink']
+    rows = [(cmd, 'SaitekX56Throttle', f'Joy_{n + 1 + offset}') for n, cmd in enumerate(scanners[:exploration])]
+    rows += [(cmd, 'SaitekX56Joystick', f'Joy_{n + 1 + offset}') for n, cmd in enumerate(weapons[:combat])]
+    return binds(rows)
+
+
+class SimilarTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='edrefcard-similar-')
+        self.addCleanup(self.temp.cleanup)
+        self.addCleanup(setattr, database, 'DB_PATH', database.DB_PATH)
+        backup = types.ModuleType('admin.backup')
+        backup.init_backup_tables = lambda conn: None
+        with patch.dict(sys.modules, {'admin.backup': backup}):
+            database.init_db(Path(self.temp.name) / 'test.db')
+        self.configs = Path(self.temp.name) / 'configs'
+        self.mine = x56_card(10, 2)
+        cards = (('s01', 'Alpha HOTAS', self.mine, 1),
+                 ('s02', 'Deep space', x56_card(9, 3, offset=1), 1),     # an explorer too: first
+                 ('s03', 'Gunship', x56_card(2, 10), 1),
+                 ('s04', 'Alpha HOTAS v2', x56_card(10, 3, offset=2), 1),  # same player, another version
+                 ('s05', 'Copy of gunship', x56_card(2, 10), 1),          # same bindings as s03
+                 ('s06', 'hosas', HOSAS_PEDALS, 1),                        # other controllers
+                 ('s07', 'tiny', X56_EXPLORER, 1),                         # binds too little to compare
+                 ('s08', 'private', self.mine, 0))
+        for run_id, description, xml, public in cards:
+            path = self.configs / run_id[:2] / f'{run_id}.binds'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(xml, 'utf-8')
+            with database.get_db() as conn:
+                conn.execute('INSERT INTO configurations (id, description, is_public) VALUES (?, ?, ?)',
+                             (run_id, description, public))
+        cs._loaded.update(path=None, mtime=None, data=None)
+        cs.build(self.configs, embedder=fake_embedder, names=NAMES)
+
+    def test_same_controllers_closest_bindings_first(self):
+        found = cs.similar(self.configs, 's01')
+        ids = [r['id'] for r in found]
+        self.assertEqual(ids[0], 's02')
+        self.assertEqual(len(ids), 2)
+        self.assertIn(ids[1], ('s03', 's05'))   # one of the two identical cards
+        self.assertTrue(all(r['same'] for r in found))
+        self.assertEqual(found[0]['counts']['exploration'], 9)
+
+    def test_a_card_outside_the_index_is_read_from_its_file(self):
+        found = cs.similar(self.configs, 's08', xml=self.mine, names=NAMES)
+        ids = [r['id'] for r in found]
+        self.assertNotIn('s01', ids)            # the very same bindings
+        self.assertEqual(ids[0], 's04')         # untitled here: another player's version is fine
+        found = cs.similar(self.configs, 's08', xml=self.mine, names=NAMES, title='Alpha HOTAS v3')
+        self.assertEqual([r['id'] for r in found][0], 's02')
+        self.assertEqual(cs.similar(self.configs, 's08'), [])
+        self.assertEqual(cs.similar(self.configs, 's09', xml=KEYBOARD, names=NAMES), [])
+
+    def test_page_helper_drops_cards_made_private_since(self):
+        import search_page
+        app = make_app()
+        app.config['CONFIGS_FOLDER'] = self.configs
+        with database.get_db() as conn:
+            conn.execute("UPDATE configurations SET is_public = 0 WHERE id = 's02'")
+        with app.test_request_context():
+            items = search_page.similar_items('s01')
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]['controllers'], [])   # same controllers: not repeated
+        self.assertIn('/binds/s0', items[0]['url'])
+
+
 TEMPLATES = Path(__file__).resolve().parents[1] / 'www' / 'templates'
 
 

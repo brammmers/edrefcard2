@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 14:25+0100\n"
+"POT-Creation-Date: 2026-12-13 16:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -1070,6 +1070,19 @@ msgstr ""
 msgid "Share of public cards that bind this command"
 msgstr "Part des cartes publiques qui assignent cette commande"
 
+msgid "Other cards for these controllers"
+msgstr "Autres cartes pour ces contrôleurs"
+
+msgid ""
+"Public cards made for the same controllers, the closest bindings first. Under each: how many "
+"commands it binds on its controllers, by activity."
+msgstr ""
+"Cartes publiques faites pour les mêmes contrôleurs, les liaisons les plus proches en premier. "
+"Sous chacune : le nombre de commandes assignées à ses contrôleurs, par activité."
+
+msgid "Untitled card"
+msgstr "Carte sans titre"
+
 msgid "Export & Tools"
 msgstr "Export et outils"
 
@@ -1177,9 +1190,6 @@ msgstr ""
 
 msgid "Card"
 msgstr "Carte"
-
-msgid "Untitled card"
-msgstr "Carte sans titre"
 
 msgid "Commands bound on the controllers, by activity. Highlighted: more than on most cards."
 msgstr ""
