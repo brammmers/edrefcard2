@@ -29,6 +29,8 @@ MILESTONES = [
     ('2026-12-08', N_('Each card lists the commands most players bind that it leaves unbound.')),
     ('2026-12-11', N_('Cards show the Manifest Scan Neutraliser of the Law and Disorder update, '
                       'and the on-foot Ping.')),
+    ('2026-12-13', N_('New controller: your bindings can move to it from your card or your file, each button going '
+                      'where the owners of the new controller put the same commands.')),
 ]
 
 

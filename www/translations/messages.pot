@@ -197,6 +197,11 @@ msgstr ""
 msgid "Cards show the Manifest Scan Neutraliser of the Law and Disorder update, and the on-foot Ping."
 msgstr ""
 
+msgid ""
+"New controller: your bindings can move to it from your card or your file, each button going where"
+" the owners of the new controller put the same commands."
+msgstr ""
+
 msgid "Language"
 msgstr ""
 
