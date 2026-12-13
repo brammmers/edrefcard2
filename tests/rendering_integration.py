@@ -143,7 +143,8 @@ def run(root, installed_www):
     web_tree = ast.parse((root / 'www/web.py').read_text())
     helper = next(n for n in web_tree.body if isinstance(n,ast.FunctionDef) and n.name=='render_data_driven')
     published = [{'status':'published','device_id':'TEST','mapping_json':json.dumps(incomplete)}]
-    helper_env = {'database':types.SimpleNamespace(get_published_controller_mappings=lambda:published),
+    helper_env = {'database':types.SimpleNamespace(get_published_controller_mappings=lambda variants=False:published,
+                                                   is_layout_variant=lambda row:False),
                   'createDataDrivenImage':renderer.createDataDrivenImage,'logError':lambda *args:None}
     exec(compile(ast.Module(body=[helper],type_ignores=[]),'shared-generation-probe','exec'),helper_env)
     coverage_errors = models.Errors()
