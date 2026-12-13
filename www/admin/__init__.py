@@ -1046,7 +1046,17 @@ def controllers():
                     score = max(score, 20 + len(token))
         return score
 
+    # Usage comparison of the weekly report (scripts/unknown_report.py): the
+    # supported controller of the same manufacturer each ID behaves like.
+    from scripts import unknown_report
+    report = unknown_report.load(Config.configsPath()) or {}
+    by_id = {entry['device_id']: entry for entry in report.get('devices', [])}
     for unknown_item in unknown:
+        entry = by_id.get(unknown_item['device_id'].upper()) or {}
+        match = entry.get('match') or {}
+        unknown_item['vendor'] = unknown_report.vendor(unknown_item['device_id'])
+        unknown_item['report'] = entry
+        unknown_item['usage_match'] = match if match.get('confidence') else None
         ranked = [(name_clue_score(unknown_item.get('last_run_id'), target), target)
                   for target in legacy_targets]
         unknown_item['legacy_suggestions'] = [target for score, target in
@@ -1054,7 +1064,7 @@ def controllers():
                                               if score > 0][:5]
     return render_template('admin/controllers.html', mappings=mappings,
                            unknown=unknown, mappings_legacy=legacy_targets,
-                           legacy=legacy, role=role,
+                           legacy=legacy, role=role, report_date=report.get('generated_at'),
                            audit=database.list_mapping_audit(25))
 
 

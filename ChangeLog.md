@@ -1,6 +1,6 @@
 # Change Log
 
-## Unreleased (January to November 2026)
+## Unreleased (January to December 2026)
 
 Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serves
 [edrefcard.info](https://edrefcard.info/).
@@ -28,6 +28,11 @@ Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serv
 * **Auto-arrange** in the Mapping Editor and `flask arrange-mapping <device id>` (saves a new draft, never
   publishes): box order, side of the central controls and leader detours chosen so that no leader lines cross,
   checked for full boxes and for boxes shrunk to a player's commands (`scripts/layout_optimizer.py`).
+* **Player cards re-placed**: on a photo card, the boxes a player binds slide next to the controls they point
+  at; several placements are tried and the one with the fewest crossings is kept.
+* **S-TECS virtual controllers**: a throttle split by VKB into several virtual controllers is drawn on one card.
+* **Legacy aliases removed**: once a controller has its own photo card, the alias that drew it with a legacy
+  template can be removed (`database.detach_legacy_device_alias`, with the expected template name as a guard).
 * The public `/devices` page lists the published mappings, and the mapper guide is available in the panel
   (`/admin/help`) and in [CONTROLLER_MAPPING_GUIDE.md](CONTROLLER_MAPPING_GUIDE.md).
 
@@ -41,8 +46,15 @@ Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serv
   upload form as three side panels, the latest public cards with small previews (`/thumb/<id>.jpg`, built once
   with Pillow under `configs/_thumbs/`) and the supported controllers. Its own stylesheet (`home.css`), so the
   other pages are unchanged.
-* **Keyboard**: visual keyboard cards (US ANSI 104 and French AZERTY ISO 105) next to the text list; the text
-  card now shrinks until every column fits, with plain-text key labels.
+* **Keyboard**: visual keyboard cards (US ANSI 104, French AZERTY ISO 105 and German QWERTZ ISO 105) next to
+  the text list; the text card now shrinks until every column fits, with plain-text key labels.
+* **Arrow notation** (forum vote): hat directions and pushes shown with arrows on the photo cards, turn icons
+  from Phosphor, and the legacy templates repainted the same way.
+* **Unbound commands**: a card lists the popular commands it leaves unbound (commands bound on at least 80 % of
+  the cards, about four per card), computed again every day.
+* **What's new** (`/changelog`): a public page linked from the footers; new controllers and aliases are read
+  from the database, the site milestones are written by hand in `whats_new.py`.
+* **Commands**: Law and Disorder's Scan Neutraliser and the on-foot Ping on the cards.
 * **Controls**: Camera and Settlement categories.
 * **Unlisted cards**: uploaders can keep a card out of the public catalogue; it stays reachable by its link.
 * **Catalogue** (`/list`): free-text search, pagination, device filters with consistent counts.
@@ -51,7 +63,8 @@ Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serv
   reference (prefilled from the unsupported-controller warnings) and an optional reply address. Sent by SMTP
   from the maintainers' mailbox (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `CONTACT_TO`); without
   that configuration the page points to the forum thread. Spam is filtered without a captcha (hidden field,
-  minimal fill time, same-origin check, 5 messages per hour per IP).
+  minimal fill time, same-origin check, 5 messages per hour per IP). The sender's IP and User-Agent travel in
+  mail headers, not in the message.
 * **Render cache**: generated cards are reused until the code or the card's data changes; stale images and PDFs
   are dropped before a card is drawn again.
 * Same-named uploads no longer overwrite an existing card.
@@ -73,6 +86,11 @@ Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serv
 * `flask rebuild-db` rebuilds the database from the `.binds` files on disk.
 * `ACCESS_TOKEN` puts a staging site behind an access code.
 * Gunicorn workers are recycled to cap memory growth.
+* Daily Discord digest of the cards that failed to draw.
+* **Unknown controllers report**: every Monday, each pending unknown ID is compared by usage with the supported
+  controllers of the same manufacturer (same commands on the same inputs, buttons and axes scored apart). Likely
+  matches go to Discord and appear in `/admin/controllers` with a one-click attach; `flask unknown-report` runs
+  it on demand (`scripts/unknown_report.py`).
 
 ### Security
 * Database, logs and source code are no longer reachable through the static routes.

@@ -64,11 +64,18 @@
         A configuration name is only a clue, not proof of device identity.
         Legacy attachments are stored as reviewed runtime aliases and can be verified with a new upload.
     </p>
+    <p style="color:var(--text-secondary)">
+        <strong>Looks like</strong>: the supported controller of the same manufacturer whose players bind the same
+        commands to the same inputs (weekly report{% if report_date is defined and report_date %} of {{ report_date[:10] }}{% endif %}).
+        Two halves of the cards of one controller score 0.67 to 0.96. <em>Likely</em>: buttons and axes both match;
+        <em>possible</em>: open the last config and compare the inputs before attaching.
+    </p>
     {% if unknown %}
     <table>
         <thead>
             <tr>
                 <th>Device ID</th>
+                <th>Looks like</th>
                 <th>Sightings</th>
                 <th>Last config</th>
                 <th>Last seen</th>
@@ -78,7 +85,26 @@
         <tbody>
             {% for u in unknown %}
             <tr>
-                <td><code>{{ u.device_id }}</code></td>
+                <td><code>{{ u.device_id }}</code>{% if u.get('vendor') %}<br><span class="attach-key">{{ u.vendor }}</span>{% endif %}</td>
+                <td class="usage-match">
+                    {% set r = u.get('report') or {} %}
+                    {% if u.get('usage_match') %}{% set m = u.usage_match %}
+                    <span class="badge {{ 'badge-success' if m.confidence == 'strong' else 'badge-warning' }}">{{ 'likely' if m.confidence == 'strong' else 'possible' }}</span>
+                    <strong>{{ m.name }}</strong>
+                    <br><span class="attach-key">like {{ m.known_id }}: score {{ '%.2f'|format(m.score) }}{% if m.buttons is not none %}, buttons {{ '%.2f'|format(m.buttons) }}{% endif %}{% if m.other is not none %}, axes {{ '%.2f'|format(m.other) }}{% endif %}, {{ r.cards }} card{{ 's' if r.cards != 1 }}</span>
+                    <form method="post" action="{{ url_for('admin.controllers_attach') }}"
+                          onsubmit='return confirm({{ ("Attach " ~ u.device_id ~ " to " ~ m.name ~ "? Check the inputs of the last config first.")|tojson }})'>
+                        <input type="hidden" name="device_id" value="{{ u.device_id }}">
+                        <input type="hidden" name="mapping_id" value="{{ m.kind }}:{{ m.target }}">
+                        <button class="btn btn-outline btn-sm" type="submit">Attach to this</button>
+                    </form>
+                    {% elif r.get('note') %}<span class="attach-key">{{ r.note }}</span>
+                    {% elif r %}<span class="attach-key">no match{% if r.get('cards') %} ({{ r.cards }} card{{ 's' if r.cards != 1 }}){% endif %}</span>
+                    {% else %}<span class="attach-key">not in the last report</span>{% endif %}
+                    {% set preset = r.get('preset') or {} %}{% if preset.get('name') and preset.name != 'Custom' and preset.share >= 0.5 %}
+                    <br><span class="attach-key">preset "{{ preset.name }}" on {{ (preset.share * 100)|round|int }}% of the cards</span>
+                    {% endif %}
+                </td>
                 <td>{{ u.sighting_count }}</td>
                 <td>{% if u.last_run_id %}<a href="/binds/{{ u.last_run_id }}" target="_blank" style="color:var(--ed-orange)">{{ u.last_run_id }}</a>{% endif %}</td>
                 <td>{{ u.last_seen }}</td>

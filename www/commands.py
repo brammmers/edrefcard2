@@ -489,3 +489,29 @@ def command_popularity_command():
     click.echo(f"{data['cards']} public cards read in {time.time() - started:.1f} s; "
                f"{popular} commands bound on {command_popularity.THRESHOLD:.0%} of them or more. "
                f"Saved to {path}.")
+
+
+@click.command('unknown-report')
+@click.option('--send', is_flag=True, help='Also send the summary to the Discord webhook.')
+@with_appcontext
+def unknown_report_command(send):
+    """Compare the pending unknown controllers with the supported ones, by usage.
+
+    Writes configs/unknown_report.json, shown on /admin/controllers. The scheduler
+    does it every Monday and sends the summary to Discord."""
+    from flask import current_app
+    from scripts import unknown_report
+
+    configs_dir = current_app.config['CONFIGS_FOLDER']
+    previous = unknown_report.load(configs_dir)
+    data = unknown_report.refresh(configs_dir)
+    since = previous['generated_at'].replace('T', ' ')[:19] if previous else None
+    from scripts.models import Config
+    text = unknown_report.summary(data, Config.webRoot(), since)
+    click.echo(text)
+    click.echo(f"\n{len(data['devices'])} IDs, {data['cards_read']} cards read in {data['seconds']} s.")
+    if send:
+        from admin.backup import DiscordNotifier
+        sent = DiscordNotifier.from_settings().send_notification(
+            'Unknown controllers: weekly report', text, success=True)
+        click.echo('Sent to Discord.' if sent else 'Not sent (no webhook or send failed).')
