@@ -661,7 +661,7 @@ def search(configs_dir, query, limit=60, embedder=embed):
 
 SIMILAR_LIMIT = 5
 SIMILAR_MIN_BINDINGS = 10   # a card binding almost nothing on its controllers shows nothing useful
-SIMILAR_MIN_OVERLAP = 0.5   # share of controllers in common (Jaccard) for a card with other ones
+SIMILAR_MIN_OVERLAP = 0.6   # share of controllers in common (Jaccard): 3 of 4, 2 of 3, not 1 of 2
 NAMES_MAX_AGE = 600
 SIMILAR_CACHE_MAX = 2000
 
