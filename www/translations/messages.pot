@@ -240,6 +240,12 @@ msgstr ""
 msgid "Each card shows other public cards made for the same controllers, the closest bindings first."
 msgstr ""
 
+msgid ""
+"A controller sold with different modules can have several layouts: each card shows the one that "
+"fits its bindings, and a link switches between them. First one: the VKB S-TECS Modern Throttle "
+"Standard."
+msgstr ""
+
 msgid "Language"
 msgstr ""
 
