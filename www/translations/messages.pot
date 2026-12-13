@@ -237,6 +237,9 @@ msgid ""
 " bindings of every public card, not only its title."
 msgstr ""
 
+msgid "Each card shows other public cards made for the same controllers, the closest bindings first."
+msgstr ""
+
 msgid "Language"
 msgstr ""
 
