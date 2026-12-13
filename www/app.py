@@ -29,7 +29,7 @@ from scripts import database  # noqa: E402
 
 
 from extensions import limiter  # noqa: E402
-from commands import arrange_mapping_command, clean_cache_command, command_popularity_command, find_unsupported_command, import_defaults_command, import_live_command, rebuild_db_command, seed_aeromax_command  # noqa: E402
+from commands import arrange_mapping_command, clean_cache_command, command_popularity_command, find_unsupported_command, import_defaults_command, import_live_command, rebuild_db_command, seed_aeromax_command, unknown_report_command  # noqa: E402
 from flask_limiter.errors import RateLimitExceeded  # noqa: E402
 
 
@@ -161,6 +161,7 @@ app.cli.add_command(import_live_command)
 app.cli.add_command(seed_aeromax_command)
 app.cli.add_command(arrange_mapping_command)
 app.cli.add_command(command_popularity_command)
+app.cli.add_command(unknown_report_command)
 
 
 # =============================================================================
@@ -169,8 +170,9 @@ app.cli.add_command(command_popularity_command)
 # The scheduler runs automatic nightly backups ONLY when:
 # 1. APP_ENV=production
 # 2. auto_backup_enabled=True in backup settings (Admin UI), read every hour
-# It also computes the command popularity again once a day (card pages) and
-# sends the daily Discord digest of the cards that failed to draw.
+# It also computes the command popularity again once a day (card pages), sends
+# the daily Discord digest of the cards that failed to draw and the weekly
+# report on the unknown controllers.
 
 def init_backup_scheduler():
     """Initialize the backup scheduler for automatic nightly backups."""
@@ -244,9 +246,20 @@ def init_backup_scheduler():
             misfire_grace_time=1800,
             coalesce=True
         )
+        # Unknown controllers compared with the supported ones by usage: a
+        # report every Monday on Discord (scripts/unknown_report.py).
+        from scripts.unknown_report import run_weekly
+        scheduler.add_job(
+            partial(run_weekly, app.config['CONFIGS_FOLDER']),
+            CronTrigger(minute=30),
+            id='unknown_report',
+            replace_existing=True,
+            misfire_grace_time=1800,
+            coalesce=True
+        )
         scheduler.start()
         print("Backup scheduler ENABLED - hourly check of the backup settings (UTC), "
-              "daily command popularity, daily card error digest")
+              "daily command popularity, daily card error digest, weekly unknown controllers report")
 
     except Exception as e:
         print(f"Warning: Could not initialize backup scheduler: {e}")
