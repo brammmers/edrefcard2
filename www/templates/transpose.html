@@ -31,7 +31,7 @@
             <p><button type="button" class="btn-primary" id="transpose-download">{{ _('Download %(file)s', file=result.file_name) }}</button></p>
             <ol class="transpose-steps">
                 <li>{% trans trimmed %}Keep a copy of your current file: the download has the same name.{% endtrans %}</li>
-                <li>{% trans trimmed %}Put the new file in <code>%LOCALAPPDATA%\Frontier Developments\Elite Dangerous\Options\Bindings</code>, in place of the old one.{% endtrans %}</li>
+                <li>{% trans trimmed folder=bindings_folder %}Put the new file in <code>{{ folder }}</code>, in place of the old one.{% endtrans %}</li>
                 <li>{% trans trimmed %}Start the game and check the controls: axis inversion and dead zones are those of your old controller.{% endtrans %}</li>
             </ol>
             <p class="field-help">{% trans trimmed n=result.cards, id=new_id %}
@@ -95,8 +95,8 @@
                 <div class="field">
                     <label for="bindings">{{ _('Your bindings file') }}</label>
                     <input type="file" id="bindings" name="bindings" accept=".binds" required>
-                    <p class="field-help">{% trans trimmed %}
-                        It is in <code>%LOCALAPPDATA%\Frontier Developments\Elite Dangerous\Options\Bindings</code>,
+                    <p class="field-help">{% trans trimmed folder=bindings_folder %}
+                        It is in <code>{{ folder }}</code>,
                         usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new one.
                         {% endtrans %}</p>
                 </div>

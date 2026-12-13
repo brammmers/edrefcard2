@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:04+0100\n"
+"POT-Creation-Date: 2026-12-13 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -1107,7 +1107,7 @@ msgstr "%(n)s de vos %(total)s assignations passent sur le %(name)s."
 
 #, python-format
 msgid "%(n)s to redo by hand, listed below."
-msgstr "%(n)s à refaire à la main, listées plus bas."
+msgstr "À refaire à la main : %(n)s (voir plus bas)."
 
 #, python-format
 msgid "Download %(file)s"
@@ -1116,12 +1116,9 @@ msgstr "Télécharger %(file)s"
 msgid "Keep a copy of your current file: the download has the same name."
 msgstr "Gardez une copie de votre fichier actuel : le téléchargement porte le même nom."
 
-msgid ""
-"Put the new file in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code>, in place of the old one."
-msgstr ""
-"Placez le nouveau fichier dans <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code>, à la place de l’ancien."
+#, python-format
+msgid "Put the new file in <code>%(folder)s</code>, in place of the old one."
+msgstr "Placez le nouveau fichier dans <code>%(folder)s</code>, à la place de l’ancien."
 
 msgid ""
 "Start the game and check the controls: axis inversion and dead zones are those of your old "
@@ -1186,13 +1183,12 @@ msgstr "Assignations de la carte <a href=\"%(link)s\">%(card)s</a>."
 msgid "Your bindings file"
 msgstr "Votre fichier d’assignations"
 
+#, python-format
 msgid ""
-"It is in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite Dangerous\\Options\\Bindings</code>, "
-"usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new "
-"one."
+"It is in <code>%(folder)s</code>, usually <code>Custom.4.2.binds</code>. Nothing is stored: the "
+"file is only read to build the new one."
 msgstr ""
-"Il se trouve dans <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code>, en général <code>Custom.4.2.binds</code>. Rien n’est "
+"Il se trouve dans <code>%(folder)s</code>, en général <code>Custom.4.2.binds</code>. Rien n’est "
 "enregistré : le fichier sert seulement à construire le nouveau."
 
 msgid "The controller you are leaving"

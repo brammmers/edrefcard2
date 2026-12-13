@@ -20,6 +20,7 @@ from scripts.models import Config
 transpose_bp = Blueprint('transpose', __name__)
 
 MAX_BYTES = 512000
+BINDINGS_FOLDER = r'%LOCALAPPDATA%\Frontier Developments\Elite Dangerous\Options\Bindings'
 _ROOT = re.compile(r'<Root\s([^>]*)>')
 _ATTR = re.compile(r'(\w+)="([^"]*)"')
 
@@ -150,6 +151,7 @@ def transpose():
         logError(f'transpose: catalog unavailable: {e}\n')
         catalog = []
     context = {'catalog': catalog, 'error': None, 'result': None, 'values': {},
+               'bindings_folder': BINDINGS_FOLDER,
                'ids_json': {t['ref']: t['ids'] for t in catalog}}
     run_id = (request.values.get('from') or '').strip()
     xml = _card_xml(run_id) if run_id else None

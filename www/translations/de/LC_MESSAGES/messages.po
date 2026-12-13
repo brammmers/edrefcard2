@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:04+0100\n"
+"POT-Creation-Date: 2026-12-13 10:11+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -1092,7 +1092,7 @@ msgstr "%(n)s deiner %(total)s Belegungen sind auf den %(name)s übertragen."
 
 #, python-format
 msgid "%(n)s to redo by hand, listed below."
-msgstr "%(n)s musst du von Hand neu belegen, siehe unten."
+msgstr "Von Hand neu zu belegen: %(n)s (siehe unten)."
 
 #, python-format
 msgid "Download %(file)s"
@@ -1101,12 +1101,9 @@ msgstr "%(file)s herunterladen"
 msgid "Keep a copy of your current file: the download has the same name."
 msgstr "Behalte eine Kopie deiner aktuellen Datei: Der Download hat denselben Namen."
 
-msgid ""
-"Put the new file in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code>, in place of the old one."
-msgstr ""
-"Lege die neue Datei in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code> ab, anstelle der alten."
+#, python-format
+msgid "Put the new file in <code>%(folder)s</code>, in place of the old one."
+msgstr "Lege die neue Datei in <code>%(folder)s</code> ab, anstelle der alten."
 
 msgid ""
 "Start the game and check the controls: axis inversion and dead zones are those of your old "
@@ -1171,13 +1168,12 @@ msgstr "Belegung der Karte <a href=\"%(link)s\">%(card)s</a>."
 msgid "Your bindings file"
 msgstr "Deine Belegungsdatei"
 
+#, python-format
 msgid ""
-"It is in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite Dangerous\\Options\\Bindings</code>, "
-"usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new "
-"one."
+"It is in <code>%(folder)s</code>, usually <code>Custom.4.2.binds</code>. Nothing is stored: the "
+"file is only read to build the new one."
 msgstr ""
-"Sie liegt in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code>, meist <code>Custom.4.2.binds</code>. Nichts wird "
+"Sie liegt in <code>%(folder)s</code>, meist <code>Custom.4.2.binds</code>. Nichts wird "
 "gespeichert: Die Datei wird nur gelesen, um die neue zu erstellen."
 
 msgid "The controller you are leaving"

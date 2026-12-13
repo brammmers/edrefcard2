@@ -979,9 +979,8 @@ msgstr ""
 msgid "Keep a copy of your current file: the download has the same name."
 msgstr ""
 
-msgid ""
-"Put the new file in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite "
-"Dangerous\\Options\\Bindings</code>, in place of the old one."
+#, python-format
+msgid "Put the new file in <code>%(folder)s</code>, in place of the old one."
 msgstr ""
 
 msgid ""
@@ -1041,10 +1040,10 @@ msgstr ""
 msgid "Your bindings file"
 msgstr ""
 
+#, python-format
 msgid ""
-"It is in <code>%LOCALAPPDATA%\\Frontier Developments\\Elite Dangerous\\Options\\Bindings</code>, "
-"usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new "
-"one."
+"It is in <code>%(folder)s</code>, usually <code>Custom.4.2.binds</code>. Nothing is stored: the "
+"file is only read to build the new one."
 msgstr ""
 
 msgid "The controller you are leaving"

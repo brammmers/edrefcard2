@@ -110,7 +110,8 @@ def catalog():
         if key == 'Keyboard':
             continue
         ids = {h.split('::')[0] for h in device.get('HandledDevices', [])} - NOT_CONTROLLERS
-        targets[f'legacy:{key}'] = {'name': key, 'ids': ids}
+        # 'VPC-ALPHA-Prime-Right' -> 'VPC ALPHA Prime Right', as on the What's new page
+        targets[f'legacy:{key}'] = {'name': key.replace('-', ' '), 'ids': ids}
     for row in database.get_published_controller_mappings():
         try:
             mapping = json.loads(row.get('mapping_json') or '{}')
