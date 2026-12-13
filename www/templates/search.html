@@ -40,6 +40,10 @@
             {% endtrans %}</p>
         {% elif items %}
         <p class="search-count">{{ ngettext('%(num)d card, best match first', '%(num)d cards, best match first', items|length) }}</p>
+        <p class="field-help">{% trans trimmed %}
+            Under each card: how many commands it binds on its controllers, by activity.
+            Highlighted: more than on three cards out of four.
+            {% endtrans %}</p>
         <div class="transpose-table-wrap">
             <table class="search-results">
                 <thead>
@@ -53,8 +57,13 @@
                     {% for item in items %}
                     <tr>
                         <td>
-                            <a href="{{ item.url }}">{{ item.description or _('Untitled') }}</a>
+                            <a href="{{ item.url }}">{{ item.description or _('Untitled card') }}</a>
                             {% if item.reasons %}<span class="search-reasons">{{ item.reasons|join(', ') }}</span>{% endif %}
+                            <span class="search-activities" title="{{ _('Commands bound on the controllers, by activity. Highlighted: more than on most cards.') }}">
+                                {%- for a in item.activities -%}
+                                {% if not loop.first %} · {% endif %}<span{% if a.notable %} class="is-notable"{% endif %}>{{ a.label }} {{ a.count }}</span>
+                                {%- endfor -%}
+                            </span>
                         </td>
                         <td>{{ item.controllers|join(', ') if item.controllers else _('Keyboard and mouse') }}</td>
                         <td class="search-date">{{ item.date }}</td>

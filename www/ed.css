@@ -1330,6 +1330,18 @@ main {
   color: var(--text-muted);
 }
 
+.search-activities {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-activities .is-notable {
+  color: var(--ed-orange);
+  font-weight: 600;
+}
+
 .search-results th,
 .search-results td {
   padding: var(--spacing-sm) var(--spacing-md);

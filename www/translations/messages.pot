@@ -81,6 +81,12 @@ msgstr ""
 msgid "keyboard and mouse"
 msgstr ""
 
+msgid "exploration"
+msgstr ""
+
+msgid "combat"
+msgstr ""
+
 msgid "on foot"
 msgstr ""
 
@@ -88,12 +94,6 @@ msgid "SRV"
 msgstr ""
 
 msgid "fighters"
-msgstr ""
-
-msgid "exploration scanners"
-msgstr ""
-
-msgid "galaxy map"
 msgstr ""
 
 msgid "head look"
@@ -1020,7 +1020,18 @@ msgid_plural "%(num)d cards, best match first"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid ""
+"Under each card: how many commands it binds on its controllers, by activity. Highlighted: more "
+"than on three cards out of four."
+msgstr ""
+
 msgid "Card"
+msgstr ""
+
+msgid "Untitled card"
+msgstr ""
+
+msgid "Commands bound on the controllers, by activity. Highlighted: more than on most cards."
 msgstr ""
 
 msgid "Keyboard and mouse"
