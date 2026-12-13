@@ -1245,6 +1245,55 @@ main {
   white-space: nowrap;
 }
 
+/* Other public cards for the same controllers (card_search.similar) */
+.similar-cards {
+  margin: var(--spacing-md) auto 0;
+  max-width: 720px;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+.similar-cards h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ed-orange-light);
+}
+
+.similar-cards-note {
+  margin: var(--spacing-xs) 0 var(--spacing-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+#content .similar-cards ul {
+  margin: 0;
+}
+
+#content .similar-cards li {
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.similar-cards li a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.similar-cards-date {
+  margin-left: var(--spacing-sm);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.similar-cards-controllers {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
 /* What's new: controllers listed one per line, as plain bullets inside the day's card */
 #content.changelog ul ul {
   display: block;

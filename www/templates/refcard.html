@@ -167,6 +167,31 @@
         </details>
         {% endif %}
 
+        {% if similar %}
+        <section class="similar-cards">
+            <h3>{{ _('Other cards for these controllers') }}</h3>
+            <p class="similar-cards-note">{% trans trimmed %}
+                Public cards made for the same controllers, the closest bindings first.
+                Under each: how many commands it binds on its controllers, by activity.
+                {% endtrans %}</p>
+            <ul>
+                {% for item in similar %}
+                <li>
+                    <a href="{{ item.url }}">{{ item.description or _('Untitled card') }}</a>
+                    <span class="similar-cards-date">{{ item.date }}</span>
+                    <span class="search-activities">
+                        {%- for a in item.activities -%}
+                        {% if not loop.first %} · {% endif %}<span{% if a.notable %} class="is-notable"{% endif %}>{{ a.label }} {{ a.count }}</span>
+                        {%- endfor -%}
+                    </span>
+                    {% if item.extra %}<span class="similar-cards-controllers">{{ _('Also: %(names)s', names=item.extra|join(', ')) }}</span>{% endif %}
+                    {% if item.missing %}<span class="similar-cards-controllers">{{ _('Without: %(names)s', names=item.missing|join(', ')) }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
         <div class="form-section tools-section" style="margin-top: 2rem;">
             <h3>🔗 {{ _('Export & Tools') }}</h3>
 

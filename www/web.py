@@ -20,6 +20,7 @@ from scripts import (
 )
 from scripts import database
 from scripts.device_names import legacy_name
+from search_page import similar_items
 import i18n
 from i18n import _
 from scripts import card_language
@@ -714,7 +715,8 @@ def generate():
                            binds_url=binds_url_dynamic,
                            unsupported_devices=unsupported_devices,
                            supported_devices=supportedDevices,
-                           missing_commands=_missing_commands(xml, display_groups))
+                           missing_commands=_missing_commands(xml, display_groups),
+                           similar=similar_items(run_id, xml))
 
 @web_bp.route('/stats')
 def stats():
@@ -1047,6 +1049,7 @@ def show_binds(run_id):
                            card_language_names=i18n.NAMES,
                            missing_commands=_missing_commands(xml, display_groups, card_lang)
                            if not source_missing else [],
+                           similar=similar_items(run_id, xml),
                            image_dir=run_id[:2] if card_lang == 'en' else f'{run_id[:2]}/{card_lang}')
 
 

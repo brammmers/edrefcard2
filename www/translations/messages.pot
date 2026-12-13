@@ -930,6 +930,25 @@ msgstr ""
 msgid "Share of public cards that bind this command"
 msgstr ""
 
+msgid "Other cards for these controllers"
+msgstr ""
+
+msgid ""
+"Public cards made for the same controllers, the closest bindings first. Under each: how many "
+"commands it binds on its controllers, by activity."
+msgstr ""
+
+msgid "Untitled card"
+msgstr ""
+
+#, python-format
+msgid "Also: %(names)s"
+msgstr ""
+
+#, python-format
+msgid "Without: %(names)s"
+msgstr ""
+
 msgid "Export & Tools"
 msgstr ""
 
@@ -1026,9 +1045,6 @@ msgid ""
 msgstr ""
 
 msgid "Card"
-msgstr ""
-
-msgid "Untitled card"
 msgstr ""
 
 msgid "Commands bound on the controllers, by activity. Highlighted: more than on most cards."

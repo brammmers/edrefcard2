@@ -123,6 +123,7 @@ def profile(xml, names):
     kinds = Counter()
     modifiers = set()
     counts = Counter()
+    bound = set()
     for element in root:
         control = controls.get(element.tag)
         if not control:
@@ -133,9 +134,9 @@ def profile(xml, names):
             device, key = slot.get('Device') or '', slot.get('Key') or ''
             if not key or device in ('', '{NoDevice}'):
                 continue
-            for mod in slot.findall('Modifier'):
-                if mod.get('Key'):
-                    modifiers.add((mod.get('Device'), mod.get('Key')))
+            slot_mods = sorted((m.get('Device') or '', m.get('Key')) for m in slot.findall('Modifier') if m.get('Key'))
+            modifiers.update(slot_mods)
+            bound.add((element.tag, device.upper(), key, tuple(slot_mods)))
             if device == KEYBOARD:
                 kinds['keyboard'] += 1
                 continue
@@ -159,6 +160,8 @@ def profile(xml, names):
         'counts': dict(counts),
         'kinds': dict(kinds),
         'modifiers': len(modifiers),
+        # the same bindings, whatever the title: game presets and files uploaded again
+        'binds_hash': hashlib.sha1(repr(sorted(bound)).encode('utf-8')).hexdigest()[:16],
     }
 
 
@@ -652,3 +655,132 @@ def search(configs_dir, query, limit=60, embedder=embed):
         'facets': plan,
         'dense': dense,
     }
+
+
+# ---- similar cards -----------------------------------------------------------
+
+SIMILAR_LIMIT = 5
+SIMILAR_MIN_BINDINGS = 10   # a card binding almost nothing on its controllers shows nothing useful
+SIMILAR_MIN_OVERLAP = 0.6   # share of controllers in common (Jaccard): 3 of 4, 2 of 3, not 1 of 2
+NAMES_MAX_AGE = 600
+SIMILAR_CACHE_MAX = 2000
+
+_names_cache = {'at': 0.0, 'names': None}
+
+
+def _cached_names():
+    """Device id -> controller name, read again every ten minutes."""
+    now = time.time()
+    if _names_cache['names'] is None or now - _names_cache['at'] > NAMES_MAX_AGE:
+        _names_cache.update(at=now, names=device_names())
+    return _names_cache['names']
+
+
+def _style(p):
+    """Unit vector of what a card binds on its controllers: command groups and activities."""
+    import math
+
+    vec = {('g', k): v for k, v in p.get('groups', {}).items()}
+    vec.update({('a', k): v for k, v in p.get('counts', {}).items()})
+    norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
+    return {k: v / norm for k, v in vec.items()}
+
+
+TITLE_NOISE = {'cmdr', 'cmd', 'my', 'the', 'elite', 'dangerous', 'ed', 'new', 'custom', 'config',
+               'configuration', 'binds', 'bindings', 'binding', 'v', 'version'}
+PRESET_COPIES = 5   # the same bindings on this many cards: a game preset or a shared file
+
+
+def _title_key(description):
+    """First two meaningful words of a title: one player's versions of a card share them."""
+    if is_default_title(description or ''):
+        return None
+    words = [w for w in re.findall(r'[a-z]+', _fold(description)) if len(w) > 1 and w not in TITLE_NOISE]
+    return ' '.join(words[:2]) or None
+
+
+def _same_series(a, b):
+    """'nyatto' and 'nyatto hosas': one title starts with the other, word for word."""
+    a, b = a.split(), b.split()
+    return a[:len(b)] == b or b[:len(a)] == a
+
+
+def similar(configs_dir, run_id, xml=None, limit=SIMILAR_LIMIT, names=None, title=None):
+    """Public cards made for the same controllers as this one, closest bindings first.
+
+    Cards with exactly the same controllers come first, then cards sharing most of
+    them. Within each group, the closer what the controllers are bound to (command
+    groups and activities), the higher. Left out: the card itself, the cards with
+    the very same bindings (copies, game presets: one shown at most) and the other
+    versions of one player's card (same first words of the title).
+    Returns [{'id', 'controllers', 'counts', 'notable', 'same'}]; [] without an index."""
+    import math
+
+    data = load(configs_dir)
+    if data is None:
+        return []
+    own = data['cards'].get(run_id)
+    cache = data.setdefault('similar_cache', OrderedDict())
+    if own and (run_id, limit) in cache:
+        return cache[(run_id, limit)]
+    if own:
+        mine, own_title = own['profile'], own.get('description')
+    else:
+        if not xml:
+            return []
+        mine = profile(xml, _cached_names() if names is None else names)
+        if mine is None:
+            return []
+        own_title = title
+    controllers = set(mine['controllers'])
+    if not controllers or mine['kinds'].get('controller', 0) < SIMILAR_MIN_BINDINGS:
+        return []
+    copies = data.get('binds_copies')
+    if copies is None:
+        copies = data['binds_copies'] = Counter(c['profile'].get('binds_hash', i) for i, c in data['cards'].items())
+    style = _style(mine)
+    picked = []
+    for cid, card in data['cards'].items():
+        p = card['profile']
+        # an index built before the fingerprint existed: every card counts as different
+        if cid == run_id or p.get('binds_hash', cid) == mine.get('binds_hash', run_id):
+            continue
+        if p['kinds'].get('controller', 0) < SIMILAR_MIN_BINDINGS:
+            continue
+        theirs = set(p['controllers'])
+        common = controllers & theirs
+        if not common:
+            continue
+        same = theirs == controllers
+        if not same and len(common) / len(controllers | theirs) < SIMILAR_MIN_OVERLAP:
+            continue
+        other = _style(p)
+        closeness = sum(v * other.get(k, 0.0) for k, v in style.items())
+        titled = 0.0 if is_default_title(card.get('description') or '') else 0.03
+        preset = 0.1 if copies.get(p.get('binds_hash', cid), 0) >= PRESET_COPIES else 0.0
+        score = closeness + titled - preset + 0.01 * math.log1p(card.get('views') or 0)
+        picked.append((same, score, cid))
+    picked.sort(key=lambda t: (not t[0], -t[1]))
+    seen_binds, seen_titles, results = set(), [_title_key(own_title)] if _title_key(own_title) else [], []
+    for same, _, cid in picked:
+        card = data['cards'][cid]
+        binds, title = card['profile'].get('binds_hash', cid), _title_key(card.get('description'))
+        if binds in seen_binds or (title and any(_same_series(title, t) for t in seen_titles)):
+            continue
+        seen_binds.add(binds)
+        if title:
+            seen_titles.append(title)
+        theirs = card['profile']['controllers']
+        results.append({'id': cid, 'same': same,
+                        'controllers': theirs,
+                        'extra': [n for n in theirs if n not in controllers],
+                        'missing': [n for n in mine['controllers'] if n not in theirs],
+                        'counts': card['profile'].get('counts', {}),
+                        'notable': card['profile'].get('notable', [])})
+        if len(results) >= limit:
+            break
+    if own:
+        cache[(run_id, limit)] = results
+        while len(cache) > SIMILAR_CACHE_MAX:
+            cache.popitem(last=False)
+    return results
