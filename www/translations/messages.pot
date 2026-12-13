@@ -892,8 +892,8 @@ msgid "%(controller)s comes in several layouts:"
 msgstr ""
 
 msgid ""
-"The card shows the layout that fits these bindings best. If its buttons do not match your "
-"controller, pick the other one."
+"Unless you pick one, the card shows the layout that fits these bindings best. If its buttons do "
+"not match your controller, pick the other one."
 msgstr ""
 
 #, python-format
