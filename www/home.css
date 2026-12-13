@@ -191,6 +191,16 @@ body.home {
 .go:hover { background: var(--orange-2); }
 .go:disabled { opacity: .7; cursor: progress; }
 
+/* ---------- tools that start from stored cards ---------- */
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 40px; }
+.tool { --cut: 16px; color: inherit; text-decoration: none; display: block; }
+.tool .in { padding: 18px 22px 20px; background: var(--hull); height: 100%; }
+.tool h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: italic 700 21px/1.2 var(--display); font-stretch: 115%; color: var(--orange); }
+.tool h2 svg { width: 20px; height: 20px; }
+.tool p { margin: 0; color: #C9C4BA; font-size: 15px; }
+.tool:hover h2 { color: var(--orange-2); }
+.tool:hover .in { background: var(--hull-2); }
+
 /* ---------- latest public cards ---------- */
 .sec { margin-top: 84px; }
 .sec-h { display: flex; align-items: baseline; gap: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
@@ -259,6 +269,7 @@ body.home {
   .console { grid-template-columns: 1fr; margin-top: 18px; }
   .p-left, .p-right { transform: none; }
   .cards { grid-template-columns: 1fr; }
+  .tools { grid-template-columns: 1fr; }
   .sec-h { flex-wrap: wrap; }
   .sec-h h2 { font-size: 26px; }
   .sec-h a { margin-left: 0; }

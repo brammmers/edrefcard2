@@ -515,3 +515,19 @@ def unknown_report_command(send):
         sent = DiscordNotifier.from_settings().send_notification(
             'Unknown controllers: weekly report', text, success=True)
         click.echo('Sent to Discord.' if sent else 'Not sent (no webhook or send failed).')
+
+
+@click.command('card-search-index')
+@with_appcontext
+def card_search_command():
+    """Build the index of /search: profile of every public card, embeddings of the new texts.
+
+    Needs OPENROUTER_API_KEY for the embeddings; without it the cards are indexed
+    for the lexical branch only. The scheduler does it once a day."""
+    from flask import current_app
+    from scripts import card_search
+
+    result = card_search.build(current_app.config['CONFIGS_FOLDER'])
+    click.echo(f"{result['cards']} cards indexed, {result['embedded']} texts embedded.")
+    if result['error']:
+        click.echo(f"Embedding stopped: {result['error']}")

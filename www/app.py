@@ -29,7 +29,7 @@ from scripts import database  # noqa: E402
 
 
 from extensions import limiter  # noqa: E402
-from commands import arrange_mapping_command, clean_cache_command, command_popularity_command, find_unsupported_command, import_defaults_command, import_live_command, rebuild_db_command, seed_aeromax_command, unknown_report_command  # noqa: E402
+from commands import arrange_mapping_command, clean_cache_command, command_popularity_command, find_unsupported_command, import_defaults_command, import_live_command, rebuild_db_command, seed_aeromax_command, unknown_report_command, card_search_command  # noqa: E402
 from flask_limiter.errors import RateLimitExceeded  # noqa: E402
 
 
@@ -129,6 +129,8 @@ from contact import contact_bp  # noqa: E402
 app.register_blueprint(contact_bp)
 from transpose_page import transpose_bp  # noqa: E402
 app.register_blueprint(transpose_bp)
+from search_page import search_bp  # noqa: E402
+app.register_blueprint(search_bp)
 
 
 # Initialize Limiter
@@ -164,6 +166,7 @@ app.cli.add_command(seed_aeromax_command)
 app.cli.add_command(arrange_mapping_command)
 app.cli.add_command(command_popularity_command)
 app.cli.add_command(unknown_report_command)
+app.cli.add_command(card_search_command)
 
 
 # =============================================================================
@@ -255,6 +258,17 @@ def init_backup_scheduler():
             partial(run_weekly, app.config['CONFIGS_FOLDER']),
             CronTrigger(minute=30),
             id='unknown_report',
+            replace_existing=True,
+            misfire_grace_time=1800,
+            coalesce=True
+        )
+        # Natural-language search of the public cards (/search): profiles and
+        # embeddings built again once the index is a day old (scripts/card_search.py).
+        from scripts import card_search
+        scheduler.add_job(
+            partial(card_search.refresh_if_stale, app.config['CONFIGS_FOLDER']),
+            CronTrigger(minute=40),
+            id='card_search_index',
             replace_existing=True,
             misfire_grace_time=1800,
             coalesce=True

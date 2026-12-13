@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:24+0100\n"
+"POT-Creation-Date: 2026-12-13 13:35+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -103,6 +103,36 @@ msgid ""
 msgstr ""
 "Die .binds-Datei dieser Konfiguration fehlt auf dem Server. Angezeigt werden archivierte Bilder, "
 "falls vorhanden."
+
+msgid "rudder pedals"
+msgstr "Seitenruderpedale"
+
+msgid "gamepad"
+msgstr "Gamepad"
+
+msgid "keyboard and mouse"
+msgstr "Tastatur und Maus"
+
+msgid "on foot"
+msgstr "zu Fuß"
+
+msgid "SRV"
+msgstr "SRV"
+
+msgid "fighters"
+msgstr "Jäger"
+
+msgid "exploration scanners"
+msgstr "Erkundungsscanner"
+
+msgid "galaxy map"
+msgstr "Galaxiekarte"
+
+msgid "head look"
+msgstr "Kopfsteuerung"
+
+msgid "multicrew"
+msgstr "Multicrew"
 
 #, python-format
 msgid "Button %(n)s"
@@ -247,6 +277,13 @@ msgid ""
 msgstr ""
 "Neuer Controller: Deine Belegung lässt sich von deiner Karte oder deiner Datei übertragen, jede "
 "Taste landet dort, wo die Besitzer des neuen Controllers dieselben Befehle hinlegen."
+
+msgid ""
+"Find a card: describe your controllers and how you play, and the search reads the controllers and"
+" bindings of every public card, not only its title."
+msgstr ""
+"Karte finden: Beschreibe deine Controller und deine Spielweise, die Suche liest die Controller "
+"und Belegungen jeder öffentlichen Karte, nicht nur den Titel."
 
 msgid "Language"
 msgstr "Sprache"
@@ -448,6 +485,12 @@ msgstr "Statistik"
 msgid "Menu"
 msgstr "Menü"
 
+msgid "Find a card"
+msgstr "Karte finden"
+
+msgid "New controller"
+msgstr "Neuer Controller"
+
 msgid "Introduction"
 msgstr "Einführung"
 
@@ -511,9 +554,6 @@ msgstr "Steuerungskategorien"
 
 msgid "Ship"
 msgstr "Schiff"
-
-msgid "SRV"
-msgstr "SRV"
 
 msgid "Scanners"
 msgstr "Scanner"
@@ -597,6 +637,18 @@ msgstr ""
 msgid "Generate my cards"
 msgstr "Meine Karten erstellen"
 
+msgid "More tools"
+msgstr "Weitere Werkzeuge"
+
+msgid "New controller?"
+msgstr "Neuer Controller?"
+
+msgid "Move your bindings to it: each button goes where its owners put the same commands."
+msgstr "Übertrage deine Belegung: Jede Taste landet dort, wo seine Besitzer dieselben Befehle ablegen."
+
+msgid "Describe your controllers and how you play, and see how other CMDRs bound them."
+msgstr "Beschreibe deine Controller und deine Spielweise und sieh, wie andere CMDRs sie belegt haben."
+
 msgid "Fresh from the catalogue"
 msgstr "Neu im Katalog"
 
@@ -648,6 +700,14 @@ msgstr "EDRefCard - Öffentliche Konfigurationen"
 
 msgid "Public Configurations"
 msgstr "Öffentliche Konfigurationen"
+
+#, python-format
+msgid ""
+"New: <a href=\"%(link)s\">describe the card you are looking for</a> (controllers, setup, what you"
+" do in the game)."
+msgstr ""
+"Neu: <a href=\"%(link)s\">beschreibe die Karte, die du suchst</a> (Controller, Aufbau, was du im "
+"Spiel machst)."
 
 msgid "Search"
 msgstr "Suchen"
@@ -1042,6 +1102,60 @@ msgstr ""
 msgid "Copied!"
 msgstr "Kopiert!"
 
+msgid "Find a card - EDRefCard"
+msgstr "Karte finden - EDRefCard"
+
+msgid "Describe your controllers and how you play, in your own words"
+msgstr "Beschreibe deine Controller und deine Spielweise in deinen eigenen Worten"
+
+msgid "What are you looking for?"
+msgstr "Was suchst du?"
+
+msgid "e.g. HOSAS VKB Gladiator with rudder pedals"
+msgstr "z. B. HOSAS VKB Gladiator mit Seitenruderpedalen"
+
+msgid ""
+"The search reads the controllers of each public card and what they are bound to, not only its "
+"title. Name a controller, a setup (HOTAS, HOSAS, pedals, gamepad, keyboard and mouse) or what you"
+" do in the game (on foot, SRV, fighters, exploration, VR)."
+msgstr ""
+"Die Suche liest die Controller jeder öffentlichen Karte und ihre Belegung, nicht nur den Titel. "
+"Nenne einen Controller, einen Aufbau (HOTAS, HOSAS, Pedale, Gamepad, Tastatur und Maus) oder was "
+"du im Spiel machst (zu Fuß, SRV, Jäger, Erkundung, VR)."
+
+msgid "X56 HOTAS for exploration and on foot"
+msgstr "X56 HOTAS für Erkundung und zu Fuß"
+
+msgid "HOSAS VKB Gladiator with rudder pedals"
+msgstr "HOSAS VKB Gladiator mit Seitenruderpedalen"
+
+msgid "T.16000M with a gamepad for the SRV"
+msgstr "T.16000M mit Gamepad für das SRV"
+
+msgid "keyboard and mouse only"
+msgstr "nur Tastatur und Maus"
+
+msgid "The search is not ready yet. Please try again in a few minutes."
+msgstr "Die Suche ist noch nicht bereit. Versuche es in ein paar Minuten erneut."
+
+#, python-format
+msgid "No public card matches. Try fewer words, or browse the <a href=\"%(list)s\">public cards</a>."
+msgstr ""
+"Keine öffentliche Karte passt. Versuche es mit weniger Wörtern oder durchsuche die <a "
+"href=\"%(list)s\">öffentlichen Karten</a>."
+
+#, python-format
+msgid "%(num)d card, best match first"
+msgid_plural "%(num)d cards, best match first"
+msgstr[0] "%(num)d Karte, beste Übereinstimmung zuerst"
+msgstr[1] "%(num)d Karten, beste Übereinstimmung zuerst"
+
+msgid "Card"
+msgstr "Karte"
+
+msgid "Keyboard and mouse"
+msgstr "Tastatur und Maus"
+
 msgid "EDRefCard - Global Statistics"
 msgstr "EDRefCard - Statistik"
 
@@ -1130,9 +1244,6 @@ msgstr "Befehl"
 
 msgid "Old controller"
 msgstr "Alter Controller"
-
-msgid "New controller"
-msgstr "Neuer Controller"
 
 msgid "Share of the owners who bind this command on this input"
 msgstr "Anteil der Besitzer, die diesen Befehl auf diesen Eingang legen"

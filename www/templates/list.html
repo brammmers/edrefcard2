@@ -10,6 +10,9 @@
     </div>
 
     <div id="content">
+        <p class="search-hint">{% trans trimmed link=url_for('search.search') %}
+            New: <a href="{{ link }}">describe the card you are looking for</a> (controllers, setup, what you do in the game).
+            {% endtrans %}</p>
         <!-- Search Form -->
         <form action="{{ url_for('web.list_configs') }}" id="searchForm">
             <div style="display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap;">
