@@ -34,6 +34,9 @@ MILESTONES = [
     ('2026-12-13', N_('Find a card: describe your controllers and how you play, and the search reads the controllers '
                       'and bindings of every public card, not only its title.')),
     ('2026-12-13', N_('Each card shows other public cards made for the same controllers, the closest bindings first.')),
+    ('2026-12-13', N_('A controller sold with different modules can have several layouts: each card shows the one '
+                      'that fits its bindings, and a link switches between them. First one: the VKB S-TECS '
+                      'Modern Throttle Standard.')),
 ]
 
 
