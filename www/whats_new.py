@@ -31,6 +31,8 @@ MILESTONES = [
                       'and the on-foot Ping.')),
     ('2026-12-13', N_('New controller: your bindings can move to it from your card or your file, each button going '
                       'where the owners of the new controller put the same commands.')),
+    ('2026-12-14', N_('Find a card: describe your controllers and how you play, and the search reads the controllers '
+                      'and bindings of every public card, not only its title.')),
 ]
 
 

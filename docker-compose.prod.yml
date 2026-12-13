@@ -30,6 +30,8 @@ services:
       - SMTP_USER
       - SMTP_PASSWORD
       - CONTACT_TO
+      # Natural-language card search (scripts/card_search.py): embeddings via OpenRouter
+      - OPENROUTER_API_KEY
     restart: unless-stopped
     # NO PORT MAPPING - Dokploy/Traefik handles routing automatically
     # The container listens on port 8000 internally (defined in Dockerfile)

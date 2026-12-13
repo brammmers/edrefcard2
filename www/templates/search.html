@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Find a card - EDRefCard') }}{% endblock %}
+
+{% block content %}
+<div id="container">
+    <div id="banner">
+        <h1>{{ _('Find a card') }}</h1>
+        <p class="text-muted">{{ _('Describe your controllers and how you play, in your own words') }}</p>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
+    </div>
+
+    <div id="content" class="text-left search-page">
+        <form action="{{ url_for('search.search') }}" method="get" class="search-form" role="search">
+            <label for="q">{{ _('What are you looking for?') }}</label>
+            <div class="search-row">
+                <input type="search" id="q" name="q" value="{{ query }}" maxlength="{{ max_query }}"
+                       placeholder="{{ _('e.g. HOSAS VKB Gladiator with rudder pedals') }}" autofocus>
+                <button type="submit" class="btn-primary">{{ _('Search') }}</button>
+            </div>
+            <p class="field-help">{% trans trimmed %}
+                The search reads the controllers of each public card and what they are bound to,
+                not only its title. Name a controller, a setup (HOTAS, HOSAS, pedals, gamepad,
+                keyboard and mouse) or what you do in the game (on foot, SRV, fighters, exploration, VR).
+                {% endtrans %}</p>
+            {% if not query %}
+            <ul class="search-examples">
+                {% for example in [_('X56 HOTAS for exploration and on foot'), _('HOSAS VKB Gladiator with rudder pedals'), _('T.16000M with a gamepad for the SRV'), _('keyboard and mouse only')] %}
+                <li><a href="{{ url_for('search.search', q=example) }}">{{ example }}</a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </form>
+
+        {% if unavailable %}
+        <p>{{ _('The search is not ready yet. Please try again in a few minutes.') }}</p>
+        {% elif query and not items %}
+        <p>{% trans trimmed list=url_for('web.list_configs') %}
+            No public card matches. Try fewer words, or browse the <a href="{{ list }}">public cards</a>.
+            {% endtrans %}</p>
+        {% elif items %}
+        <p class="search-count">{{ ngettext('%(num)d card, best match first', '%(num)d cards, best match first', items|length) }}</p>
+        <div class="transpose-table-wrap">
+            <table class="search-results">
+                <thead>
+                    <tr>
+                        <th>{{ _('Card') }}</th>
+                        <th>{{ _('Controllers') }}</th>
+                        <th>{{ _('Date') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <a href="{{ item.url }}">{{ item.description or _('Untitled') }}</a>
+                            {% if item.reasons %}<span class="search-reasons">{{ item.reasons|join(', ') }}</span>{% endif %}
+                        </td>
+                        <td>{{ item.controllers|join(', ') if item.controllers else _('Keyboard and mouse') }}</td>
+                        <td class="search-date">{{ item.date }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

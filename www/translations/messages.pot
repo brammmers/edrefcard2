@@ -72,6 +72,36 @@ msgid ""
 "available."
 msgstr ""
 
+msgid "rudder pedals"
+msgstr ""
+
+msgid "gamepad"
+msgstr ""
+
+msgid "keyboard and mouse"
+msgstr ""
+
+msgid "on foot"
+msgstr ""
+
+msgid "SRV"
+msgstr ""
+
+msgid "fighters"
+msgstr ""
+
+msgid "exploration scanners"
+msgstr ""
+
+msgid "galaxy map"
+msgstr ""
+
+msgid "head look"
+msgstr ""
+
+msgid "multicrew"
+msgstr ""
+
 #, python-format
 msgid "Button %(n)s"
 msgstr ""
@@ -200,6 +230,11 @@ msgstr ""
 msgid ""
 "New controller: your bindings can move to it from your card or your file, each button going where"
 " the owners of the new controller put the same commands."
+msgstr ""
+
+msgid ""
+"Find a card: describe your controllers and how you play, and the search reads the controllers and"
+" bindings of every public card, not only its title."
 msgstr ""
 
 msgid "Language"
@@ -393,6 +428,12 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
+msgid "Find a card"
+msgstr ""
+
+msgid "New controller"
+msgstr ""
+
 msgid "Introduction"
 msgstr ""
 
@@ -453,9 +494,6 @@ msgid "Control categories"
 msgstr ""
 
 msgid "Ship"
-msgstr ""
-
-msgid "SRV"
 msgstr ""
 
 msgid "Scanners"
@@ -538,6 +576,18 @@ msgstr ""
 msgid "Generate my cards"
 msgstr ""
 
+msgid "More tools"
+msgstr ""
+
+msgid "New controller?"
+msgstr ""
+
+msgid "Move your bindings to it: each button goes where its owners put the same commands."
+msgstr ""
+
+msgid "Describe your controllers and how you play, and see how other CMDRs bound them."
+msgstr ""
+
 msgid "Fresh from the catalogue"
 msgstr ""
 
@@ -588,6 +638,12 @@ msgid "EDRefCard - Public Configurations"
 msgstr ""
 
 msgid "Public Configurations"
+msgstr ""
+
+#, python-format
+msgid ""
+"New: <a href=\"%(link)s\">describe the card you are looking for</a> (controllers, setup, what you"
+" do in the game)."
 msgstr ""
 
 msgid "Search"
@@ -921,6 +977,55 @@ msgstr ""
 msgid "Copied!"
 msgstr ""
 
+msgid "Find a card - EDRefCard"
+msgstr ""
+
+msgid "Describe your controllers and how you play, in your own words"
+msgstr ""
+
+msgid "What are you looking for?"
+msgstr ""
+
+msgid "e.g. HOSAS VKB Gladiator with rudder pedals"
+msgstr ""
+
+msgid ""
+"The search reads the controllers of each public card and what they are bound to, not only its "
+"title. Name a controller, a setup (HOTAS, HOSAS, pedals, gamepad, keyboard and mouse) or what you"
+" do in the game (on foot, SRV, fighters, exploration, VR)."
+msgstr ""
+
+msgid "X56 HOTAS for exploration and on foot"
+msgstr ""
+
+msgid "HOSAS VKB Gladiator with rudder pedals"
+msgstr ""
+
+msgid "T.16000M with a gamepad for the SRV"
+msgstr ""
+
+msgid "keyboard and mouse only"
+msgstr ""
+
+msgid "The search is not ready yet. Please try again in a few minutes."
+msgstr ""
+
+#, python-format
+msgid "No public card matches. Try fewer words, or browse the <a href=\"%(list)s\">public cards</a>."
+msgstr ""
+
+#, python-format
+msgid "%(num)d card, best match first"
+msgid_plural "%(num)d cards, best match first"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Card"
+msgstr ""
+
+msgid "Keyboard and mouse"
+msgstr ""
+
 msgid "EDRefCard - Global Statistics"
 msgstr ""
 
@@ -1001,9 +1106,6 @@ msgid "Command"
 msgstr ""
 
 msgid "Old controller"
-msgstr ""
-
-msgid "New controller"
 msgstr ""
 
 msgid "Share of the owners who bind this command on this input"
