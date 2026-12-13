@@ -79,8 +79,9 @@ def similar_items(run_id, xml=None):
         items.append({
             'url': url_for('web.show_binds', run_id=hit['id']),
             'description': '' if card_search.is_default_title(description) else description,
-            # only worth showing when they differ from the card's own controllers
-            'controllers': [] if hit['same'] else hit['controllers'],
+            # what differs from the card's own controllers, nothing when they are the same
+            'extra': hit.get('extra', []),
+            'missing': hit.get('missing', []),
             'activities': activity_line(hit.get('counts', {}), hit.get('notable', [])),
             'date': _date(row.get('created_at')),
         })

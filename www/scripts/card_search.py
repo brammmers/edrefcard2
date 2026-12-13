@@ -699,6 +699,12 @@ def _title_key(description):
     return ' '.join(words[:2]) or None
 
 
+def _same_series(a, b):
+    """'nyatto' and 'nyatto hosas': one title starts with the other, word for word."""
+    a, b = a.split(), b.split()
+    return a[:len(b)] == b or b[:len(a)] == a
+
+
 def similar(configs_dir, run_id, xml=None, limit=SIMILAR_LIMIT, names=None, title=None):
     """Public cards made for the same controllers as this one, closest bindings first.
 
@@ -755,17 +761,20 @@ def similar(configs_dir, run_id, xml=None, limit=SIMILAR_LIMIT, names=None, titl
         score = closeness + titled - preset + 0.01 * math.log1p(card.get('views') or 0)
         picked.append((same, score, cid))
     picked.sort(key=lambda t: (not t[0], -t[1]))
-    seen_binds, seen_titles, results = set(), {_title_key(own_title)} - {None}, []
+    seen_binds, seen_titles, results = set(), [_title_key(own_title)] if _title_key(own_title) else [], []
     for same, _, cid in picked:
         card = data['cards'][cid]
         binds, title = card['profile'].get('binds_hash', cid), _title_key(card.get('description'))
-        if binds in seen_binds or (title and title in seen_titles):
+        if binds in seen_binds or (title and any(_same_series(title, t) for t in seen_titles)):
             continue
         seen_binds.add(binds)
         if title:
-            seen_titles.add(title)
+            seen_titles.append(title)
+        theirs = card['profile']['controllers']
         results.append({'id': cid, 'same': same,
-                        'controllers': card['profile']['controllers'],
+                        'controllers': theirs,
+                        'extra': [n for n in theirs if n not in controllers],
+                        'missing': [n for n in mine['controllers'] if n not in theirs],
                         'counts': card['profile'].get('counts', {}),
                         'notable': card['profile'].get('notable', [])})
         if len(results) >= limit:

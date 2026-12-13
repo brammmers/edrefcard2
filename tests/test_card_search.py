@@ -217,7 +217,9 @@ class SimilarTests(unittest.TestCase):
         with app.test_request_context():
             items = search_page.similar_items('s01')
         self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]['controllers'], [])   # same controllers: not repeated
+        self.assertEqual((items[0]['extra'], items[0]['missing']), ([], []))   # same controllers
+        self.assertTrue(cs._same_series('nyatto', 'nyatto hosas'))
+        self.assertFalse(cs._same_series('dual alphas', 'dual alpha'))
         self.assertIn('/binds/s0', items[0]['url'])
 
 

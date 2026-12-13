@@ -184,7 +184,8 @@
                         {% if not loop.first %} · {% endif %}<span{% if a.notable %} class="is-notable"{% endif %}>{{ a.label }} {{ a.count }}</span>
                         {%- endfor -%}
                     </span>
-                    {% if item.controllers %}<span class="similar-cards-controllers">{{ item.controllers|join(', ') }}</span>{% endif %}
+                    {% if item.extra %}<span class="similar-cards-controllers">{{ _('Also: %(names)s', names=item.extra|join(', ')) }}</span>{% endif %}
+                    {% if item.missing %}<span class="similar-cards-controllers">{{ _('Without: %(names)s', names=item.missing|join(', ')) }}</span>{% endif %}
                 </li>
                 {% endfor %}
             </ul>

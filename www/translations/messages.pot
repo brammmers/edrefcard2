@@ -941,6 +941,14 @@ msgstr ""
 msgid "Untitled card"
 msgstr ""
 
+#, python-format
+msgid "Also: %(names)s"
+msgstr ""
+
+#, python-format
+msgid "Without: %(names)s"
+msgstr ""
+
 msgid "Export & Tools"
 msgstr ""
 

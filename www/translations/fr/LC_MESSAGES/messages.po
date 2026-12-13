@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 16:27+0100\n"
+"POT-Creation-Date: 2026-12-13 16:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -1082,6 +1082,14 @@ msgstr ""
 
 msgid "Untitled card"
 msgstr "Carte sans titre"
+
+#, python-format
+msgid "Also: %(names)s"
+msgstr "En plus : %(names)s"
+
+#, python-format
+msgid "Without: %(names)s"
+msgstr "Sans : %(names)s"
 
 msgid "Export & Tools"
 msgstr "Export et outils"
