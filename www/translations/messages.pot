@@ -242,12 +242,12 @@ msgstr ""
 msgid "Return to homepage"
 msgstr ""
 
-#, python-format
-msgid "New controllers: %(names)s"
-msgstr ""
+msgid "New controller:"
+msgid_plural "New controllers:"
+msgstr[0] ""
+msgstr[1] ""
 
-#, python-format
-msgid "Newer versions now recognised on the existing cards: %(names)s"
+msgid "Newer versions now recognised on the existing cards:"
 msgstr ""
 
 msgid "Nothing yet."
@@ -1043,6 +1043,12 @@ msgid "Bindings of the card <a href=\"%(link)s\">%(card)s</a>."
 msgstr ""
 
 msgid "Your bindings file"
+msgstr ""
+
+msgid "Choose a .binds file"
+msgstr ""
+
+msgid "or drop it here"
 msgstr ""
 
 #, python-format

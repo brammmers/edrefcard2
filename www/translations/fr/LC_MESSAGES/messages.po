@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:18+0100\n"
+"POT-Creation-Date: 2026-12-13 12:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -296,13 +296,13 @@ msgstr "Nouveaux contrôleurs et changements du site, du plus récent au plus an
 msgid "Return to homepage"
 msgstr "Retour à l’accueil"
 
-#, python-format
-msgid "New controllers: %(names)s"
-msgstr "Nouveaux contrôleurs : %(names)s"
+msgid "New controller:"
+msgid_plural "New controllers:"
+msgstr[0] "Nouveau contrôleur :"
+msgstr[1] "Nouveaux contrôleurs :"
 
-#, python-format
-msgid "Newer versions now recognised on the existing cards: %(names)s"
-msgstr "Versions récentes désormais reconnues sur les cartes existantes : %(names)s"
+msgid "Newer versions now recognised on the existing cards:"
+msgstr "Versions récentes désormais reconnues sur les cartes existantes :"
 
 msgid "Nothing yet."
 msgstr "Rien pour l’instant."
@@ -1189,6 +1189,12 @@ msgstr "Assignations de la carte <a href=\"%(link)s\">%(card)s</a>."
 
 msgid "Your bindings file"
 msgstr "Votre fichier d’assignations"
+
+msgid "Choose a .binds file"
+msgstr "Choisir un fichier .binds"
+
+msgid "or drop it here"
+msgstr "ou le déposer ici"
 
 #, python-format
 msgid ""

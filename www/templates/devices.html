@@ -33,7 +33,7 @@
             {% for device in devices %}
             <li>
                 <a href="{{ url_for('web.show_device', device_name=device.name) }}">
-                    <strong>{{ device.name }}</strong>
+                    <strong>{{ device.get('label', device.name) }}</strong>
                 </a>
                 <a href="{{ url_for('web.list_configs', deviceFilter=device.name) }}"
                     title="{{ _('Search configurations using this device') }}" style="margin-left: 0.5rem; text-decoration: none;">

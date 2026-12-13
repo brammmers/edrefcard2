@@ -1245,6 +1245,23 @@ main {
   white-space: nowrap;
 }
 
+/* What's new: controllers listed one per line, as plain bullets inside the day's card */
+#content.changelog ul ul {
+  display: block;
+  list-style: disc;
+  margin: var(--spacing-xs) 0 0;
+  padding-left: var(--spacing-lg);
+}
+
+#content.changelog ul ul li,
+#content.changelog ul ul li:hover {
+  padding: 2px 0;
+  background: none;
+  border-radius: 0;
+  border-left: none;
+  transform: none;
+}
+
 /* ===== Move bindings to a new controller (/transpose) ===== */
 .transpose-page {
   max-width: 860px;
@@ -1253,6 +1270,36 @@ main {
 .transpose-page code {
   font-size: 0.85em;
   overflow-wrap: anywhere;
+}
+
+.transpose-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.transpose-file.is-over {
+  border-color: var(--ed-orange);
+}
+
+.transpose-file-name {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Hidden but still focusable, so the browser can flag a missing file. */
+.transpose-page input.transpose-file-input {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .transpose-steps {

@@ -96,7 +96,11 @@
                 {% else %}
                 <div class="field">
                     <label for="bindings">{{ _('Your bindings file') }}</label>
-                    <input type="file" id="bindings" name="bindings" accept=".binds" required>
+                    <label for="bindings" class="transpose-file" id="bindings-drop">
+                        <span class="btn-secondary">{{ _('Choose a .binds file') }}</span>
+                        <span class="transpose-file-name" id="bindings-name">{{ _('or drop it here') }}</span>
+                    </label>
+                    <input type="file" id="bindings" name="bindings" accept=".binds" required class="transpose-file-input">
                     <p class="field-help">{% trans trimmed folder=bindings_folder %}
                         It is in <code>{{ folder }}</code>,
                         usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new one.
@@ -192,9 +196,23 @@
 
     var file = document.getElementById('bindings');
     if (!file) return;
+    var drop = document.getElementById('bindings-drop');
+    ['dragenter', 'dragover'].forEach(function (type) {
+        drop.addEventListener(type, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+        drop.addEventListener(type, function () { drop.classList.remove('is-over'); });
+    });
+    drop.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (!e.dataTransfer.files.length) return;
+        file.files = e.dataTransfer.files;
+        file.dispatchEvent(new Event('change'));
+    });
     file.addEventListener('change', function () {
         var old = document.getElementById('old');
         if (!file.files.length) return;
+        document.getElementById('bindings-name').textContent = file.files[0].name;
         file.files[0].text().then(function (text) {
             var counts = {};
             var re = /<(Primary|Secondary|Binding)\s+Device="([^"]*)"\s+Key="([^"]+)"/g, m;

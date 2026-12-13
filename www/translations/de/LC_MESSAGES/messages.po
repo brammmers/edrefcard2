@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 10:18+0100\n"
+"POT-Creation-Date: 2026-12-13 12:24+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -290,13 +290,13 @@ msgstr "Neue Controller und Änderungen an der Seite, das Neueste zuerst"
 msgid "Return to homepage"
 msgstr "Zurück zur Startseite"
 
-#, python-format
-msgid "New controllers: %(names)s"
-msgstr "Neue Controller: %(names)s"
+msgid "New controller:"
+msgid_plural "New controllers:"
+msgstr[0] "Neuer Controller:"
+msgstr[1] "Neue Controller:"
 
-#, python-format
-msgid "Newer versions now recognised on the existing cards: %(names)s"
-msgstr "Neuere Versionen werden jetzt auf den bestehenden Karten erkannt: %(names)s"
+msgid "Newer versions now recognised on the existing cards:"
+msgstr "Neuere Versionen werden jetzt auf den bestehenden Karten erkannt:"
 
 msgid "Nothing yet."
 msgstr "Noch nichts."
@@ -1174,6 +1174,12 @@ msgstr "Belegung der Karte <a href=\"%(link)s\">%(card)s</a>."
 
 msgid "Your bindings file"
 msgstr "Deine Belegungsdatei"
+
+msgid "Choose a .binds file"
+msgstr ".binds-Datei auswählen"
+
+msgid "or drop it here"
+msgstr "oder hier ablegen"
 
 #, python-format
 msgid ""
