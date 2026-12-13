@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:50+0100\n"
+"POT-Creation-Date: 2026-12-13 10:11+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -13,7 +13,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.16.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 msgid "Please choose what your message is about."
 msgstr "Bitte wähle, worum es geht."
@@ -104,6 +104,57 @@ msgstr ""
 "Die .binds-Datei dieser Konfiguration fehlt auf dem Server. Angezeigt werden archivierte Bilder, "
 "falls vorhanden."
 
+#, python-format
+msgid "Button %(n)s"
+msgstr "Taste %(n)s"
+
+#, python-format
+msgid "%(axis)s axis"
+msgstr "Achse %(axis)s"
+
+msgid "up"
+msgstr "oben"
+
+msgid "down"
+msgstr "unten"
+
+msgid "left"
+msgstr "links"
+
+msgid "right"
+msgstr "rechts"
+
+#, python-format
+msgid "Hat %(n)s %(direction)s"
+msgstr "Hat %(n)s %(direction)s"
+
+msgid "Choose your .binds file."
+msgstr "Wähle deine .binds-Datei."
+
+msgid "Only .binds files are allowed"
+msgstr "Nur .binds-Dateien sind erlaubt"
+
+msgid "File too large. Maximum size is 500KB"
+msgstr "Datei zu groß. Höchstens 500 KB"
+
+msgid "Invalid file encoding. UTF-8 required"
+msgstr "Ungültige Kodierung. UTF-8 erforderlich"
+
+msgid "This is not an Elite Dangerous bindings file."
+msgstr "Das ist keine Belegungsdatei von Elite Dangerous."
+
+msgid "Choose the controller you are leaving: it must be one of the file."
+msgstr "Wähle den Controller, den du ersetzt: Er muss in der Datei vorkommen."
+
+msgid "Choose your new controller in the list."
+msgstr "Wähle deinen neuen Controller aus der Liste."
+
+msgid "This file already uses that controller."
+msgstr "Diese Datei verwendet diesen Controller bereits."
+
+msgid "Something went wrong. Please try again later."
+msgstr "Etwas ist schiefgelaufen. Versuch es später noch einmal."
+
 msgid "Configuration not found"
 msgstr "Konfiguration nicht gefunden"
 
@@ -119,17 +170,8 @@ msgstr ""
 "Keine Belegungsdatei übermittelt. Bitte geh zurück und wähle deine .binds-Datei wie beschrieben "
 "aus."
 
-msgid "Only .binds files are allowed"
-msgstr "Nur .binds-Dateien sind erlaubt"
-
-msgid "File too large. Maximum size is 500KB"
-msgstr "Datei zu groß. Höchstens 500 KB"
-
 msgid "Invalid XML structure detected"
 msgstr "Ungültige XML-Struktur erkannt"
-
-msgid "Invalid file encoding. UTF-8 required"
-msgstr "Ungültige Kodierung. UTF-8 erforderlich"
 
 msgid "File validation failed"
 msgstr "Prüfung der Datei fehlgeschlagen"
@@ -195,7 +237,9 @@ msgid "Each card lists the commands most players bind that it leaves unbound."
 msgstr "Jede Karte zeigt die Befehle, die die meisten Spieler belegen und die auf ihr unbelegt sind."
 
 msgid "Cards show the Manifest Scan Neutraliser of the Law and Disorder update, and the on-foot Ping."
-msgstr "Die Karten zeigen den Manifest-Scan-Neutralisator aus dem Update Law and Disorder und den Ping zu Fuß."
+msgstr ""
+"Die Karten zeigen den Manifest-Scan-Neutralisator aus dem Update Law and Disorder und den Ping zu"
+" Fuß."
 
 msgid "Language"
 msgstr "Sprache"
@@ -951,6 +995,9 @@ msgstr "Direkter Link"
 msgid "Copy to Clipboard"
 msgstr "In die Zwischenablage kopieren"
 
+msgid "New controller? Move these bindings"
+msgstr "Neuer Controller? Belegung übertragen"
+
 msgid "Download PDF"
 msgstr "PDF herunterladen"
 
@@ -1020,4 +1067,155 @@ msgstr "Verwendungen"
 
 msgid "New Configurations"
 msgstr "Neue Konfigurationen"
+
+msgid "New controller - EDRefCard"
+msgstr "Neuer Controller - EDRefCard"
+
+msgid "Move your bindings to a new controller"
+msgstr "Deine Belegung auf einen neuen Controller übertragen"
+
+msgid "Keep your commands when you change joystick, throttle or pedals"
+msgstr "Behalte deine Befehle, wenn du Joystick, Schubhebel oder Pedale wechselst"
+
+msgid ""
+"Each button of your old controller moves, with every command it carries, to the button where the "
+"owners of the new controller put those commands most often. The choice comes from the cards "
+"stored on EDRefCard; your keyboard, mouse and other controllers are left as they are."
+msgstr ""
+"Jede Taste deines alten Controllers wandert mit allen ihren Befehlen auf die Taste, auf die die "
+"Besitzer des neuen Controllers diese Befehle am häufigsten legen. Die Auswahl stammt aus den auf "
+"EDRefCard gespeicherten Karten; Tastatur, Maus und andere Controller bleiben unverändert."
+
+#, python-format
+msgid "%(n)s of your %(total)s bindings moved to the %(name)s."
+msgstr "%(n)s deiner %(total)s Belegungen sind auf den %(name)s übertragen."
+
+#, python-format
+msgid "%(n)s to redo by hand, listed below."
+msgstr "Von Hand neu zu belegen: %(n)s (siehe unten)."
+
+#, python-format
+msgid "Download %(file)s"
+msgstr "%(file)s herunterladen"
+
+msgid "Keep a copy of your current file: the download has the same name."
+msgstr "Behalte eine Kopie deiner aktuellen Datei: Der Download hat denselben Namen."
+
+#, python-format
+msgid "Put the new file in <code>%(folder)s</code>, in place of the old one."
+msgstr "Lege die neue Datei in <code>%(folder)s</code> ab, anstelle der alten."
+
+msgid ""
+"Start the game and check the controls: axis inversion and dead zones are those of your old "
+"controller."
+msgstr ""
+"Starte das Spiel und prüfe die Steuerung: Achsinvertierung und Totzonen stammen von deinem alten "
+"Controller."
+
+#, python-format
+msgid "Based on %(n)s cards of owners of this controller. The file uses the hardware ID %(id)s."
+msgstr ""
+"Grundlage: %(n)s Karten von Besitzern dieses Controllers. Die Datei verwendet die Hardware-ID "
+"%(id)s."
+
+msgid "Command"
+msgstr "Befehl"
+
+msgid "Old controller"
+msgstr "Alter Controller"
+
+msgid "New controller"
+msgstr "Neuer Controller"
+
+msgid "Share of the owners who bind this command on this input"
+msgstr "Anteil der Besitzer, die diesen Befehl auf diesen Eingang legen"
+
+msgid "Owners"
+msgstr "Besitzer"
+
+msgid "its modifier button has no place"
+msgstr "die Modifikatortaste hat keinen Platz"
+
+msgid "no free input left"
+msgstr "kein freier Eingang mehr"
+
+#, python-format
+msgid "Moved where the owners put them (%(n)s)"
+msgstr "Dort, wo die Besitzer sie hinlegen (%(n)s)"
+
+#, python-format
+msgid "Moved to a free input (%(n)s)"
+msgstr "Auf einen freien Eingang gelegt (%(n)s)"
+
+msgid ""
+"Their usual places were taken by commands more owners agree on, or no owner binds them: check "
+"that these inputs suit you."
+msgstr ""
+"Ihr üblicher Platz war durch Befehle belegt, bei denen sich mehr Besitzer einig sind, oder kein "
+"Besitzer belegt sie: Prüfe, ob dir diese Eingänge passen."
+
+#, python-format
+msgid "To redo by hand (%(n)s)"
+msgstr "Von Hand neu belegen (%(n)s)"
+
+msgid "Move another controller"
+msgstr "Einen weiteren Controller übertragen"
+
+#, python-format
+msgid "Bindings of the card <a href=\"%(link)s\">%(card)s</a>."
+msgstr "Belegung der Karte <a href=\"%(link)s\">%(card)s</a>."
+
+msgid "Your bindings file"
+msgstr "Deine Belegungsdatei"
+
+#, python-format
+msgid ""
+"It is in <code>%(folder)s</code>, usually <code>Custom.4.2.binds</code>. Nothing is stored: the "
+"file is only read to build the new one."
+msgstr ""
+"Sie liegt in <code>%(folder)s</code>, meist <code>Custom.4.2.binds</code>. Nichts wird "
+"gespeichert: Die Datei wird nur gelesen, um die neue zu erstellen."
+
+msgid "The controller you are leaving"
+msgstr "Der Controller, den du ersetzt"
+
+msgid "Choose your file first"
+msgstr "Wähle zuerst deine Datei"
+
+msgid "Unknown controller"
+msgstr "Unbekannter Controller"
+
+#, python-format
+msgid "%(num)d binding"
+msgid_plural "%(num)d bindings"
+msgstr[0] "%(num)d Belegung"
+msgstr[1] "%(num)d Belegungen"
+
+msgid "Your new controller"
+msgstr "Dein neuer Controller"
+
+#, python-format
+msgid "%(num)d card"
+msgid_plural "%(num)d cards"
+msgstr[0] "%(num)d Karte"
+msgstr[1] "%(num)d Karten"
+
+msgid "Controllers with at least 30 cards on EDRefCard."
+msgstr "Controller mit mindestens 30 Karten auf EDRefCard."
+
+msgid "Hardware ID"
+msgstr "Hardware-ID"
+
+msgid ""
+"This controller exists under several IDs; the most common one is chosen. Change it only if the "
+"game does not recognise your controller with the new file."
+msgstr ""
+"Diesen Controller gibt es unter mehreren IDs; die häufigste ist ausgewählt. Ändere sie nur, wenn "
+"das Spiel deinen Controller mit der neuen Datei nicht erkennt."
+
+msgid "Move my bindings"
+msgstr "Belegung übertragen"
+
+msgid "No controller in this file: only keyboard and mouse."
+msgstr "Kein Controller in dieser Datei: nur Tastatur und Maus."
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:50+0100\n"
+"POT-Creation-Date: 2026-12-13 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -13,7 +13,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.16.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 msgid "Please choose what your message is about."
 msgstr "Choisissez l’objet de votre message."
@@ -105,6 +105,57 @@ msgstr ""
 "Le fichier .binds de cette configuration est absent du serveur. Les images archivées sont "
 "affichées s’il y en a."
 
+#, python-format
+msgid "Button %(n)s"
+msgstr "Bouton %(n)s"
+
+#, python-format
+msgid "%(axis)s axis"
+msgstr "Axe %(axis)s"
+
+msgid "up"
+msgstr "haut"
+
+msgid "down"
+msgstr "bas"
+
+msgid "left"
+msgstr "gauche"
+
+msgid "right"
+msgstr "droite"
+
+#, python-format
+msgid "Hat %(n)s %(direction)s"
+msgstr "Chapeau %(n)s %(direction)s"
+
+msgid "Choose your .binds file."
+msgstr "Choisissez votre fichier .binds."
+
+msgid "Only .binds files are allowed"
+msgstr "Seuls les fichiers .binds sont acceptés"
+
+msgid "File too large. Maximum size is 500KB"
+msgstr "Fichier trop volumineux. 500 Ko au maximum"
+
+msgid "Invalid file encoding. UTF-8 required"
+msgstr "Encodage du fichier non valide. UTF-8 requis"
+
+msgid "This is not an Elite Dangerous bindings file."
+msgstr "Ce n’est pas un fichier d’assignations d’Elite Dangerous."
+
+msgid "Choose the controller you are leaving: it must be one of the file."
+msgstr "Choisissez le contrôleur que vous remplacez : il doit figurer dans le fichier."
+
+msgid "Choose your new controller in the list."
+msgstr "Choisissez votre nouveau contrôleur dans la liste."
+
+msgid "This file already uses that controller."
+msgstr "Ce fichier utilise déjà ce contrôleur."
+
+msgid "Something went wrong. Please try again later."
+msgstr "Une erreur est survenue. Réessayez plus tard."
+
 msgid "Configuration not found"
 msgstr "Configuration introuvable"
 
@@ -120,17 +171,8 @@ msgstr ""
 "Aucun fichier de commandes reçu. Revenez en arrière et choisissez votre fichier .binds comme "
 "indiqué."
 
-msgid "Only .binds files are allowed"
-msgstr "Seuls les fichiers .binds sont acceptés"
-
-msgid "File too large. Maximum size is 500KB"
-msgstr "Fichier trop volumineux. 500 Ko au maximum"
-
 msgid "Invalid XML structure detected"
 msgstr "Structure XML non valide"
-
-msgid "Invalid file encoding. UTF-8 required"
-msgstr "Encodage du fichier non valide. UTF-8 requis"
 
 msgid "File validation failed"
 msgstr "La vérification du fichier a échoué"
@@ -194,10 +236,14 @@ msgid "Visual keyboard in German QWERTZ."
 msgstr "Clavier dessiné en QWERTZ allemand."
 
 msgid "Each card lists the commands most players bind that it leaves unbound."
-msgstr "Chaque carte liste les commandes que la plupart des joueurs assignent et qu’elle laisse sans assignation."
+msgstr ""
+"Chaque carte liste les commandes que la plupart des joueurs assignent et qu’elle laisse sans "
+"assignation."
 
 msgid "Cards show the Manifest Scan Neutraliser of the Law and Disorder update, and the on-foot Ping."
-msgstr "Les cartes affichent le neutraliseur de scan de manifeste de la mise à jour Law and Disorder, et le Ping à pied."
+msgstr ""
+"Les cartes affichent le neutraliseur de scan de manifeste de la mise à jour Law and Disorder, et "
+"le Ping à pied."
 
 msgid "Language"
 msgstr "Langue"
@@ -964,6 +1010,9 @@ msgstr "Lien direct"
 msgid "Copy to Clipboard"
 msgstr "Copier dans le presse-papiers"
 
+msgid "New controller? Move these bindings"
+msgstr "Nouveau contrôleur ? Transposez ces assignations"
+
 msgid "Download PDF"
 msgstr "Télécharger le PDF"
 
@@ -1033,4 +1082,155 @@ msgstr "Utilisations"
 
 msgid "New Configurations"
 msgstr "Nouvelles configurations"
+
+msgid "New controller - EDRefCard"
+msgstr "Nouveau contrôleur - EDRefCard"
+
+msgid "Move your bindings to a new controller"
+msgstr "Transposer vos assignations sur un nouveau contrôleur"
+
+msgid "Keep your commands when you change joystick, throttle or pedals"
+msgstr "Gardez vos commandes quand vous changez de manche, de manette des gaz ou de palonnier"
+
+msgid ""
+"Each button of your old controller moves, with every command it carries, to the button where the "
+"owners of the new controller put those commands most often. The choice comes from the cards "
+"stored on EDRefCard; your keyboard, mouse and other controllers are left as they are."
+msgstr ""
+"Chaque bouton de votre ancien contrôleur passe, avec toutes ses commandes, sur le bouton où les "
+"propriétaires du nouveau les placent le plus souvent. Le choix vient des cartes enregistrées sur "
+"EDRefCard ; votre clavier, votre souris et vos autres contrôleurs ne changent pas."
+
+#, python-format
+msgid "%(n)s of your %(total)s bindings moved to the %(name)s."
+msgstr "%(n)s de vos %(total)s assignations passent sur le %(name)s."
+
+#, python-format
+msgid "%(n)s to redo by hand, listed below."
+msgstr "À refaire à la main : %(n)s (voir plus bas)."
+
+#, python-format
+msgid "Download %(file)s"
+msgstr "Télécharger %(file)s"
+
+msgid "Keep a copy of your current file: the download has the same name."
+msgstr "Gardez une copie de votre fichier actuel : le téléchargement porte le même nom."
+
+#, python-format
+msgid "Put the new file in <code>%(folder)s</code>, in place of the old one."
+msgstr "Placez le nouveau fichier dans <code>%(folder)s</code>, à la place de l’ancien."
+
+msgid ""
+"Start the game and check the controls: axis inversion and dead zones are those of your old "
+"controller."
+msgstr ""
+"Lancez le jeu et vérifiez les commandes : l’inversion des axes et les zones mortes sont celles de"
+" votre ancien contrôleur."
+
+#, python-format
+msgid "Based on %(n)s cards of owners of this controller. The file uses the hardware ID %(id)s."
+msgstr ""
+"D’après %(n)s cartes de propriétaires de ce contrôleur. Le fichier utilise l’identifiant matériel"
+" %(id)s."
+
+msgid "Command"
+msgstr "Commande"
+
+msgid "Old controller"
+msgstr "Ancien contrôleur"
+
+msgid "New controller"
+msgstr "Nouveau contrôleur"
+
+msgid "Share of the owners who bind this command on this input"
+msgstr "Part des propriétaires qui placent cette commande sur cette entrée"
+
+msgid "Owners"
+msgstr "Propriétaires"
+
+msgid "its modifier button has no place"
+msgstr "son bouton modificateur n’a pas de place"
+
+msgid "no free input left"
+msgstr "plus aucune entrée libre"
+
+#, python-format
+msgid "Moved where the owners put them (%(n)s)"
+msgstr "Placées comme chez les propriétaires (%(n)s)"
+
+#, python-format
+msgid "Moved to a free input (%(n)s)"
+msgstr "Placées sur une entrée libre (%(n)s)"
+
+msgid ""
+"Their usual places were taken by commands more owners agree on, or no owner binds them: check "
+"that these inputs suit you."
+msgstr ""
+"Leur place habituelle était prise par des commandes plus consensuelles, ou aucun propriétaire ne "
+"les assigne : vérifiez que ces entrées vous conviennent."
+
+#, python-format
+msgid "To redo by hand (%(n)s)"
+msgstr "À refaire à la main (%(n)s)"
+
+msgid "Move another controller"
+msgstr "Transposer un autre contrôleur"
+
+#, python-format
+msgid "Bindings of the card <a href=\"%(link)s\">%(card)s</a>."
+msgstr "Assignations de la carte <a href=\"%(link)s\">%(card)s</a>."
+
+msgid "Your bindings file"
+msgstr "Votre fichier d’assignations"
+
+#, python-format
+msgid ""
+"It is in <code>%(folder)s</code>, usually <code>Custom.4.2.binds</code>. Nothing is stored: the "
+"file is only read to build the new one."
+msgstr ""
+"Il se trouve dans <code>%(folder)s</code>, en général <code>Custom.4.2.binds</code>. Rien n’est "
+"enregistré : le fichier sert seulement à construire le nouveau."
+
+msgid "The controller you are leaving"
+msgstr "Le contrôleur que vous remplacez"
+
+msgid "Choose your file first"
+msgstr "Choisissez d’abord votre fichier"
+
+msgid "Unknown controller"
+msgstr "Contrôleur inconnu"
+
+#, python-format
+msgid "%(num)d binding"
+msgid_plural "%(num)d bindings"
+msgstr[0] "%(num)d assignation"
+msgstr[1] "%(num)d assignations"
+
+msgid "Your new controller"
+msgstr "Votre nouveau contrôleur"
+
+#, python-format
+msgid "%(num)d card"
+msgid_plural "%(num)d cards"
+msgstr[0] "%(num)d carte"
+msgstr[1] "%(num)d cartes"
+
+msgid "Controllers with at least 30 cards on EDRefCard."
+msgstr "Contrôleurs ayant au moins 30 cartes sur EDRefCard."
+
+msgid "Hardware ID"
+msgstr "Identifiant matériel"
+
+msgid ""
+"This controller exists under several IDs; the most common one is chosen. Change it only if the "
+"game does not recognise your controller with the new file."
+msgstr ""
+"Ce contrôleur existe sous plusieurs identifiants ; le plus courant est choisi. Ne le changez que "
+"si le jeu ne reconnaît pas votre contrôleur avec le nouveau fichier."
+
+msgid "Move my bindings"
+msgstr "Transposer mes assignations"
+
+msgid "No controller in this file: only keyboard and mouse."
+msgstr "Aucun contrôleur dans ce fichier : seulement clavier et souris."
 

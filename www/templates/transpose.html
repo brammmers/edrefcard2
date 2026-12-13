@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('New controller - EDRefCard') }}{% endblock %}
+
+{% block content %}
+<div id="container">
+    <div id="banner">
+        <h1>{{ _('Move your bindings to a new controller') }}</h1>
+        <p class="text-muted">{{ _('Keep your commands when you change joystick, throttle or pedals') }}</p>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
+    </div>
+
+    <div id="content" class="text-left contact-page transpose-page">
+        <p>{% trans trimmed %}
+            Each button of your old controller moves, with every command it carries, to the button where
+            the owners of the new controller put those commands most often. The choice comes from the cards
+            stored on EDRefCard; your keyboard, mouse and other controllers are left as they are.
+            {% endtrans %}</p>
+
+        {% if error %}
+        <div class="alert alert-error" role="alert"><p>{{ error }}</p></div>
+        {% endif %}
+
+        {% if result %}
+        {% set g = result.groups %}
+        <div class="alert alert-success transpose-result" role="status">
+            <p><strong>{% trans trimmed n=g.moved|length + g.spare|length, total=result.total, name=target.name %}
+                {{ n }} of your {{ total }} bindings moved to the {{ name }}.
+                {% endtrans %}</strong>
+                {% if g.redo %}{{ _('%(n)s to redo by hand, listed below.', n=g.redo|length) }}{% endif %}</p>
+            <p><button type="button" class="btn-primary" id="transpose-download">{{ _('Download %(file)s', file=result.file_name) }}</button></p>
+            <ol class="transpose-steps">
+                <li>{% trans trimmed %}Keep a copy of your current file: the download has the same name.{% endtrans %}</li>
+                <li>{% trans trimmed folder=bindings_folder %}Put the new file in <code>{{ folder }}</code>, in place of the old one.{% endtrans %}</li>
+                <li>{% trans trimmed %}Start the game and check the controls: axis inversion and dead zones are those of your old controller.{% endtrans %}</li>
+            </ol>
+            <p class="field-help">{% trans trimmed n=result.cards, id=new_id %}
+                Based on {{ n }} cards of owners of this controller. The file uses the hardware ID {{ id }}.
+                {% endtrans %}</p>
+        </div>
+        <script type="application/json" id="transpose-file">{{ result.file|tojson }}</script>
+
+        {% macro table(items, show_share) %}
+        <div class="transpose-table-wrap">
+        <table class="transpose-table">
+            <thead><tr>
+                <th>{{ _('Command') }}</th><th>{{ _('Old controller') }}</th><th>{{ _('New controller') }}</th>
+                {% if show_share %}<th title="{{ _('Share of the owners who bind this command on this input') }}">{{ _('Owners') }}</th>{% endif %}
+            </tr></thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>{{ item.command }}{% if item.mode %} <span class="text-muted">{{ item.mode }}</span>{% endif %}</td>
+                    <td>{{ item.old }}{% for m in item.modifiers %} + {{ m }}{% endfor %}</td>
+                    <td>{% if item.new %}{{ item.new }}{% for m in item.new_modifiers %} + {{ m }}{% endfor %}
+                        {% elif item.reason == 'modifier' %}<span class="text-muted">{{ _('its modifier button has no place') }}</span>
+                        {% else %}<span class="text-muted">{{ _('no free input left') }}</span>{% endif %}</td>
+                    {% if show_share %}<td>{{ item.share }} %</td>{% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% endmacro %}
+
+        {% if g.moved %}
+        <details class="transpose-group" open>
+            <summary>{{ _('Moved where the owners put them (%(n)s)', n=g.moved|length) }}</summary>
+            {{ table(g.moved, true) }}
+        </details>
+        {% endif %}
+        {% if g.spare %}
+        <details class="transpose-group" open>
+            <summary>{{ _('Moved to a free input (%(n)s)', n=g.spare|length) }}</summary>
+            <p class="field-help">{% trans trimmed %}Their usual places were taken by commands more owners agree on, or no owner binds them: check that these inputs suit you.{% endtrans %}</p>
+            {{ table(g.spare, false) }}
+        </details>
+        {% endif %}
+        {% if g.redo %}
+        <details class="transpose-group" open>
+            <summary>{{ _('To redo by hand (%(n)s)', n=g.redo|length) }}</summary>
+            {{ table(g.redo, false) }}
+        </details>
+        {% endif %}
+
+        <p><a href="{{ url_for('transpose.transpose', **({'from': from_card} if from_card else {})) }}">{{ _('Move another controller') }}</a></p>
+        {% else %}
+
+        <form method="post" action="{{ url_for('transpose.transpose') }}" enctype="multipart/form-data" class="contact-form" id="transpose-form">
+            <div class="form-section">
+                {% if from_card %}
+                <input type="hidden" name="from" value="{{ from_card }}">
+                <p>{% trans trimmed card=from_card, link=url_for('web.show_binds', run_id=from_card) %}
+                    Bindings of the card <a href="{{ link }}">{{ card }}</a>.
+                    {% endtrans %}</p>
+                {% else %}
+                <div class="field">
+                    <label for="bindings">{{ _('Your bindings file') }}</label>
+                    <input type="file" id="bindings" name="bindings" accept=".binds" required>
+                    <p class="field-help">{% trans trimmed folder=bindings_folder %}
+                        It is in <code>{{ folder }}</code>,
+                        usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new one.
+                        {% endtrans %}</p>
+                </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="old">{{ _('The controller you are leaving') }}</label>
+                    <select id="old" name="old" required{% if not controllers and not from_card %} disabled{% endif %}>
+                        {% if not controllers %}<option value="" selected disabled>{{ _('Choose your file first') }}</option>{% endif %}
+                        {% for c in controllers %}
+                        <option value="{{ c.id }}" {% if values.old == c.id %}selected{% endif %}>{{ c.name or _('Unknown controller') }} ({{ c.id }}), {{ ngettext('%(num)d binding', '%(num)d bindings', c.count) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="target">{{ _('Your new controller') }}</label>
+                    <select id="target" name="target" required>
+                        <option value="" {% if not values.target %}selected{% endif %} disabled>{{ _('Choose…') }}</option>
+                        {% for t in catalog %}
+                        <option value="{{ t.ref }}" {% if values.target == t.ref %}selected{% endif %}>{{ t.name }} ({{ ngettext('%(num)d card', '%(num)d cards', t.cards) }})</option>
+                        {% endfor %}
+                    </select>
+                    <p class="field-help">{{ _('Controllers with at least 30 cards on EDRefCard.') }}</p>
+                </div>
+
+                <div class="field" id="new-id-field" hidden>
+                    <label for="new_id">{{ _('Hardware ID') }}</label>
+                    <select id="new_id" name="new_id"></select>
+                    <p class="field-help">{% trans trimmed %}
+                        This controller exists under several IDs; the most common one is chosen. Change it only if the game
+                        does not recognise your controller with the new file.
+                        {% endtrans %}</p>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">{{ _('Move my bindings') }}</button>
+        </form>
+        <script type="application/json" id="transpose-ids">{{ ids_json|tojson }}</script>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var download = document.getElementById('transpose-download');
+    if (download) {
+        download.addEventListener('click', function () {
+            var text = JSON.parse(document.getElementById('transpose-file').textContent);
+            var url = URL.createObjectURL(new Blob([text], {type: 'application/xml'}));
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = {{ (result.file_name if result else 'Custom.4.2.binds')|tojson }};
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+        return;
+    }
+    var idsNode = document.getElementById('transpose-ids');
+    if (!idsNode) return;
+    var ids = JSON.parse(idsNode.textContent);
+    var names = {};
+    var targetSelect = document.getElementById('target');
+    Object.keys(ids).forEach(function (ref) {
+        var option = targetSelect.querySelector('option[value="' + CSS.escape(ref) + '"]');
+        ids[ref].forEach(function (item) { names[item[0]] = option ? option.textContent.replace(/ \([^)]*\)$/, '') : ''; });
+    });
+    var labels = {
+        unknown: {{ _('Unknown controller')|tojson }},
+        empty: {{ _('No controller in this file: only keyboard and mouse.')|tojson }}
+    };
+
+    function fillNewIds() {
+        var field = document.getElementById('new-id-field');
+        var select = document.getElementById('new_id');
+        var list = ids[targetSelect.value] || [];
+        select.innerHTML = '';
+        list.forEach(function (item) {
+            var option = document.createElement('option');
+            option.value = item[0];
+            option.textContent = item[0];
+            select.appendChild(option);
+        });
+        field.hidden = list.length < 2;
+    }
+    targetSelect.addEventListener('change', fillNewIds);
+    fillNewIds();
+
+    var file = document.getElementById('bindings');
+    if (!file) return;
+    file.addEventListener('change', function () {
+        var old = document.getElementById('old');
+        if (!file.files.length) return;
+        file.files[0].text().then(function (text) {
+            var counts = {};
+            var re = /<(Primary|Secondary|Binding)\s+Device="([^"]*)"\s+Key="([^"]+)"/g, m;
+            while ((m = re.exec(text))) {
+                if (['Keyboard', 'Mouse', '{NoDevice}', ''].indexOf(m[2]) < 0) counts[m[2]] = (counts[m[2]] || 0) + 1;
+            }
+            var devices = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+            old.innerHTML = '';
+            if (!devices.length) {
+                var none = document.createElement('option');
+                none.value = '';
+                none.textContent = labels.empty;
+                old.appendChild(none);
+                old.disabled = true;
+                return;
+            }
+            devices.forEach(function (id) {
+                var option = document.createElement('option');
+                option.value = id;
+                option.textContent = (names[id] || labels.unknown) + ' (' + id + ')';
+                old.appendChild(option);
+            });
+            old.disabled = false;
+        });
+    });
+})();
+</script>
+{% endblock %}

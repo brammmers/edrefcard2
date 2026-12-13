@@ -55,6 +55,9 @@ Everything merged into `main` since 2.2.0. Since 16 November 2026 this code serv
 * **What's new** (`/changelog`): a public page linked from the footers; new controllers and aliases are read
   from the database, the site milestones are written by hand in `whats_new.py`.
 * **Commands**: Law and Disorder's Scan Neutraliser and the on-foot Ping on the cards.
+* **New controller** (`/transpose`, linked from every card): a player's bindings move to another controller,
+  input by input, where the owners of the new controller put the same commands (statistics of the stored cards,
+  `scripts/transpose.py`); the moved `.binds` is offered for download with what went where and what to redo.
 * **Controls**: Camera and Settlement categories.
 * **Unlisted cards**: uploaders can keep a card out of the public catalogue; it stays reachable by its link.
 * **Catalogue** (`/list`): free-text search, pagination, device filters with consistent counts.
