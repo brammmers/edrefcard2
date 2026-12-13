@@ -20,7 +20,7 @@ LEGACY_NAMES = {
     'Cougar': 'Thrustmaster MFD Cougar',
     'DS4': 'Sony DualShock 4',
     'GamePad': 'Gamepad (Xbox layout)',
-    'Gladiator': 'VKB Gladiator',
+    'Gladiator': 'VKB Gladiator (Mk.II)',
     'HotasCougar': 'Thrustmaster HOTAS Cougar',
     'Logitech710WirelessGamepad': 'Logitech F710 Wireless Gamepad',
     'LogitechExtreme3DPro': 'Logitech Extreme 3D Pro',
