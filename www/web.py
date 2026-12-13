@@ -45,21 +45,30 @@ _VISUAL_KEYBOARD_LAYOUTS = {
 # Route handlers
 
 
-def render_data_driven(physical_keys, modifiers, devices, config, public, styling, errors=None):
+def render_data_driven(physical_keys, modifiers, devices, config, public, styling, errors=None,
+                       wanted_layouts=None, layouts=None):
     """Render data-driven cards for any device matching a controller_mappings entry.
 
     Returns (image_base_names, handled_device_keys). The clean image + box layout
     come from controller_mappings; the binding text comes from the uploaded config.
+
+    A controller can have several layouts (same hardware ID, other modules or
+    numbering): the one drawn is the reader's pick (wanted_layouts, mapping ids)
+    or the one that fits the bindings best (mapping_runtime.choose_layout).
+    layouts, when given, receives one entry per such controller:
+    {'device': key, 'chosen': id, 'options': [(id, name)]}.
     """
     import json
+    from scripts.mapping_runtime import bound_commands, choose_layout
     created, handled = [], set()
     try:
-        rows = database.get_published_controller_mappings()
+        rows = database.get_published_controller_mappings(variants=True)
     except Exception as e:
         logError(f"data-driven: cannot load mappings: {e}\n")
         return created, handled
     index = {}
-    for row in rows:
+    # the default layout of a controller first, its variants after it
+    for row in sorted(rows, key=database.is_layout_variant):
         # Draft mappings (mapper work awaiting admin review) are not rendered
         if row.get('status', 'published') != 'published':
             continue
@@ -67,11 +76,12 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
             m = json.loads(row['mapping_json'])
         except Exception:
             continue
-        for did in (m.get('device_ids') or [row.get('device_id')]):
+        ids = [m['variant_of']] if m.get('variant_of') else (m.get('device_ids') or [row.get('device_id')])
+        for did in ids:
             if did:
                 # Case-insensitive: .binds device IDs are uppercase, mappers
                 # may store them in any case (see get_controller_mapping_by_device_id)
-                index[str(did).upper()] = m
+                index.setdefault(str(did).upper(), []).append((row.get('id'), m))
     if not index:
         return created, handled
     for device_key in list(devices.keys()):
@@ -83,9 +93,16 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
             idx = int(idx)
         except ValueError:
             continue
-        m = index.get(dev_id.upper())
-        if not m:
+        candidates = index.get(dev_id.upper())
+        if not candidates:
             continue
+        mapping_id, m = choose_layout(candidates, bound_commands(physical_keys, [dev_id], idx),
+                                      wanted_layouts)
+        if len(candidates) > 1 and layouts is not None:
+            layouts.append({'device': device_key, 'chosen': mapping_id,
+                            'title': candidates[0][1].get('title') or dev_id,
+                            'options': [(mid, cm.get('layout_name') or cm.get('title') or str(mid))
+                                        for mid, cm in candidates]})
         # Same hardware in another mode, left to legacy templates. The S-TECS
         # virtual controllers no longer reach this point: the parser merges
         # them onto index 0 (parser._mergeVirtualControllers).
@@ -126,6 +143,21 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
     return created, handled
 
 
+def _layout_links(run_id, layouts):
+    """Switch between the layouts of a controller that has several, for the card page."""
+    from urllib.parse import urlencode
+    links = []
+    for entry in layouts or []:
+        ids = {int(mid) for mid, _ in entry['options']}
+        keep = [(k, v) for k, v in request.args.items(multi=True)
+                if not (k == 'layout' and v.isdigit() and int(v) in ids)] if request.method == 'GET' else []
+        options = [{'name': name, 'current': int(mid) == int(entry['chosen']),
+                    'url': url_for('web.show_binds', run_id=run_id) + '?' + urlencode(keep + [('layout', mid)])}
+                   for mid, name in entry['options']]
+        links.append({'title': entry['title'], 'options': options})
+    return links
+
+
 # ---- render cache ------------------------------------------------------------
 # A card page used to redraw every image with ImageMagick on each view, which
 # is slow and is what made a worker grow to 1.4 GB. The result of a render is
@@ -154,11 +186,13 @@ def _render_build():
     return _render_build_stamp
 
 
-def _render_signature(xml, display_groups, styling, keyboard_display, card_lang='en'):
+def _render_signature(xml, display_groups, styling, keyboard_display, card_lang='en', layouts=None):
     import hashlib
     import json
     mappings, aliases = database.get_render_dependencies()
     extra = {'card_lang': card_lang} if card_lang != 'en' else {}  # English keeps its signatures
+    if layouts:
+        extra['layouts'] = sorted(layouts)
     payload = json.dumps({
         **extra,
         'cache': _RENDER_CACHE_VERSION,
@@ -610,6 +644,7 @@ def generate():
     list_publicly = request.form.get('public') == 'on'
     data_driven_images = []
     handled_dd = set()
+    layouts = []
     created_images = []
     unsupported_devices = []
     keyboard_layout_image = False
@@ -622,7 +657,7 @@ def generate():
         # clean image + box layout, filled with this config's real bindings.
         # First, so that a published mapping replaces a legacy template.
         dd_created, handled_dd = render_data_driven(physical_keys, modifiers, devices,
-                                                    config, public, styling, errors)
+                                                    config, public, styling, errors, layouts=layouts)
         data_driven_images.extend(dd_created)
 
         created_images, unsupported_devices = generate_legacy_images(
@@ -716,7 +751,8 @@ def generate():
                            unsupported_devices=unsupported_devices,
                            supported_devices=supportedDevices,
                            missing_commands=_missing_commands(xml, display_groups),
-                           similar=similar_items(run_id, xml))
+                           similar=similar_items(run_id, xml),
+                           layout_links=_layout_links(run_id, layouts))
 
 @web_bp.route('/stats')
 def stats():
@@ -906,6 +942,10 @@ def show_binds(run_id):
     keyboard_layout_image = False
     data_driven_images = []
     handled_dd = set()
+    layouts = []
+
+    # Layout picked by the reader for a controller that has several (?layout=<mapping id>)
+    wanted_layouts = sorted({int(v) for v in request.args.getlist('layout') if v.isdigit()})[:4]
 
     # Serve the previous render when nothing it depends on has changed
     signature = cached = None
@@ -914,7 +954,8 @@ def show_binds(run_id):
         try:
             signature = _render_signature(
                 xml, display_groups, styling,
-                db_config.get('keyboard_display', 'text') if db_config else 'text', card_lang)
+                db_config.get('keyboard_display', 'text') if db_config else 'text', card_lang,
+                wanted_layouts)
             cached = _load_render_cache(images, signature)
         except Exception as e:
             logError(f'render cache unavailable for {run_id}: {e}\n')
@@ -923,6 +964,7 @@ def show_binds(run_id):
         if cached is not None:
             created_images = cached['created_images']
             data_driven_images = cached['data_driven_images']
+            layouts = cached.get('layouts') or []
             unsupported_devices = cached['unsupported_devices']
             keyboard_layout_image = bool(cached.get('keyboard_layout_image'))
             errors.unhandledDevicesWarnings = cached['errors'].get('unhandled_devices_warnings', '')
@@ -941,7 +983,8 @@ def show_binds(run_id):
 
                 # Data-driven controllers first (same order and reason as generate())
                 dd_created, handled_dd = render_data_driven(physical_keys, modifiers, devices,
-                                                            images, True, styling, errors)
+                                                            images, True, styling, errors,
+                                                            wanted_layouts, layouts)
                 data_driven_images.extend(dd_created)
 
                 created_images, unsupported_devices = generate_legacy_images(
@@ -1013,6 +1056,7 @@ def show_binds(run_id):
             'data_driven_images': data_driven_images,
             'unsupported_devices': unsupported_devices,
             'keyboard_layout_image': keyboard_layout_image,
+            'layouts': layouts,
             'errors': {
                 'unhandled_devices_warnings': errors.unhandledDevicesWarnings,
                 'misconfiguration_warnings': errors.misconfigurationWarnings,
@@ -1050,6 +1094,7 @@ def show_binds(run_id):
                            missing_commands=_missing_commands(xml, display_groups, card_lang)
                            if not source_missing else [],
                            similar=similar_items(run_id, xml),
+                           layout_links=_layout_links(run_id, layouts),
                            image_dir=run_id[:2] if card_lang == 'en' else f'{run_id[:2]}/{card_lang}')
 
 

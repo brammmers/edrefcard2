@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 16:42+0100\n"
+"POT-Creation-Date: 2026-12-13 18:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -1019,6 +1019,20 @@ msgid "Pick the language you play in: the card uses the words of your in-game Co
 msgstr ""
 "Choisissez la langue dans laquelle vous jouez : la carte reprend les termes du menu Commandes du "
 "jeu."
+
+msgid "Controller layout"
+msgstr "Disposition du contrôleur"
+
+#, python-format
+msgid "%(controller)s comes in several layouts:"
+msgstr "%(controller)s existe en plusieurs dispositions :"
+
+msgid ""
+"Unless you pick one, the card shows the layout that fits these bindings best. If its buttons do "
+"not match your controller, pick the other one."
+msgstr ""
+"Sauf si vous en choisissez une, la carte montre la disposition qui correspond le mieux à ces "
+"liaisons. Si ses boutons ne correspondent pas à votre contrôleur, choisissez l’autre."
 
 #, python-format
 msgid "%(device)s reference card"

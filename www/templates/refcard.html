@@ -71,6 +71,16 @@
         </nav>
         {% endif %}
 
+        {% if layout_links is defined and layout_links %}
+        {% for entry in layout_links %}
+        <nav class="card-lang-switch card-layout-switch" aria-label="{{ _('Controller layout') }}">
+            <span class="card-lang-label">{{ _('%(controller)s comes in several layouts:', controller=entry.title) }}</span>
+            {% for option in entry.options %}{% if not loop.first %} · {% endif %}{% if option.current %}<strong aria-current="true">{{ option.name }}</strong>{% else %}<a href="{{ option.url }}" rel="nofollow">{{ option.name }}</a>{% endif %}{% endfor %}
+            <span class="card-lang-note">{{ _('Unless you pick one, the card shows the layout that fits these bindings best. If its buttons do not match your controller, pick the other one.') }}</span>
+        </nav>
+        {% endfor %}
+        {% endif %}
+
         {% if created_images or data_driven_images or keyboard_layout_image or device_for_block_image %}
         {% for image in created_images %}
         {% if '::' in image %}

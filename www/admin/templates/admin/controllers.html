@@ -223,6 +223,14 @@
                                 <input type="checkbox" name="mirror" value="1"> mirror</label>
                             <button class="btn btn-outline btn-sm" type="submit">Duplicate</button>
                         </form>
+                        <form method="post" action="{{ url_for('admin.controllers_duplicate') }}" style="display:flex;gap:0.25rem;align-items:center"
+                              title="Same hardware ID, other modules or numbering: a second drawing, picked per card from its bindings">
+                            <input type="hidden" name="mapping_id" value="{{ m.id }}">
+                            <input type="hidden" name="layout" value="1">
+                            <input type="text" name="layout_name" placeholder="Layout name"
+                                   style="width:130px;padding:0.25rem 0.5rem;font-size:0.8rem">
+                            <button class="btn btn-outline btn-sm" type="submit">Add layout</button>
+                        </form>
                         {% if role == 'admin' %}
                         <form method="post" action="{{ url_for('admin.controllers_delete') }}"
                               onsubmit="return confirm('Delete mapping &quot;{{ m.device_name }}&quot;? Its version history is kept.')">

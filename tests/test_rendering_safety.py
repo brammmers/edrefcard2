@@ -542,8 +542,9 @@ class FlowLayoutAndPrecedenceTests(unittest.TestCase):
         rendered = []
         import json
         web = functions('www/web.py', ['render_data_driven'], {
-            'database': SimpleNamespace(get_published_controller_mappings=lambda: [
-                {'status': 'published', 'device_id': 'STECS', 'mapping_json': json.dumps(mapping)}]),
+            'database': SimpleNamespace(get_published_controller_mappings=lambda variants=False: [
+                {'status': 'published', 'device_id': 'STECS', 'mapping_json': json.dumps(mapping)}],
+                is_layout_variant=lambda row: False),
             'createDataDrivenImage': lambda m, *a, **kw: rendered.append(kw['deviceIndex']),
             'logError': lambda *a: None})
         self.assertEqual(web['render_data_driven']({}, {}, {'STECS::0': {}}, None, False, 'Group'),
