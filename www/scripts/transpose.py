@@ -103,6 +103,7 @@ def catalog():
         return _CATALOG['data']
     from . import database
     from .bindingsData import apply_legacy_device_aliases, supportedDevices
+    from .device_names import legacy_name
 
     apply_legacy_device_aliases(database.list_legacy_device_aliases())
     targets = {}
@@ -110,8 +111,7 @@ def catalog():
         if key == 'Keyboard':
             continue
         ids = {h.split('::')[0] for h in device.get('HandledDevices', [])} - NOT_CONTROLLERS
-        # 'VPC-ALPHA-Prime-Right' -> 'VPC ALPHA Prime Right', as on the What's new page
-        targets[f'legacy:{key}'] = {'name': key.replace('-', ' '), 'ids': ids}
+        targets[f'legacy:{key}'] = {'name': legacy_name(key), 'ids': ids}
     for row in database.get_published_controller_mappings():
         try:
             mapping = json.loads(row.get('mapping_json') or '{}')

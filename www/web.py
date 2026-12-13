@@ -19,6 +19,7 @@ from scripts import (
     slugify
 )
 from scripts import database
+from scripts.device_names import legacy_name
 import i18n
 from i18n import _
 from scripts import card_language
@@ -355,17 +356,11 @@ def _home_card_images(run_id, listing=None, first=()):
     return [config_dir / n for n in home_cards.card_images(run_id, names, first)]
 
 
-def _home_readable(key):
-    """'SaitekX56' -> 'Saitek X56', 'VKB-Gladiator-NXT-Premium-Right' -> 'VKB Gladiator NXT Premium Right'."""
-    import re
-    return re.sub(r'(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Z][a-z])', ' ', key).replace('-', ' ')
-
-
 def _home_device_names(community_rows):
     """Template name (as stored with each card) -> name shown on the home."""
     names = {}
     for key, info in supportedDevices.items():
-        names.setdefault(info.get('Template', key), _home_readable(key))
+        names.setdefault(info.get('Template', key), legacy_name(key))
     for row in community_rows:
         if row.get('template_name') and row.get('device_name'):
             names[row['template_name']] = row['device_name']
@@ -517,8 +512,8 @@ def changelog():
     except Exception as e:
         logError(f'changelog: cannot load controller news: {e}\n')
         news = []
-    # 'VPC-WarBRD-DELTA-Left' -> 'VPC WarBRD DELTA Left' (the legacy card's key)
-    days = whats_new.entries(news, i18n.gettext, alias_name=lambda key: key.replace('-', ' '))
+    # aliases are named after the legacy card they join (scripts/device_names.py)
+    days = whats_new.entries(news, i18n.gettext, alias_name=legacy_name)
     return render_template('changelog.html', days=days)
 
 @web_bp.route('/generate', methods=['POST'])
@@ -825,15 +820,17 @@ def list_configs():
         configs.append({
             'url': url_for('web.show_binds', run_id=config['id'], _external=True),
             'description': config.get('description') or '',  # empty: "Untitled" in the template
-            'controllers': ', '.join(sorted(controllers_list)),
+            'controllers': ', '.join(sorted(legacy_name(d) if d in supportedDevices else d
+                                            for d in controllers_list)),
             'date': date_str,
         })
     
-    controllers = sorted(supportedDevices.keys())
+    controllers = sorted(supportedDevices.keys(), key=lambda k: legacy_name(k).lower())
     selected_controllers = set(device_filters)
     
     return render_template('list.html',
                            controllers=controllers,
+                           controller_names={k: legacy_name(k) for k in controllers},
                            selected_controllers=selected_controllers,
                            items=configs,
                            total=total_configs,
@@ -1075,6 +1072,7 @@ def list_devices():
         
         devices.append({
             'name': name,
+            'label': legacy_name(name),
             'count': count,
             'handled_devices': supportedDevices[name]['HandledDevices'],
         })
@@ -1099,6 +1097,7 @@ def list_devices():
     except Exception as e:
         logError(f'devices page: cannot load data-driven mappings: {e}\n')
 
+    devices.sort(key=lambda d: d['label'].lower())
     return render_template('devices.html', devices=devices, dd_devices=dd_devices)
 
 @web_bp.route('/device/<device_name>')
