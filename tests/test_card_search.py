@@ -53,10 +53,13 @@ class ProfileTests(unittest.TestCase):
         p = cs.profile(X56_EXPLORER, NAMES)
         self.assertEqual(p['controllers'], ['Logitech X56 (Saitek X56 Rhino)'])
         self.assertIn('hotas', cs.setup(p))
-        self.assertEqual(cs.activities(p), ['OnFoot', 'Scanners'])
-        text = cs.profile_text(p, 'My explorer')
+        self.assertEqual(cs.activities(p), ['exploration', 'OnFoot'])
+        self.assertEqual(p['counts'], {'combat': 1, 'exploration': 3, 'OnFoot': 3})
+        text = cs.profile_text(p, 'My explorer', {'exploration': 3, 'OnFoot': 20})
         self.assertIn('"My explorer"', text)
-        self.assertIn('on foot', text)
+        self.assertIn('exploration (FSS and DSS scanners, galaxy map, jumps) 3 (more than most cards)', text)
+        self.assertIn('on foot 3', text)
+        self.assertNotIn('on foot 3 (more', text)
         h = cs.profile(HOSAS_PEDALS, NAMES)
         self.assertEqual(cs.setup(h), {'hosas', 'pedals'})
         self.assertEqual(cs.setup(cs.profile(KEYBOARD, NAMES)), {'keyboard'})
@@ -112,7 +115,7 @@ class IndexTests(unittest.TestCase):
         # x56 is a hard filter, and the copy uploaded again shows once
         self.assertEqual(len(found['results']), 1)
         self.assertIn(found['results'][0]['id'], ('aaa001', 'aaa005'))
-        self.assertIn('Scanners', found['results'][0]['reasons'])
+        self.assertEqual(found['results'][0]['counts']['exploration'], 3)
         found = cs.search(self.configs, 'two sticks and rudder pedals', embedder=fake_embedder)
         self.assertEqual(found['results'][0]['id'], 'aaa002')
 
@@ -123,6 +126,22 @@ class IndexTests(unittest.TestCase):
         found = cs.search(self.configs, 'kbm', embedder=down)
         self.assertFalse(found['dense'])
         self.assertEqual([r['id'] for r in found['results']], ['aaa003'])
+
+    def test_the_card_strongest_on_the_asked_activity_comes_first(self):
+        more = binds([('ExplorationFSSEnter', 'SaitekX56Throttle', f'Joy_{n}') for n in range(1, 4)]
+                     + [('GalaxyMapOpen', 'SaitekX56Throttle', 'Joy_5'), ('SystemMapOpen', 'SaitekX56Throttle', 'Joy_6'),
+                        ('Hyperspace', 'SaitekX56Throttle', 'Joy_7'), ('PrimaryFire', 'SaitekX56Joystick', 'Joy_1')])
+        path = self.configs / 'bb' / 'bbb001.binds'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(more, 'utf-8')
+        with database.get_db() as conn:
+            conn.execute("INSERT INTO configurations (id, description, is_public) VALUES ('bbb001', 'Configuration custom-4-2-ab12', 1)")
+        self.build()
+        found = cs.search(self.configs, 'x56 for deep space exploration', embedder=fake_embedder)
+        self.assertEqual([r['id'] for r in found['results']][0], 'bbb001')
+        self.assertIn('exploration', found['results'][0]['notable'])
+        self.assertTrue(cs.is_default_title('Configuration custom-4-2-ab12'))
+        self.assertFalse(cs.is_default_title('My X56 configuration'))
 
     def test_no_index_yet(self):
         self.assertIsNone(cs.search(self.configs, 'anything', embedder=fake_embedder))
@@ -163,15 +182,19 @@ class PageTests(unittest.TestCase):
         self.assertIn('HOSAS VKB Gladiator with rudder pedals', page)
 
     def test_results_with_their_reasons(self):
-        found = {'results': [{'id': 'aaa001', 'reasons': ['OnFoot', 'hotas'],
-                              'controllers': ['Logitech X56 (Saitek X56 Rhino)']}],
+        found = {'results': [{'id': 'aaa001', 'reasons': ['hotas'],
+                              'controllers': ['Logitech X56 (Saitek X56 Rhino)'],
+                              'counts': {'exploration': 19, 'combat': 2, 'Fighter': 5}, 'notable': ['exploration']}],
                  'facets': {}, 'dense': True}
         row = {'id': 'aaa001', 'description': 'x56 explorer', 'is_public': 1, 'created_at': '2026-12-01 10:00'}
         with patch('scripts.card_search.search', return_value=found), \
                 patch('scripts.database.get_configuration', return_value=row):
             page = self.client.get('/search?q=x56').get_data(as_text=True)
         self.assertIn('x56 explorer', page)
-        self.assertIn('on foot, HOTAS', page)
+        self.assertIn('HOTAS', page)
+        self.assertIn('<span class="is-notable">exploration 19</span>', page)
+        self.assertIn('fighters 5', page)       # covered, so shown
+        self.assertNotIn('multicrew 0', page)   # not covered, not a main activity
         self.assertIn('Logitech X56 (Saitek X56 Rhino)', page)
 
     def test_index_missing(self):

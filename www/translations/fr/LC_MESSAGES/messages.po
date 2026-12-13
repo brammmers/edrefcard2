@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:35+0100\n"
+"POT-Creation-Date: 2026-12-13 14:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -114,6 +114,12 @@ msgstr "manette de jeu"
 msgid "keyboard and mouse"
 msgstr "clavier et souris"
 
+msgid "exploration"
+msgstr "exploration"
+
+msgid "combat"
+msgstr "combat"
+
 msgid "on foot"
 msgstr "à pied"
 
@@ -122,12 +128,6 @@ msgstr "VRS"
 
 msgid "fighters"
 msgstr "chasseurs"
-
-msgid "exploration scanners"
-msgstr "scanners d’exploration"
-
-msgid "galaxy map"
-msgstr "carte galactique"
 
 msgid "head look"
 msgstr "vue libre"
@@ -1168,8 +1168,23 @@ msgid_plural "%(num)d cards, best match first"
 msgstr[0] "%(num)d carte, la plus proche en premier"
 msgstr[1] "%(num)d cartes, les plus proches en premier"
 
+msgid ""
+"Under each card: how many commands it binds on its controllers, by activity. Highlighted: more "
+"than on three cards out of four."
+msgstr ""
+"Sous chaque carte : le nombre de commandes assignées à ses contrôleurs, par activité. En couleur "
+": plus que sur trois cartes sur quatre."
+
 msgid "Card"
 msgstr "Carte"
+
+msgid "Untitled card"
+msgstr "Carte sans titre"
+
+msgid "Commands bound on the controllers, by activity. Highlighted: more than on most cards."
+msgstr ""
+"Commandes assignées aux contrôleurs, par activité. En couleur : plus que sur la plupart des "
+"cartes."
 
 msgid "Keyboard and mouse"
 msgstr "Clavier et souris"

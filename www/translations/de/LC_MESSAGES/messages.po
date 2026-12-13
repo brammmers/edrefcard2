@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:35+0100\n"
+"POT-Creation-Date: 2026-12-13 14:25+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -113,6 +113,12 @@ msgstr "Gamepad"
 msgid "keyboard and mouse"
 msgstr "Tastatur und Maus"
 
+msgid "exploration"
+msgstr "Erkundung"
+
+msgid "combat"
+msgstr "Kampf"
+
 msgid "on foot"
 msgstr "zu Fuß"
 
@@ -121,12 +127,6 @@ msgstr "SRV"
 
 msgid "fighters"
 msgstr "Jäger"
-
-msgid "exploration scanners"
-msgstr "Erkundungsscanner"
-
-msgid "galaxy map"
-msgstr "Galaxiekarte"
 
 msgid "head look"
 msgstr "Kopfsteuerung"
@@ -1150,8 +1150,23 @@ msgid_plural "%(num)d cards, best match first"
 msgstr[0] "%(num)d Karte, beste Übereinstimmung zuerst"
 msgstr[1] "%(num)d Karten, beste Übereinstimmung zuerst"
 
+msgid ""
+"Under each card: how many commands it binds on its controllers, by activity. Highlighted: more "
+"than on three cards out of four."
+msgstr ""
+"Unter jeder Karte: wie viele Befehle sie auf ihre Controller legt, nach Aktivität. Hervorgehoben:"
+" mehr als bei drei von vier Karten."
+
 msgid "Card"
 msgstr "Karte"
+
+msgid "Untitled card"
+msgstr "Karte ohne Titel"
+
+msgid "Commands bound on the controllers, by activity. Highlighted: more than on most cards."
+msgstr ""
+"Auf die Controller gelegte Befehle, nach Aktivität. Hervorgehoben: mehr als bei den meisten "
+"Karten."
 
 msgid "Keyboard and mouse"
 msgstr "Tastatur und Maus"

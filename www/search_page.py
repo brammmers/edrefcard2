@@ -14,22 +14,42 @@ MAX_QUERY = 200
 LIMIT = 60
 
 
-def reason_labels():
-    """Facets a result meets, as shown under it."""
+def setup_labels():
+    """Setup tags a result meets, as shown under its title."""
     return {
         'hosas': 'HOSAS',
         'hotas': 'HOTAS',
         'pedals': _('rudder pedals'),
         'gamepad': _('gamepad'),
         'keyboard': _('keyboard and mouse'),
+    }
+
+
+def activity_labels():
+    """Activities of the comparison line, in its order."""
+    return {
+        'exploration': _('exploration'),
+        'combat': _('combat'),
         'OnFoot': _('on foot'),
         'SRV': _('SRV'),
         'Fighter': _('fighters'),
-        'Scanners': _('exploration scanners'),
-        'Galaxy map': _('galaxy map'),
         'Head look': _('head look'),
         'Multicrew': _('multicrew'),
     }
+
+
+# Always on the line; the others only when the card covers them.
+MAIN_ACTIVITIES = ('exploration', 'combat', 'OnFoot', 'SRV')
+
+
+def activity_line(counts, notable):
+    """[{'label', 'count', 'notable'}] for the comparison line of a result."""
+    line = []
+    for key, label in activity_labels().items():
+        count = counts.get(key, 0)
+        if key in MAIN_ACTIVITIES or count >= card_search.ACTIVITY_MIN:
+            line.append({'label': label, 'count': count, 'notable': key in notable})
+    return line
 
 
 def _date(value):
@@ -52,16 +72,18 @@ def search():
         if found is None:
             unavailable = True
         else:
-            labels = reason_labels()
+            labels = setup_labels()
             for hit in found['results']:
                 row = database.get_configuration(hit['id'])
                 if not row or not row.get('is_public'):
                     continue
+                description = row.get('description') or ''
                 items.append({
                     'url': url_for('web.show_binds', run_id=hit['id']),
-                    'description': row.get('description') or '',
+                    'description': '' if card_search.is_default_title(description) else description,
                     'controllers': hit['controllers'],
                     'reasons': [labels.get(r, r) for r in hit['reasons']],
+                    'activities': activity_line(hit.get('counts', {}), hit.get('notable', [])),
                     'date': _date(row.get('created_at')),
                 })
     return render_template('search.html', query=query, items=items,

@@ -50,19 +50,36 @@ PEDALS_RE = re.compile(r'pedal|rudder', re.I)
 THROTTLE_RE = re.compile(r'throttle|stecs|quadrant|mtp', re.I)
 PANEL_RE = re.compile(r'panel|deck|mfd', re.I)
 
-# Activities: the command groups of controlsData, named as players say them.
+# Activities, as players name them, each a set of commands of controlsData.
+# Counted on the controllers only: a card that puts 19 exploration commands on its
+# stick says more than one that leaves them on the keyboard.
+EXPLORATION_SHIP = {'GalaxyMapOpen', 'SystemMapOpen', 'HyperSuperCombination', 'Hyperspace',
+                    'EngageSupercruise', 'Supercruise', 'TargetNextRouteSystem'}
 ACTIVITIES = OrderedDict([
+    ('exploration', 'exploration (FSS and DSS scanners, galaxy map, jumps)'),
+    ('combat', 'ship combat (weapons, targets, defences, power)'),
     ('OnFoot', 'on foot'),
     ('SRV', 'SRV driving'),
-    ('Fighter', 'ship-launched fighter'),
-    ('Scanners', 'exploration scanners (FSS, DSS)'),
-    ('Galaxy map', 'galaxy map'),
+    ('Fighter', 'fighter orders'),
     ('Head look', 'head look'),
     ('Multicrew', 'multicrew'),
-    ('Camera', 'camera suite'),
 ])
-# A group counts as covered by the controllers from this many bindings on them.
+# An activity counts as covered from this many commands on the controllers, and
+# stands out when the card is in the top quarter of the cards for it (the game's
+# presets already put most scanner commands on a controller: 91 % of the cards).
 ACTIVITY_MIN = 3
+NOTABLE_QUANTILE = 0.75
+
+
+def activity_of(tag, control):
+    group = control.get('Group')
+    if group in ('Scanners', 'Galaxy map') or tag in EXPLORATION_SHIP:
+        return 'exploration'
+    if group == 'Ship' and control.get('Category') == 'Combat':
+        return 'combat'
+    if group in ACTIVITIES:
+        return group
+    return None
 
 
 # ---- profile of a card -------------------------------------------------------
@@ -105,6 +122,7 @@ def profile(xml, names):
     groups = Counter()
     kinds = Counter()
     modifiers = set()
+    counts = Counter()
     for element in root:
         control = controls.get(element.tag)
         if not control:
@@ -131,10 +149,14 @@ def profile(xml, names):
                 unknown[device] += 1
             kinds['controller'] += 1
             groups[control['Group']] += 1
+            activity = activity_of(element.tag, control)
+            if activity:
+                counts[activity] += 1
     return {
         'controllers': [n for n, _ in controllers.most_common()],
         'unknown': len(unknown),
         'groups': dict(groups),
+        'counts': dict(counts),
         'kinds': dict(kinds),
         'modifiers': len(modifiers),
     }
@@ -163,10 +185,28 @@ def setup(p):
 
 
 def activities(p):
-    return [g for g in ACTIVITIES if p['groups'].get(g, 0) >= ACTIVITY_MIN]
+    return [a for a in ACTIVITIES if p.get('counts', {}).get(a, 0) >= ACTIVITY_MIN]
 
 
-def profile_text(p, description):
+def notable(p, thresholds):
+    """Activities where the card is in the top quarter of the cards."""
+    counts = p.get('counts', {})
+    return [a for a in ACTIVITIES
+            if counts.get(a, 0) >= max(ACTIVITY_MIN, thresholds.get(a, ACTIVITY_MIN))]
+
+
+def thresholds_of(profiles):
+    """Per activity, the count reached by the top quarter of the cards with controllers."""
+    result = {}
+    with_controllers = [p for p in profiles if p['kinds'].get('controller')]
+    for activity in ACTIVITIES:
+        values = sorted(p.get('counts', {}).get(activity, 0) for p in with_controllers)
+        if values:
+            result[activity] = values[min(len(values) - 1, int(len(values) * NOTABLE_QUANTILE))]
+    return result
+
+
+def profile_text(p, description, thresholds=None):
     """Short English text of a card, the one that is embedded."""
     parts = [f'Elite Dangerous bindings card "{description.strip()}".' if description.strip()
              else 'Elite Dangerous bindings card.']
@@ -190,9 +230,12 @@ def profile_text(p, description):
         words.append('mostly keyboard and mouse')
     if words:
         parts.append('Setup: ' + ', '.join(words) + '.')
-    acts = [ACTIVITIES[g] for g in activities(p)]
+    counts = p.get('counts', {})
+    standing = set(notable(p, thresholds or {}))
+    acts = [f'{ACTIVITIES[a]} {counts[a]}' + (' (more than most cards)' if a in standing else '')
+            for a in activities(p)]
     if acts:
-        parts.append('The controllers also cover: ' + ', '.join(acts) + '.')
+        parts.append('Commands on the controllers: ' + ', '.join(acts) + '.')
     if p['modifiers']:
         parts.append(f'Uses {p["modifiers"]} modifier key(s) for extra layers.')
     return ' '.join(parts)
@@ -251,7 +294,7 @@ def build(configs_dir, embedder=embed, names=None):
     with database.get_db() as conn:
         cards = [dict(r) for r in conn.execute(
             'SELECT id, description, view_count FROM configurations WHERE is_public = 1')]
-    rows = []
+    profiles = []
     for card in cards:
         path = configs_dir / card['id'][:2] / f'{card["id"]}.binds'
         try:
@@ -259,12 +302,16 @@ def build(configs_dir, embedder=embed, names=None):
         except OSError:
             continue
         p = profile(xml, names)
-        if p is None:
-            continue
+        if p is not None:
+            profiles.append((card, p))
+    thresholds = thresholds_of([p for _, p in profiles])
+    rows = []
+    for card, p in profiles:
         description = card.get('description') or ''
-        text = profile_text(p, description)
+        text = profile_text(p, '' if is_default_title(description) else description, thresholds)
         p['setup'] = sorted(setup(p))
         p['activities'] = activities(p)
+        p['notable'] = notable(p, thresholds)
         rows.append((card['id'], description, ', '.join(p['controllers']), text,
                      hashlib.sha1(text.encode('utf-8')).hexdigest(), json.dumps(p),
                      int(card.get('view_count') or 0)))
@@ -297,9 +344,18 @@ def build(configs_dir, embedder=embed, names=None):
             index.execute('DELETE FROM vectors WHERE text_hash NOT IN (SELECT text_hash FROM cards)')
             index.execute('INSERT OR REPLACE INTO meta VALUES (?, ?)',
                           ('built_at', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())))
+            index.execute('INSERT OR REPLACE INTO meta VALUES (?, ?)', ('thresholds', json.dumps(thresholds)))
         return {'cards': len(rows), 'embedded': embedded, 'error': error}
     finally:
         index.close()
+
+
+DEFAULT_TITLE = re.compile(r'Configuration [\w.-]+')
+
+
+def is_default_title(description):
+    """'Configuration custom-4-2-1p18': the title the site gives a card nobody named."""
+    return not description.strip() or bool(DEFAULT_TITLE.fullmatch(description.strip()))
 
 
 def refresh_if_stale(configs_dir, max_age=MAX_AGE, now=None):
@@ -357,7 +413,13 @@ def load(configs_dir):
     matrix = np.vstack(matrix_rows) if matrix_rows else np.zeros((0, DIM), dtype=np.float32)
     if len(matrix):
         matrix = matrix / np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-9)
-    data = {'cards': {c['id']: c for c in cards}, 'ids': ids, 'matrix': matrix}
+    conn = _connect(path)
+    try:
+        row = conn.execute("SELECT value FROM meta WHERE key = 'thresholds'").fetchone()
+    finally:
+        conn.close()
+    thresholds = json.loads(row[0]) if row else {}
+    data = {'cards': {c['id']: c for c in cards}, 'ids': ids, 'matrix': matrix, 'thresholds': thresholds}
     _loaded.update(path=path, mtime=mtime, data=data)
     return data
 
@@ -379,8 +441,10 @@ ACTIVITY_WORDS = {
     'OnFoot': r'on ?foot|odyssey|a pied|zu (fuss|fuß)|fps',
     'SRV': r'\bsrv\b|buggy|scarab|scorpion|rover',
     'Fighter': r'\bfighters?\b|\bslf\b|chasseur|jager',
-    'Scanners': r'explor|erkund|\bfss\b|\bdss\b|scanner',
-    'Galaxy map': r'galaxy map|galmap|carte galactique|galaxiekarte',
+    'exploration': (r'explor|erkund|\bfss\b|\bdss\b|scanner|deep space|galaxy map|galmap|carte galactique'
+                    r'|galaxiekarte|neutron|carto|long range|longue distance'),
+    'combat': (r'combat|\bpvp\b|\bpve\b|bounty|dogfight|\bfight(ing)?\b|conflict zone|\bcz\b|thargoid|\bax\b'
+               r'|chasse aux primes|kopfgeld|kampf'),
     'Head look': r'\bvr\b|virtual reality|realite virtuelle|head ?look|track ?ir|vue libre',
     'Multicrew': r'multi ?crew|multiequipage',
 }
@@ -450,10 +514,12 @@ def _controller_match(names, token):
     return any(part.replace('-', '') in text for part in token.split('|'))
 
 
-def _facet_score(card, plan):
-    """Share of the asked facets the card has (1 = all), and the ones it has."""
+def _facet_score(card, plan, thresholds=None):
+    """Share of the asked facets the card has (1 = all), the setup tags it meets, and
+    how strongly it covers the asked activities (1 = the top quarter of the cards)."""
     p = card['profile']
-    asked, met, reasons = 0, 0, []
+    counts = p.get('counts', {})
+    asked, met, reasons, intensity = 0, 0, [], 0.0
     for token in plan['controllers']:
         asked += 1
         if _controller_match(p['controllers'], token):
@@ -463,12 +529,13 @@ def _facet_score(card, plan):
         if tag in p.get('setup', []):
             met += 1
             reasons.append(tag)
-    for group in plan['activities']:
+    for activity in plan['activities']:
         asked += 1
-        if group in p.get('activities', []):
+        if counts.get(activity, 0) >= ACTIVITY_MIN:
             met += 1
-            reasons.append(group)
-    return (met / asked if asked else 0.0), reasons
+        top = max((thresholds or {}).get(activity, ACTIVITY_MIN), 1)
+        intensity += min(counts.get(activity, 0) / top, 2.0)
+    return (met / asked if asked else 0.0), reasons, intensity
 
 
 def _fts_query(query):
@@ -543,8 +610,12 @@ def search(configs_dir, query, limit=60, embedder=embed):
     has_facets = any(plan[k] for k in ('controllers', 'setup', 'activities'))
     if has_facets:
         # structured branch: every card meeting all the facets, most viewed first
-        full = [c for c in data['cards'].values() if _facet_score(c, plan)[0] == 1.0]
-        full.sort(key=lambda c: -c['views'])
+        thresholds = data.get('thresholds', {})
+        full = [(c, _facet_score(c, plan, thresholds)) for c in data['cards'].values()]
+        full = [(c, f) for c, f in full if f[0] == 1.0]
+        # the strongest on the asked activities first, then the most viewed
+        full.sort(key=lambda cf: (-cf[1][2], -cf[0]['views']))
+        full = [c for c, _ in full]
         lists.append([c['id'] for c in full[:DENSE_POOL]])
     scores = _rrf(*lists)
     results = []
@@ -552,7 +623,7 @@ def search(configs_dir, query, limit=60, embedder=embed):
         card = data['cards'].get(cid)
         if not card:
             continue
-        share, reasons = _facet_score(card, plan)
+        share, reasons, intensity = _facet_score(card, plan, data.get('thresholds', {}))
         if has_facets and plan['controllers'] and not all(
                 _controller_match(card['profile']['controllers'], t) for t in plan['controllers']):
             continue  # a named controller is a hard filter
@@ -561,19 +632,23 @@ def search(configs_dir, query, limit=60, embedder=embed):
         if side and any(side in _fold(n) for n in card['profile']['controllers']):
             bonus += 0.002
         # facets first, then the fused rank, then a light popularity nudge
-        results.append((share, score + bonus + 0.0005 * np.log1p(card['views']), cid, reasons))
-    results.sort(key=lambda r: (-r[0], -r[1]))
+        results.append((share, intensity, score + bonus + 0.0005 * np.log1p(card['views']), cid, reasons))
+    # facets met first, then how strongly the card covers the asked activities, then the fused rank
+    results.sort(key=lambda r: (-r[0], -round(r[1], 2), -r[2]))
     # the same card uploaded again (same description, controllers and coverage) shows once
     seen, unique = set(), []
     for item in results:
-        text_hash = data['cards'][item[2]].get('text_hash')
+        text_hash = data['cards'][item[3]].get('text_hash')
         if text_hash in seen:
             continue
         seen.add(text_hash)
         unique.append(item)
     return {
-        'results': [{'id': cid, 'reasons': reasons, 'controllers': data['cards'][cid]['profile']['controllers']}
-                    for _, _, cid, reasons in unique[:limit]],
+        'results': [{'id': cid, 'reasons': reasons,
+                     'controllers': data['cards'][cid]['profile']['controllers'],
+                     'counts': data['cards'][cid]['profile'].get('counts', {}),
+                     'notable': data['cards'][cid]['profile'].get('notable', [])}
+                    for _, _, _, cid, reasons in unique[:limit]],
         'facets': plan,
         'dense': dense,
     }
