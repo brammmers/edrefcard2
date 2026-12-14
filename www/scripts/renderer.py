@@ -1803,8 +1803,8 @@ def _leaderPoints(x, y, w, h, bx, by, via=None):
 # colour over the part of the photo the box covers, with a sharp outline, and the same
 # colour as a swatch in the box header. The leader stays, so colour is never the only
 # link between a box and its controls.
-_ZONE_FILL_OPACITY = 0.22
-_ZONE_STROKE = 6
+_ZONE_FILL_OPACITY = 0.45
+_ZONE_STROKE = 8
 
 
 def _drawZone(context, box):
