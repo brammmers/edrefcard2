@@ -23,7 +23,9 @@ def _control(name, group, order):
 class DefaultsTests(unittest.TestCase):
     def test_every_hook_is_off(self):
         self.assertEqual(renderer.TEMPLATE_OVERRIDES, [])
-        self.assertIsNone(renderer.CARD_GAME_LABEL)
+        # Off in the engine itself; EDRefCard's app.py names its game (tests/test_site_identity.py),
+        # and the module may already have been set by a test that imported the app.
+        self.assertIn('\nCARD_GAME_LABEL = None\n', inspect.getsource(renderer))
         self.assertIsNone(renderer.LEGEND_GROUPS)
         self.assertIsNone(renderer.LEGEND_CATEGORIES)
         self.assertEqual(i18n.OVERLAYS, [])
@@ -38,6 +40,13 @@ class GameOnCardTests(unittest.TestCase):
             renderer.CARD_GAME_LABEL = 'Elite: Dangerous'
             self.assertEqual(renderer.cardUrlLine('https://x/binds/a'),
                              'Elite: Dangerous · https://x/binds/a')
+            # A template whose baked title already names that game: the address alone.
+            self.assertEqual(renderer.cardUrlLine('https://x/binds/a', baked_title=True),
+                             'https://x/binds/a')
+            # Another game (screfcard rewrites those titles without Elite's name): named.
+            renderer.CARD_GAME_LABEL = 'Star Citizen'
+            self.assertEqual(renderer.cardUrlLine('https://x/binds/a', baked_title=True),
+                             'Star Citizen · https://x/binds/a')
         finally:
             renderer.CARD_GAME_LABEL = saved
 

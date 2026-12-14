@@ -193,6 +193,9 @@ def _render_signature(xml, display_groups, styling, keyboard_display, card_lang=
     extra = {'card_lang': card_lang} if card_lang != 'en' else {}  # English keeps its signatures
     if layouts:
         extra['layouts'] = sorted(layouts)
+    from scripts import renderer
+    if renderer.CARD_GAME_LABEL:  # printed before the address on every card
+        extra['game'] = renderer.CARD_GAME_LABEL
     payload = json.dumps({
         **extra,
         'cache': _RENDER_CACHE_VERSION,
@@ -1406,6 +1409,12 @@ def serve_robots():
 def serve_favicon():
     """Serve the favicon."""
     return send_from_directory(current_app.config['WWW_DIR'], 'favicon.ico')
+
+
+@web_bp.route('/apple-touch-icon.png')
+def serve_touch_icon():
+    """Home-screen icon (iOS and others look for it at this address)."""
+    return send_from_directory(current_app.config['WWW_DIR'] / 'static' / 'images', 'ed-mark-180.png')
 
 @web_bp.route('/fonts/<path:filename>')
 def serve_fonts(filename):

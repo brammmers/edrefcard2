@@ -37,11 +37,18 @@ TEMPLATE_OVERRIDES: list = []
 # Game named on every card, before its address ("Star Citizen · https://...");
 # None: the address alone. A player who prints cards for two games tells them apart.
 CARD_GAME_LABEL = None
+# The game the titles baked into the res/ templates already name ("Elite: Dangerous
+# XBox Controller Bindings"): a card drawn on such a template gets the address alone
+# when the site's game is that one, instead of naming it twice.
+TEMPLATE_TITLE_GAME = 'Elite: Dangerous'
 
 
-def cardUrlLine(url):
-    """The address line of a card, with the game's name when the site sets one."""
-    return f'{CARD_GAME_LABEL} \u00b7 {url}' if CARD_GAME_LABEL else url
+def cardUrlLine(url, baked_title=False):
+    """The address line of a card, with the game's name when the site sets one.
+    baked_title: the card's template prints its own title (legacy and keyboard cards)."""
+    if not CARD_GAME_LABEL or (baked_title and CARD_GAME_LABEL == TEMPLATE_TITLE_GAME):
+        return url
+    return f'{CARD_GAME_LABEL} \u00b7 {url}'
 
 
 # Groups and categories listed in the legend of the visual keyboard; None:
@@ -104,7 +111,7 @@ _URL_POSITION_OVERRIDES = {
 }
 
 
-def writeUrlToDrawing(config, drawing, public, source=None):
+def writeUrlToDrawing(config, drawing, public, source=None, baked_title=False):
     """Write the reference card URL to the image.
 
     Args:
@@ -112,13 +119,14 @@ def writeUrlToDrawing(config, drawing, public, source=None):
         drawing: Wand Drawing context
         public: Whether this is a public reference card
         source: Template name, used to look up a per-template URL position override
+        baked_title: the template prints the card's title (see cardUrlLine)
     """
     url = config.refcardURL() if public else Config.webRoot()
     x, y = _URL_POSITION_OVERRIDES.get(source, (23, 252))
     drawing.push()
     drawing.font = getFontPath('SemiBold', 'Normal')
     drawing.font_size = 36
-    drawing.text(x=x, y=y, body=cardUrlLine(url))
+    drawing.text(x=x, y=y, body=cardUrlLine(url, baked_title))
     drawing.pop()
 
 
@@ -162,7 +170,7 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
             context.fill_color = Color('Black')
 
             # Add URL to title
-            writeUrlToDrawing(config, context, public, source)
+            writeUrlToDrawing(config, context, public, source, baked_title=True)
 
             # Organize outputs by group
             outputs = {group: {} for group in displayGroups}
@@ -946,7 +954,7 @@ def createKeyboardLayoutImage(physicalKeys, modifiers, layout, config, styling):
 
             # Write URL at top
             context.font_size = 36
-            context.text(x=60, y=280, body=cardUrlLine(config.refcardURL()))
+            context.text(x=60, y=280, body=cardUrlLine(config.refcardURL(), baked_title=True))
 
             _writeKeyboardLayout(context, sourceImg, physicalKeys, modifiers, styling, layout)
 
@@ -1196,7 +1204,7 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
             context.fill_opacity = 1
 
             # Add URL to title
-            writeUrlToDrawing(config, context, public, source)
+            writeUrlToDrawing(config, context, public, source, baked_title=True)
 
             for physicalKeySpec, physicalKey in physicalKeys.items():
                 itemDevice = physicalKey.get('Device')
