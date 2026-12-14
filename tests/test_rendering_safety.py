@@ -94,7 +94,7 @@ class RenderingSafetyTests(unittest.TestCase):
             return []
         style = {'Font': 'test-font', 'Color': 'green'}
         self.env = functions('www/scripts/renderer.py',
-                             ['_drawDataDrivenBox', '_drawControlSymbol', '_symbolColumnWidth', '_numberColumnWidth',
+                             ['_drawDataDrivenBox', '_leaderPoints', '_drawControlSymbol', '_symbolColumnWidth', '_numberColumnWidth',
                               '_drawGlyph', '_rotated', '_arrowHead', '_notationRows', '_axisSymbol',
                               '_buildJoyTexts', '_dataDrivenRowHeights',
                               'calculateBestFitFontSize', 'calculateBestFontSize'], {

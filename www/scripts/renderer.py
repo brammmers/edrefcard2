@@ -1575,6 +1575,35 @@ def _dataDrivenRowHeights(context, sourceImg, rows, width, available_height, big
         context.pop()
 
 
+def _leaderPoints(x, y, w, h, bx, by, via=None):
+    """Points of the leader line from a box (x, y, w, h) to its button (bx, by).
+
+    The line leaves the box side facing the button and bends once halfway
+    (orthogonal elbow). A button straight above or below the box, within its
+    width, gets a vertical line from the box's top or bottom edge instead:
+    the elbow would otherwise run its vertical stretch across the box itself
+    (SEM SW1 on the Omni Throttle + SEM card, 2026-12-14).
+
+    via (leader_via_y): optional detour for a control boxed in by its
+    neighbours (a hat between two buttons): run above or below the hardware at
+    that height, then drop vertically onto the centre of the control.
+    """
+    if via is None and x < bx < x + w and (by > y + h or by < y):
+        edge = y + h if by > y + h else y
+        return [(bx, edge), (bx, by)]
+    sx = x + w if bx >= x + w else x
+    level = via if via is not None else by
+    # Leave the box at the height the line runs at when that height is
+    # beside the box: a straight line instead of a small step at midx.
+    sy = level if y + _LEADER_EDGE <= level <= y + h - _LEADER_EDGE else y + h / 2
+    midx = (sx + bx) / 2
+    if via is not None:
+        points = [(sx, sy), (midx, sy), (midx, via), (bx, via), (bx, by)]
+    else:
+        points = [(sx, sy), (midx, sy), (midx, by), (bx, by)]
+    return [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
+
+
 def _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling='Group', compact=False):
     """Draw one box: leader line, header label, frame, per-row symbol + number + binding text.
 
@@ -1608,21 +1637,7 @@ def _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling='Gro
         bx, by = btn
         context.push()
         context.fill_color = Color('transparent')
-        sx = x + w if bx >= x + w else x
-        # Optional detour for a control boxed in by its neighbours (e.g. a hat
-        # between two buttons): run above or below the hardware at leader_via_y,
-        # then drop vertically onto the centre of the control.
-        via = box.get('leader_via_y')
-        level = via if via is not None else by
-        # Leave the box at the height the line runs at when that height is
-        # beside the box: a straight line instead of a small step at midx.
-        sy = level if y + _LEADER_EDGE <= level <= y + h - _LEADER_EDGE else y + h / 2
-        midx = (sx + bx) / 2
-        if via is not None:
-            points = [(sx, sy), (midx, sy), (midx, via), (bx, via), (bx, by)]
-        else:
-            points = [(sx, sy), (midx, sy), (midx, by), (bx, by)]
-        points = [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
+        points = _leaderPoints(x, y, w, h, bx, by, box.get('leader_via_y'))
         # Keep the stored layout and existing route. A white halo separates the
         # stronger red leader from dark hardware without changing its anchor.
         for color, width in [('white', 13), (_LEADER_COLOR, 7)]:
