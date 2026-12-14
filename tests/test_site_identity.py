@@ -14,6 +14,13 @@ class GameOnCardsTests(unittest.TestCase):
         app = (WWW / 'app.py').read_text(encoding='utf-8')
         self.assertRegex(app, r"\.CARD_GAME_LABEL = 'Elite: Dangerous'")
 
+    def test_template_cards_do_not_name_it_twice(self):
+        renderer = (WWW / 'scripts/renderer.py').read_text(encoding='utf-8')
+        self.assertIn("TEMPLATE_TITLE_GAME = 'Elite: Dangerous'", renderer)
+        # keyboard, legacy controller and visual keyboard cards draw on a titled template
+        self.assertEqual(renderer.count('writeUrlToDrawing(config, context, public, source, baked_title=True)'), 2)
+        self.assertIn('cardUrlLine(config.refcardURL(), baked_title=True)', renderer)
+
     def test_the_render_cache_follows_the_game_label(self):
         web = (WWW / 'web.py').read_text(encoding='utf-8')
         body = web[web.index('def _render_signature'):web.index('def _load_render_cache')]

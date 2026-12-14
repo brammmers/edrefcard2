@@ -40,6 +40,13 @@ class GameOnCardTests(unittest.TestCase):
             renderer.CARD_GAME_LABEL = 'Elite: Dangerous'
             self.assertEqual(renderer.cardUrlLine('https://x/binds/a'),
                              'Elite: Dangerous · https://x/binds/a')
+            # A template whose baked title already names that game: the address alone.
+            self.assertEqual(renderer.cardUrlLine('https://x/binds/a', baked_title=True),
+                             'https://x/binds/a')
+            # Another game (screfcard rewrites those titles without Elite's name): named.
+            renderer.CARD_GAME_LABEL = 'Star Citizen'
+            self.assertEqual(renderer.cardUrlLine('https://x/binds/a', baked_title=True),
+                             'Star Citizen · https://x/binds/a')
         finally:
             renderer.CARD_GAME_LABEL = saved
 
