@@ -1,4 +1,5 @@
-"""Zone of a box on a dense controller: a coloured veil over the controls the box covers.
+"""Highlight of a box on a dense controller: a coloured veil over the controls the box covers.
+(Not 'zone': flow cards already use that key for their headings.)
 Run without web dependencies: python -m unittest discover -s tests -v."""
 
 import ast
@@ -16,7 +17,7 @@ def mapping(zone):
     box = {'label': 'GREEN BUTTONS B8-B13', 'box_xy': [70, 200], 'box_wh': [1000, 400],
            'button_xy': [2000, 600], 'rows': [{'joy': 'Joy_8', 'number': '8'}]}
     if zone is not None:
-        box['zone'] = zone
+        box['highlight'] = zone
     return {'title': 'Panel', 'image': 'panel', 'width': 4800, 'height': 3100,
             'device_ids': ['3344425C'], 'boxes': [box]}
 
@@ -47,6 +48,13 @@ class ZoneValidationTests(unittest.TestCase):
                 validation.validate_mapping(mapping(zone))
 
 
+class FlowZoneTests(unittest.TestCase):
+    def test_a_flow_card_heading_zone_still_passes(self):
+        m = mapping(None)
+        m['boxes'][0]['zone'] = 'Flight'
+        validation.validate_mapping(m)
+
+
 class ZoneRenderingTests(unittest.TestCase):
     """The renderer needs ImageMagick: check its source instead (the real drawing is
     checked on staging and by tests/rendering_integration.py)."""
@@ -63,7 +71,7 @@ class ZoneRenderingTests(unittest.TestCase):
 
     def test_zone_is_skipped_without_one_or_on_imported_artwork(self):
         body = ast.get_source_segment(self.source, self.function('_drawZone'))
-        self.assertIn("box.get('zone')", body)
+        self.assertIn("box.get('highlight')", body)
         self.assertIn("box.get('no_chrome')", body)
 
 

@@ -1798,7 +1798,7 @@ def _leaderPoints(x, y, w, h, bx, by, via=None):
     return [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
 
 
-# Zone of a box on a dense controller (optional 'zone': {'xywh': [x, y, w, h]} or
+# Highlight of a box on a dense controller (optional 'highlight': {'xywh': [x, y, w, h]} or
 # {'points': [[x, y], ...]}, plus 'color': '#rrggbb'): a light veil of the controls' own
 # colour over the part of the photo the box covers, with a sharp outline, and the same
 # colour as a swatch in the box header. The leader stays, so colour is never the only
@@ -1808,7 +1808,7 @@ _ZONE_STROKE = 8
 
 
 def _drawZone(context, box):
-    zone = box.get('zone')
+    zone = box.get('highlight')
     if not zone or box.get('no_chrome'):
         return
     context.push()
@@ -1885,7 +1885,7 @@ def _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling='Gro
             m = context.get_font_metrics(sourceImg, box['label'], multiline=False)
         context.text(x=int(x + max(1, (w - m.text_width) / 2)),
                      y=int(y + header_h * 0.8), body=box['label'])
-        zone = box.get('zone')
+        zone = box.get('highlight')
         if zone and chrome:
             side = header_h * 0.6
             context.fill_color = Color(zone['color'])

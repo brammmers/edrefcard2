@@ -47,28 +47,28 @@ def validate_mapping(mapping):
         if via is not None and (type(via) not in (int, float) or not math.isfinite(via) or
                                 via < 0 or via >= mapping['height']):
             raise ValueError(f'Group {index}: the leader detour must stay inside the image.')
-        zone = box.get('zone')
+        zone = box.get('highlight')
         if zone is not None:
             if not isinstance(zone, dict):
-                raise ValueError(f'Group {index}: the zone must be an object.')
+                raise ValueError(f'Group {index}: the highlight must be an object.')
             rect, points = zone.get('xywh'), zone.get('points')
             if (rect is None) == (points is None):
-                raise ValueError(f'Group {index}: give the zone either a rectangle or points.')
+                raise ValueError(f'Group {index}: give the highlight either a rectangle or points.')
             if rect is not None and (
                     not isinstance(rect, list) or len(rect) != 4 or
                     any(type(v) not in (int, float) or not math.isfinite(v) for v in rect) or
                     rect[0] < 0 or rect[1] < 0 or rect[2] <= 0 or rect[3] <= 0 or
                     rect[0] + rect[2] > mapping['width'] or rect[1] + rect[3] > mapping['height']):
-                raise ValueError(f'Group {index}: the zone must be a rectangle inside the image.')
+                raise ValueError(f'Group {index}: the highlight must be a rectangle inside the image.')
             if points is not None and (
                     not isinstance(points, list) or len(points) < 3 or
                     any(not isinstance(p, list) or len(p) != 2 or
                         any(type(v) not in (int, float) or not math.isfinite(v) for v in p) or
                         not 0 <= p[0] <= mapping['width'] or not 0 <= p[1] <= mapping['height']
                         for p in points)):
-                raise ValueError(f'Group {index}: the zone outline must be points inside the image.')
+                raise ValueError(f'Group {index}: the highlight outline must be points inside the image.')
             if not isinstance(zone.get('color'), str) or not re.fullmatch(r'#[0-9A-Fa-f]{6}', zone['color']):
-                raise ValueError(f'Group {index}: the zone colour must be written #rrggbb.')
+                raise ValueError(f'Group {index}: the highlight colour must be written #rrggbb.')
         rows = box.get('rows')
         if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
             raise ValueError(f'Group {index}: rows must be a list of objects.')
