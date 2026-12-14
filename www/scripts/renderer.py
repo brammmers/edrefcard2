@@ -29,6 +29,46 @@ from . import card_language
 from .utils import getFontPath, transKey, logError
 from .mapping_runtime import matches_input, normalize_input
 
+# Looked at before res/ for a card background (keyboard.jpg...), for a site
+# built on this one: folders, or functions name -> path or None (screfcard:
+# sc/titles.py, the backgrounds without "Elite: Dangerous" in their title).
+TEMPLATE_OVERRIDES: list = []
+
+# Game named on every card, before its address ("Star Citizen · https://...");
+# None: the address alone. A player who prints cards for two games tells them apart.
+CARD_GAME_LABEL = None
+
+
+def cardUrlLine(url):
+    """The address line of a card, with the game's name when the site sets one."""
+    return f'{CARD_GAME_LABEL} \u00b7 {url}' if CARD_GAME_LABEL else url
+
+
+# Groups and categories listed in the legend of the visual keyboard; None:
+# every one the renderer knows (a site built on this one shows its own).
+LEGEND_GROUPS = None
+LEGEND_CATEGORIES = None
+
+
+def _template_override(name):
+    """Path of a background given by TEMPLATE_OVERRIDES, None otherwise."""
+    from pathlib import Path as _Path
+    for entry in TEMPLATE_OVERRIDES:
+        if callable(entry):
+            try:
+                found = entry(name)
+            except Exception as e:  # a broken override must not stop the card
+                logError(f'template override failed for {name}: {e}\n')
+                found = None
+            if found:
+                return str(found)
+            continue
+        candidate = _Path(entry) / name
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
 # Import data files
 try:
     from .bindingsData import supportedDevices, hotasDetails
@@ -78,7 +118,7 @@ def writeUrlToDrawing(config, drawing, public, source=None):
     drawing.push()
     drawing.font = getFontPath('SemiBold', 'Normal')
     drawing.font_size = 36
-    drawing.text(x=x, y=y, body=url)
+    drawing.text(x=x, y=y, body=cardUrlLine(url))
     drawing.pop()
 
 
@@ -111,7 +151,7 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
     if filePath.exists():
         return True
     
-    with Image(filename='../res/' + source + '.jpg') as sourceImg:
+    with Image(filename=_template_override(source + '.jpg') or '../res/' + source + '.jpg') as sourceImg:
         with Drawing() as context:
             # Font defaults
             context.font = getFontPath('Regular', 'Normal')
@@ -234,6 +274,139 @@ def _fitKeyboardFontSize(context, img, entries, biggestFontSize):
             break
         size -= 1
     return size
+
+
+_JOY_AXES = {
+    'XAxis': 'X axis', 'YAxis': 'Y axis', 'ZAxis': 'Z axis',
+    'RXAxis': 'X rotation', 'RYAxis': 'Y rotation', 'RZAxis': 'Z rotation',
+    'UAxis': 'Slider 1', 'VAxis': 'Slider 2',
+}
+
+
+def inputLabel(key):
+    """'Button 5', 'X axis', 'Hat 1 up' for a controller input (Joy_5, Joy_XAxis,
+    Joy_POV1Up); keyboard keys as on the keyboard card."""
+    if key is None:
+        return ''
+    if key.startswith('Text_'):          # already the label (a site's own inputs)
+        return key[len('Text_'):]
+    bare, sign = key, ''
+    for prefix, mark in (('Neg_', ' -'), ('Pos_', ' +')):
+        if bare.startswith(prefix):
+            bare, sign = bare[len(prefix):], mark
+    if not bare.startswith('Joy_'):
+        return transKey(key)
+    rest = bare[4:]
+    if rest.isdigit():
+        return f'Button {rest}{sign}'
+    if rest in _JOY_AXES:
+        return _JOY_AXES[rest] + sign
+    match = re.fullmatch(r'POV(\d+)(Up|Down|Left|Right)', rest)
+    if match:
+        return f'Hat {match.group(1)} {match.group(2).lower()}{sign}'
+    return rest + sign
+
+
+def deviceListEntries(physicalKeys, modifiers, device, deviceIndex, displayGroups):
+    """What a list card writes, in order: (text, is_title, surround, newLine)."""
+    rows: dict = {group: [] for group in displayGroups}
+    for physicalKey in physicalKeys.values():
+        if physicalKey.get('Device') != device or str(physicalKey.get('DeviceIndex')) != str(deviceIndex):
+            continue
+        for modifier, bind in physicalKey.get('Binds').items():
+            held = []
+            if modifier != 'Unmodified':
+                for modifierControls in modifiers.values():
+                    for modifierControl in modifierControls:
+                        if modifierControl.get('ModifierKey') == modifier and modifierControl.get('Key') is not None:
+                            held.append(modifierControl.get('Key'))
+            for control in bind.get('Controls').values():
+                if control['Group'] in rows:
+                    rows[control['Group']].append((control.get('Order', 999), inputLabel(physicalKey.get('Key')),
+                                                   held, control))
+    if not any(rows.values()):
+        return []
+
+    entries = []
+    for group in displayGroups:
+        if not rows[group]:
+            continue
+        entries.append((card_language.group(group), True, False, True))
+        for _, label, held, control in sorted(rows[group], key=lambda row: (row[0], row[1])):
+            for key in held:
+                entries.append((inputLabel(key), False, True, False))
+            entries.append((label, False, True, False))
+            entries.append((card_language.label(control), False, False, True))
+    return entries
+
+
+def createDeviceListImage(physicalKeys, modifiers, device, deviceIndex, title, name,
+                          displayGroups, config, public, biggestFontSize=40):
+    """A card listing the bindings of one controller that no card draws.
+
+    For a controller without a photo card or a template (an unknown stick,
+    a vJoy device): its title, then each group with its inputs and actions,
+    laid out in columns like the text keyboard card. One line for each
+    action and input, so an action bound to two buttons shows both.
+    Returns True when the card exists, False when the controller has no
+    binding in the chosen groups.
+    """
+    if Drawing is None:
+        raise RuntimeError("Image generation library (ImageMagick/Wand) is not installed or failed to load.")
+    _init_styles()
+    filePath = config.pathWithNameAndSuffix(name, '.jpg')
+    if filePath.exists():
+        return True
+
+    entries = deviceListEntries(physicalKeys, modifiers, device, deviceIndex, displayGroups)
+    if not entries:
+        return False
+
+    with Image(width=CARD_WIDTH, height=2160, background=Color('White')) as sourceImg:
+        with Drawing() as context:
+            context.text_antialias = True
+            context.fill_opacity = 1
+            context.fill_color = Color('Black')
+            context.font = getFontPath('SemiBold', 'Normal')
+            context.font_size = 140
+            context.text(x=32, y=170, body=title)
+            context.font = getFontPath('Regular', 'Normal')
+            context.font_style = 'normal'
+            context.stroke_width = 1
+            writeUrlToDrawing(config, context, public)
+
+            with Drawing() as measure:
+                fontSize = _fitKeyboardFontSize(measure, sourceImg, entries, biggestFontSize)
+            (font, groupTitleFont) = _keyboardFonts(fontSize)
+            context.stroke_color = Color('Black')
+            context.fill_opacity = 0
+            screenState = _keyboardScreenState(fontSize / biggestFontSize)
+            for text, isTitle, surround, newLine in entries:
+                writeText(context, sourceImg, text, screenState,
+                          groupTitleFont if isTitle else font, surround, newLine)
+            context.draw(sourceImg)
+            sourceImg.save(filename=str(filePath))
+    _cropToContent(filePath)
+    return True
+
+
+LIST_CARD_MIN_HEIGHT = 720      # a short list keeps a printable strip, not a sliver
+LIST_CARD_MARGIN = 80
+
+
+def _cropToContent(filePath):
+    """Cut a list card below its last line: one binding no longer takes a whole page."""
+    try:
+        from PIL import Image as PILImage, ImageOps
+        with PILImage.open(filePath) as img:
+            box = ImageOps.invert(img.convert('L')).point(lambda v: 255 if v > 40 else 0).getbbox()
+            if not box:
+                return
+            height = min(img.height, max(LIST_CARD_MIN_HEIGHT, box[3] + LIST_CARD_MARGIN))
+            if height < img.height:
+                img.crop((0, 0, img.width, height)).save(filePath, quality=92)
+    except Exception as e:
+        logError(f'list card not cropped ({filePath}): {e}\n')
 
 
 def appendKeyboardImage(createdImages, physicalKeys, modifiers, displayGroups, runId, public):
@@ -665,9 +838,14 @@ def _writeKeyboardLayout(context, sourceImg, physicalKeys, modifiers, styling, l
     capConfig['capFontSize'] = 24
     if styling == 'Category':
         legendEntries = categoryStyles.items()
+        shown = LEGEND_CATEGORIES
     else:
         # 'Group', 'Modifier', 'None' all use group colours in the visual keyboard
         legendEntries = groupStyles.items()
+        shown = LEGEND_GROUPS
+    if shown is not None:
+        legendEntries = sorted(((label, style) for label, style in legendEntries if label in shown),
+                               key=lambda entry: list(shown).index(entry[0]))
 
     capConfig['x'] = legendX
     capConfig['y'] = legendY
@@ -749,7 +927,8 @@ def createKeyboardLayoutImage(physicalKeys, modifiers, layout, config, styling):
 
     # Find the template image (white background with title)
     from pathlib import Path as _Path
-    for candidate in [
+    override = _template_override('keyboard-layout.jpg')
+    for candidate in ([_Path(override)] if override else []) + [
         _Path('../res/keyboard-layout.jpg'),
         _Path('res/keyboard-layout.jpg'),
         _Path('static/images/keyboard-layout.jpg'),
@@ -773,7 +952,7 @@ def createKeyboardLayoutImage(physicalKeys, modifiers, layout, config, styling):
 
             # Write URL at top
             context.font_size = 36
-            context.text(x=60, y=280, body=config.refcardURL())
+            context.text(x=60, y=280, body=cardUrlLine(config.refcardURL()))
 
             _writeKeyboardLayout(context, sourceImg, physicalKeys, modifiers, styling, layout)
 
@@ -989,6 +1168,7 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
     template_path = Path('../res') / (source + '.jpg')
     if not template_path.exists():
         raise FileNotFoundError(f"Template image '../res/{source}.jpg' not found")
+    template_path = Path(_template_override(source + '.jpg') or template_path)
 
     with Image(filename=str(template_path)) as sourceImg:
 
@@ -2006,7 +2186,7 @@ def createDataDrivenImage(mapping, config, public, physicalKeys=None, modifiers=
             context.fill_color = Color(_LEADER_COLOR)
             url_x, url_y = mapping.get('url_xy', [44, 118])
             context.text(x=int(url_x), y=int(url_y),
-                         body=config.refcardURL() if public else Config.webRoot())
+                         body=cardUrlLine(config.refcardURL() if public else Config.webRoot()))
             context.pop()
 
             for text, hx, hy in headings:
