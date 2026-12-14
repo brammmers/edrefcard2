@@ -1591,6 +1591,35 @@ def _dataDrivenRowHeights(context, sourceImg, rows, width, available_height, big
         context.pop()
 
 
+# Highlight of a box on a dense controller (optional 'highlight': {'xywh': [x, y, w, h]} or
+# {'points': [[x, y], ...]}, plus 'color': '#rrggbb'): a light veil of the controls' own
+# colour over the part of the photo the box covers, with a sharp outline, and the same
+# colour as a swatch in the box header. The leader stays, so colour is never the only
+# link between a box and its controls.
+_ZONE_FILL_OPACITY = 0.45
+_ZONE_STROKE = 8
+
+
+def _drawZone(context, box):
+    zone = box.get('highlight')
+    if not zone or box.get('no_chrome'):
+        return
+    context.push()
+    context.fill_color = Color(zone['color'])
+    context.fill_opacity = _ZONE_FILL_OPACITY
+    context.stroke_color = Color(zone['color'])
+    context.stroke_opacity = 1
+    context.stroke_width = _ZONE_STROKE
+    context.stroke_line_join = 'round'
+    if zone.get('points'):
+        context.polygon([tuple(p) for p in zone['points']])
+    else:
+        x, y, w, h = zone['xywh']
+        radius = min(36, w / 6, h / 6)
+        context.rectangle(left=x, top=y, width=w, height=h, radius=radius)
+    context.pop()
+
+
 def _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling='Group', compact=False):
     """Draw one box: leader line, header label, frame, per-row symbol + number + binding text.
 
@@ -1663,6 +1692,13 @@ def _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling='Gro
             m = context.get_font_metrics(sourceImg, box['label'], multiline=False)
         context.text(x=int(x + max(1, (w - m.text_width) / 2)),
                      y=int(y + header_h * 0.8), body=box['label'])
+        zone = box.get('highlight')
+        if zone and chrome:
+            side = header_h * 0.6
+            context.fill_color = Color(zone['color'])
+            context.stroke_color = Color('#333333')
+            context.stroke_width = 1.5
+            context.rectangle(left=x + header_h * 0.3, top=y + header_h * 0.2, width=side, height=side)
         context.pop()
 
     # Outer frame
@@ -2023,6 +2059,8 @@ def createDataDrivenImage(mapping, config, public, physicalKeys=None, modifiers=
 
             if physicalKeys is not None and not flow:
                 boxes = _reflowShownBoxes(context, sourceImg, mapping, boxes)
+            for box in boxes:          # under every leader and box
+                _drawZone(context, box)
             for box in boxes:
                 _drawDataDrivenBox(context, sourceImg, box, biggestFontSize=40, styling=styling,
                                    compact=physicalKeys is not None)
