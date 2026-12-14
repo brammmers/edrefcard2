@@ -88,6 +88,11 @@ if not web_root.endswith('/'):
     web_root += '/'
 Config.setWebRoot(web_root)
 
+# The game is named before the address on every card, so a player who also prints
+# SCRefCard cards (Star Citizen, same engine) tells them apart.
+from scripts import renderer as _card_renderer  # noqa: E402
+_card_renderer.CARD_GAME_LABEL = 'Elite: Dangerous'
+
 # Configure usage of external configs directory (for persistence in containers)
 configs_dir_env = os.environ.get('EDREFCARD_CONFIGS_DIR')
 if configs_dir_env:

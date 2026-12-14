@@ -23,7 +23,9 @@ def _control(name, group, order):
 class DefaultsTests(unittest.TestCase):
     def test_every_hook_is_off(self):
         self.assertEqual(renderer.TEMPLATE_OVERRIDES, [])
-        self.assertIsNone(renderer.CARD_GAME_LABEL)
+        # Off in the engine itself; EDRefCard's app.py names its game (tests/test_site_identity.py),
+        # and the module may already have been set by a test that imported the app.
+        self.assertIn('\nCARD_GAME_LABEL = None\n', inspect.getsource(renderer))
         self.assertIsNone(renderer.LEGEND_GROUPS)
         self.assertIsNone(renderer.LEGEND_CATEGORIES)
         self.assertEqual(i18n.OVERLAYS, [])
