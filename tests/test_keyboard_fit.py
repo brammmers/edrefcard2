@@ -88,6 +88,41 @@ class KeyboardFitTests(unittest.TestCase):
         size = renderer._fitKeyboardFontSize(FakeContext(), None, entries(5000), 24)
         self.assertEqual(size, renderer.KEYBOARD_MIN_FONT_SIZE)
 
+    def placed(self, items, size=40):
+        """{text: (x, y)} of each entry written by writeEntries."""
+        positions = {}
+
+        class Recording(FakeContext):
+            def text(self, x, y, body):
+                positions[body] = (x, y)
+
+        (font, title) = renderer._keyboardFonts(size)
+        renderer.writeEntries(Recording(), None, items, renderer._keyboardScreenState(), font, title)
+        return positions
+
+    @staticmethod
+    def column(title, lines, other, more):
+        """A group title, then lines of one text each, then a second group."""
+        items = [(title, True, False, True)]
+        items += [(f'{title} line {i}', False, False, True) for i in range(lines)]
+        items.append((other, True, False, True))
+        items += [(f'{other} line {i}', False, False, True) for i in range(more)]
+        return items
+
+    def test_a_group_title_never_stays_alone_at_the_bottom_of_a_column(self):
+        # At 40 px a title takes 128 px and a line 80 px from y = 320: after
+        # 19 lines the second title would still fit (2096 + 128 <= 2160),
+        # its first line no longer would.
+        at = self.placed(self.column('Flight', 19, 'Power', 2))
+        self.assertGreater(at['Power'][0], at['Flight'][0])
+        self.assertEqual(at['Power'][1], at['Flight'][1])
+        self.assertEqual(at['Power line 0'][0], at['Power'][0])
+
+    def test_a_group_title_with_room_for_its_first_line_stays(self):
+        at = self.placed(self.column('Flight', 18, 'Power', 2))
+        self.assertEqual(at['Power'][0], at['Flight'][0])
+        self.assertEqual(at['Power line 0'][0], at['Flight'][0])
+
     def test_measuring_draws_nothing(self):
         self.assertEqual(self.measure(entries(10), 24)[1], [])
 

@@ -218,9 +218,7 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
             context.fill_opacity = 0
 
             screenState = _keyboardScreenState(fontSize / biggestFontSize)
-            for text, isTitle, surround, newLine in entries:
-                writeText(context, sourceImg, text, screenState,
-                          groupTitleFont if isTitle else font, surround, newLine)
+            writeEntries(context, sourceImg, entries, screenState, font, groupTitleFont)
 
             context.draw(sourceImg)
             sourceImg.save(filename=str(filePath))
@@ -267,9 +265,7 @@ def _fitKeyboardFontSize(context, img, entries, biggestFontSize):
     while size > KEYBOARD_MIN_FONT_SIZE:
         (font, groupTitleFont) = _keyboardFonts(size)
         state = _keyboardScreenState(size / biggestFontSize)
-        for text, isTitle, surround, newLine in entries:
-            writeText(context, img, text, state, groupTitleFont if isTitle else font,
-                      surround, newLine, draw=False)
+        writeEntries(context, img, entries, state, font, groupTitleFont, draw=False)
         if state['rightEdge'] <= CARD_WIDTH - KEYBOARD_RIGHT_MARGIN:
             break
         size -= 1
@@ -381,9 +377,7 @@ def createDeviceListImage(physicalKeys, modifiers, device, deviceIndex, title, n
             context.stroke_color = Color('Black')
             context.fill_opacity = 0
             screenState = _keyboardScreenState(fontSize / biggestFontSize)
-            for text, isTitle, surround, newLine in entries:
-                writeText(context, sourceImg, text, screenState,
-                          groupTitleFont if isTitle else font, surround, newLine)
+            writeEntries(context, sourceImg, entries, screenState, font, groupTitleFont)
             context.draw(sourceImg)
             sourceImg.save(filename=str(filePath))
     _cropToContent(filePath)
@@ -962,7 +956,24 @@ def createKeyboardLayoutImage(physicalKeys, modifiers, layout, config, styling):
     return True
 
 
-def writeText(context, img, text, screenState, font, surround, newLine, draw=True):
+def writeEntries(context, img, entries, screenState, font, groupTitleFont, draw=True):
+    """Write the (text, isTitle, surround, newLine) entries of a text card in columns.
+
+    A group title keeps its first line with it: when that line would not fit
+    below the title, the title starts the next column instead of staying
+    alone at the bottom of this one."""
+    for i, (text, isTitle, surround, newLine) in enumerate(entries):
+        keep = 0
+        if isTitle and i + 1 < len(entries):
+            context.font = font.path
+            context.font_size = font.size
+            following = context.get_font_metrics(img, entries[i + 1][0] or 'invalid', multiline=False)
+            keep = int(following.text_height + round(32 * screenState.get('scale', 1.0)))
+        writeText(context, img, text, screenState, groupTitleFont if isTitle else font,
+                  surround, newLine, draw=draw, keepBelow=keep)
+
+
+def writeText(context, img, text, screenState, font, surround, newLine, draw=True, keepBelow=0):
     """Write text to an image with wrapping support.
 
     Args:
@@ -975,6 +986,8 @@ def writeText(context, img, text, screenState, font, surround, newLine, draw=Tru
         newLine: Whether to move to next line after writing
         draw: False only measures: the position advances and
             screenState['rightEdge'] records the right-most pixel used
+        keepBelow: room the next line needs in the same column (a group
+            title and its first line), 0 for any other text
     """
     # Spacing in pixels at scale 1, shrunk with the font by _fitKeyboardFontSize
     scale = screenState.get('scale', 1.0)
@@ -1001,7 +1014,8 @@ def writeText(context, img, text, screenState, font, surround, newLine, draw=Tru
     metrics = context.get_font_metrics(img, text, multiline=False)
     
     # Check if we need to wrap to next column
-    if screenState['currentY'] + int(metrics.text_height + lineGap) > 2160:
+    if (screenState['currentY'] + int(metrics.text_height + lineGap) + keepBelow > 2160
+            and screenState['currentY'] > screenState['baseY']):
         screenState['currentY'] = screenState['baseY']
         screenState['baseX'] = screenState['baseX'] + screenState['maxWidth'] + columnGap
         screenState['currentX'] = screenState['baseX']
