@@ -752,7 +752,8 @@ def generate():
                            supported_devices=supportedDevices,
                            missing_commands=_missing_commands(xml, display_groups),
                            similar=similar_items(run_id, xml),
-                           layout_links=_layout_links(run_id, layouts))
+                           layout_links=_layout_links(run_id, layouts),
+                           just_generated=True)
 
 @web_bp.route('/stats')
 def stats():

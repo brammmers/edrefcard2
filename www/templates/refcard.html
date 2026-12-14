@@ -3,6 +3,9 @@
 {% block title %}{{ _('EDRefCard - Reference Card') }}{% endblock %}
 
 {% block content %}
+{% if just_generated %}{% from "_umami.html" import umami_track with context %}{{ umami_track('card-generated', {
+    'cards': (created_images or [])|length + (data_driven_images or [])|length + (1 if keyboard_layout_image else 0),
+    'unsupported': (unsupported_devices or [])|length}) }}{% endif %}
 <div id="container">
     <div id="banner">
         <h1>EDRefCard</h1>
@@ -15,7 +18,7 @@
         {% if errors.unhandled_devices_warnings %}
         <div class="alert alert-warning">
             {{ errors.unhandled_devices_warnings|notice }}
-            <p class="alert-action"><a href="{{ url_for('contact.contact_form', subject='controller', card=run_id) }}">{{ _('Report this controller through the contact form') }}</a></p>
+            <p class="alert-action"><a href="{{ url_for('contact.contact_form', subject='controller', card=run_id) }}" data-umami-event="report-controller">{{ _('Report this controller through the contact form') }}</a></p>
         </div>
         {% endif %}
 
@@ -66,7 +69,7 @@
         {% if card_languages and card_languages|length > 1 and (created_images or data_driven_images or keyboard_layout_image) %}
         <nav class="card-lang-switch" aria-label="{{ _('Card language') }}">
             <span class="card-lang-label">{{ _('Card language:') }}</span>
-            {% for code in card_languages %}{% if not loop.first %} · {% endif %}{% if code == card_lang %}<strong lang="{{ code }}" aria-current="true">{{ card_language_names[code] }}</strong>{% else %}<a href="{{ card_lang_url(code) }}" lang="{{ code }}" rel="nofollow">{{ card_language_names[code] }}</a>{% endif %}{% endfor %}
+            {% for code in card_languages %}{% if not loop.first %} · {% endif %}{% if code == card_lang %}<strong lang="{{ code }}" aria-current="true">{{ card_language_names[code] }}</strong>{% else %}<a href="{{ card_lang_url(code) }}" lang="{{ code }}" rel="nofollow" data-umami-event="card-language" data-umami-event-lang="{{ code }}">{{ card_language_names[code] }}</a>{% endif %}{% endfor %}
             <span class="card-lang-note">{{ _('Pick the language you play in: the card uses the words of your in-game Controls menu.') }}</span>
         </nav>
         {% endif %}
@@ -75,7 +78,7 @@
         {% for entry in layout_links %}
         <nav class="card-lang-switch card-layout-switch" aria-label="{{ _('Controller layout') }}">
             <span class="card-lang-label">{{ _('%(controller)s comes in several layouts:', controller=entry.title) }}</span>
-            {% for option in entry.options %}{% if not loop.first %} · {% endif %}{% if option.current %}<strong aria-current="true">{{ option.name }}</strong>{% else %}<a href="{{ option.url }}" rel="nofollow">{{ option.name }}</a>{% endif %}{% endfor %}
+            {% for option in entry.options %}{% if not loop.first %} · {% endif %}{% if option.current %}<strong aria-current="true">{{ option.name }}</strong>{% else %}<a href="{{ option.url }}" rel="nofollow" data-umami-event="layout-switch">{{ option.name }}</a>{% endif %}{% endfor %}
             <span class="card-lang-note">{{ _('Unless you pick one, the card shows the layout that fits these bindings best. If its buttons do not match your controller, pick the other one.') }}</span>
         </nav>
         {% endfor %}
@@ -136,7 +139,7 @@
                 No reference card could be generated for this file yet,
                 so the sharing and PDF tools are unavailable. You can still retrieve your file:
                 {% endtrans %}</p>
-            <a href="{{ binds_url }}" class="btn-secondary" download>
+            <a href="{{ binds_url }}" class="btn-secondary" download data-umami-event="download-binds">
                 💾 {{ _('Download .binds') }}
             </a>
         </div>
@@ -211,7 +214,7 @@
                     <label>{{ _('Direct Link') }}</label>
                     <div class="input-group">
                         <input type="text" value="{{ refcard_url }}" readonly id="refcardUrl">
-                        <button onclick="copyToClipboard('refcardUrl')" class="btn-icon" title="{{ _('Copy to Clipboard') }}">
+                        <button onclick="copyToClipboard('refcardUrl')" class="btn-icon" data-umami-event="share" data-umami-event-to="copy-link" title="{{ _('Copy to Clipboard') }}">
                             📋
                         </button>
                     </div>
@@ -219,34 +222,34 @@
 
                 <!-- Download Buttons -->
                 <div class="tools-actions">
-                    <a href="{{ binds_url }}" class="btn-secondary" download>
+                    <a href="{{ binds_url }}" class="btn-secondary" download data-umami-event="download-binds">
                         💾 {{ _('Download .binds') }}
                     </a>
-                    <a href="{{ url_for('transpose.transpose', **{'from': run_id}) }}" class="btn-secondary">{{ _('New controller? Move these bindings') }}</a>
+                    <a href="{{ url_for('transpose.transpose', **{'from': run_id}) }}" class="btn-secondary" data-umami-event="transpose">{{ _('New controller? Move these bindings') }}</a>
                     <div class="dropdown">
                         <button class="btn-secondary">📄 {{ _('Download PDF') }} ▼</button>
                         <div class="dropdown-content">
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4', card=card_lang if card_lang and card_lang != 'en' else None) }}">{{ _('A4 Format') }}</a>
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter', card=card_lang if card_lang and card_lang != 'en' else None) }}">{{ _('Letter Format') }}</a>
+                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4', card=card_lang if card_lang and card_lang != 'en' else None) }}" data-umami-event="pdf" data-umami-event-format="A4">{{ _('A4 Format') }}</a>
+                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter', card=card_lang if card_lang and card_lang != 'en' else None) }}" data-umami-event="pdf" data-umami-event-format="Letter">{{ _('Letter Format') }}</a>
                         </div>
                     </div>
                 </div>
 
                 <div class="export-links">
                     <a href="https://www.reddit.com/submit?url={{ refcard_url }}&title=My Elite Dangerous Bindings (EDRefCard)"
-                        target="_blank" rel="noopener noreferrer" class="btn-export btn-red" title="{{ _('Post to Forum') }}">
+                        target="_blank" rel="noopener noreferrer" class="btn-export btn-red" data-umami-event="share" data-umami-event-to="reddit" title="{{ _('Post to Forum') }}">
                         <span style="font-size: 1.2em;">🔴</span> Reddit
                     </a>
                     <a href="https://twitter.com/intent/tweet?text=Check out my Elite Dangerous bindings!&url={{ refcard_url }}"
-                        target="_blank" rel="noopener noreferrer" class="btn-export btn-dark" title="{{ _('Post') }}">
+                        target="_blank" rel="noopener noreferrer" class="btn-export btn-dark" data-umami-event="share" data-umami-event-to="x" title="{{ _('Post') }}">
                         <span style="font-size: 1.2em;">✖️</span> X
                     </a>
-                    <button onclick="copyToClipboard('refcardUrl')" class="btn-export btn-blue"
+                    <button onclick="copyToClipboard('refcardUrl')" class="btn-export btn-blue" data-umami-event="share" data-umami-event-to="copy-link"
                         style="background-color: #5865F2; color: white; border: none; cursor: pointer;"
                         title="{{ _('Copy Link') }}">
                         <span style="font-size: 1.2em;">💬</span> Discord
                     </button>
-                    <button onclick="toggleQRCode()" class="btn-export btn-light"
+                    <button onclick="toggleQRCode()" class="btn-export btn-light" data-umami-event="share" data-umami-event-to="qr-code"
                         style="background-color: #fff; color: #333; border: 1px solid #ccc; cursor: pointer;"
                         title="{{ _('Show QR Code') }}">
                         <span style="font-size: 1.2em;">📱</span> {{ _('QR Code') }}

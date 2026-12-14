@@ -155,6 +155,10 @@ staging_gate.register(app)
 import i18n  # noqa: E402
 i18n.register(app)
 
+# Audience measurement (Umami), off until UMAMI_* are set.
+import analytics  # noqa: E402
+analytics.register(app)
+
 
 # Register CLI commands
 app.cli.add_command(clean_cache_command)
@@ -375,14 +379,18 @@ def add_security_headers(response):
     # XSS Protection (legacy browsers)
     response.headers['X-XSS-Protection'] = '1; mode=block'
     
-    # Content Security Policy
+    # Content Security Policy (the Umami instance, when the site uses one,
+    # serves the tracker and receives its beacons)
+    umami_origin = analytics.csp_origin()
+    tracker = f' {umami_origin}' if umami_origin else ''
     response.headers['Content-Security-Policy'] = (
         "default-src 'self'; "
         "img-src 'self' data:; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-        "frame-ancestors 'self'"
+        f"script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com{tracker}; "
+        + (f"connect-src 'self'{tracker}; " if tracker else '')
+        + "frame-ancestors 'self'"
     )
     
     # HSTS (only in production with HTTPS)

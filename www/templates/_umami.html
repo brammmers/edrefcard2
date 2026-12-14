@@ -1,0 +1,9 @@
+{# Umami audience measurement (analytics.py): nothing at all unless the site turns it on. #}
+{% macro umami_tag() %}{% if umami %}
+  <script defer src="{{ umami.script }}" data-website-id="{{ umami.website_id }}" data-domains="{{ umami.domains }}" data-performance="true"></script>
+{% endif %}{% endmacro %}
+
+{# An event the page reports on its own, sent once the tracker has loaded. #}
+{% macro umami_track(name, data=None) %}{% if umami %}
+<script>window.addEventListener('load', function () { if (window.umami) { window.umami.track({{ name|tojson }}{% if data %}, {{ data|tojson }}{% endif %}); } });</script>
+{% endif %}{% endmacro %}

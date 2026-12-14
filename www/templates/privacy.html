@@ -39,7 +39,11 @@
             <h3>{{ _('1. What data do we collect?') }}</h3>
             <p>{% trans trimmed %}<strong>Absolutely no personal identifying information is collected, stored, or processed</strong> beyond what is strictly necessary for the technical operation of the service and security, and what you choose to send us through the contact form (see section 3).{% endtrans %}</p>
             <ul>
+                {% if umami %}
+                <li>{% trans trimmed %}<strong>Audience measurement:</strong> We count visits with Umami, an open-source tool we host ourselves in Germany. It sets no cookie, keeps no IP address and builds no profile: we only see totals, such as pages viewed, countries, browsers and a few actions (a card generated, a PDF downloaded). We do not use Google Analytics, tracking pixels, or any third-party marketing tools.{% endtrans %}</li>
+                {% else %}
                 <li>{% trans trimmed %}<strong>No tracking:</strong> We do not use Google Analytics, tracking pixels, or any third-party marketing tools.{% endtrans %}</li>
+                {% endif %}
                 <li>{% trans trimmed %}<strong>No cookies:</strong> We do not set any tracking cookies on your device.{% endtrans %}{% if languages %} {% trans trimmed %}If you pick a language at the bottom of a page, a single functional cookie named <code>lang</code> remembers that choice for a year. It holds nothing else.{% endtrans %}{% endif %}</li>
                 <li>{% trans trimmed %}<strong>Uploaded files:</strong> The <code>.binds</code> files you upload are parsed to generate reference cards and do not intrinsically contain personal data. By uploading them, you agree to make the configurations publicly accessible on this site and its API. <em>Please ensure you do not manually write personal data into your bindings descriptions.</em>{% endtrans %}</li>
             </ul>
