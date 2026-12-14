@@ -12,6 +12,7 @@
 
     <div id="content" class="text-left contact-page">
         {% if sent %}
+        {% from "_umami.html" import umami_track with context %}{{ umami_track('contact-sent') }}
         <div class="alert alert-success" role="status">
             <p><strong>{{ _('Message sent, thank you.') }}</strong></p>
             <p>{{ _('We read every message. If you left an address, we will reply by email.') }}</p>

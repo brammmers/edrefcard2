@@ -59,13 +59,33 @@ def enabled() -> bool:
     return len(offered()) > 1
 
 
+# Folders of <lang>.po files read over the main catalogue, for a site built on
+# this one (screfcard: sc/translations). An entry there wins, English included.
+OVERLAYS: list[Path] = []
+
+
 @cache
 def _catalog(lang: str) -> NullTranslations:
     po = TRANSLATIONS_DIR / lang / 'LC_MESSAGES' / 'messages.po'
-    if lang == DEFAULT or not po.is_file():
+    catalog = None
+    if lang != DEFAULT and po.is_file():
+        with po.open('rb') as fh:
+            catalog = read_po(fh, locale=lang)
+    for folder in OVERLAYS:
+        extra = Path(folder) / f'{lang}.po'
+        if not extra.is_file():
+            continue
+        with extra.open('rb') as fh:
+            overlay = read_po(fh, locale=lang)
+        if catalog is None:
+            catalog = overlay
+            continue
+        for message in overlay:
+            if message.id and message.string:
+                catalog.delete(message.id)  # setting an existing id keeps its old string
+                catalog[message.id] = message
+    if catalog is None:
         return NullTranslations()
-    with po.open('rb') as fh:
-        catalog = read_po(fh, locale=lang)
     buffer = BytesIO()
     write_mo(buffer, catalog)
     buffer.seek(0)

@@ -1404,3 +1404,6 @@ msgstr "Belegung übertragen"
 msgid "No controller in this file: only keyboard and mouse."
 msgstr "Kein Controller in dieser Datei: nur Tastatur und Maus."
 
+
+msgid "<strong>Audience measurement:</strong> We count visits with Umami, an open-source tool we host ourselves in Germany. It sets no cookie, keeps no IP address and builds no profile: we only see totals, such as pages viewed, countries, browsers and a few actions (a card generated, a PDF downloaded). We do not use Google Analytics, tracking pixels, or any third-party marketing tools."
+msgstr "<strong>Reichweitenmessung:</strong> Wir zählen Besuche mit Umami, einem Open-Source-Werkzeug, das wir selbst in Deutschland hosten. Es setzt keine Cookies, speichert keine IP-Adressen und erstellt keine Profile: Wir sehen nur Gesamtzahlen, etwa aufgerufene Seiten, Länder, Browser und einige Aktionen (eine erzeugte Karte, ein heruntergeladenes PDF). Wir nutzen weder Google Analytics noch Tracking-Pixel oder andere Marketing-Werkzeuge von Dritten."

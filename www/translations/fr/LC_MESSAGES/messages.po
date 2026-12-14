@@ -1422,3 +1422,6 @@ msgstr "Transposer mes assignations"
 msgid "No controller in this file: only keyboard and mouse."
 msgstr "Aucun contrôleur dans ce fichier : seulement clavier et souris."
 
+
+msgid "<strong>Audience measurement:</strong> We count visits with Umami, an open-source tool we host ourselves in Germany. It sets no cookie, keeps no IP address and builds no profile: we only see totals, such as pages viewed, countries, browsers and a few actions (a card generated, a PDF downloaded). We do not use Google Analytics, tracking pixels, or any third-party marketing tools."
+msgstr "<strong>Mesure d’audience :</strong> nous comptons les visites avec Umami, un outil libre que nous hébergeons nous-mêmes en Allemagne. Il ne dépose aucun cookie, ne conserve aucune adresse IP et ne construit aucun profil : nous ne voyons que des totaux, comme les pages vues, les pays, les navigateurs et quelques actions (une carte générée, un PDF téléchargé). Nous n’utilisons ni Google Analytics, ni pixel de suivi, ni aucun outil marketing tiers."

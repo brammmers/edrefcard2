@@ -708,7 +708,7 @@ def generate():
         if errors.unhandledDevicesWarnings == '':
             errors.unhandledDevicesWarnings = _unknown_controller_warning(run_id)
     
-    if len(created_images) == 0 and len(data_driven_images) == 0 and not errors.misconfigurationWarnings and not errors.unhandledDevicesWarnings and not errors.errors:
+    if len(created_images) == 0 and len(data_driven_images) == 0 and not keyboard_layout_image and not errors.misconfigurationWarnings and not errors.unhandledDevicesWarnings and not errors.errors:
         errors.errors = '<h1>The file supplied does not have any bindings for a supported controller or keyboard.</h1>'
     
     # Store configuration in SQLite database (no longer using .replay pickle files)
@@ -752,7 +752,8 @@ def generate():
                            supported_devices=supportedDevices,
                            missing_commands=_missing_commands(xml, display_groups),
                            similar=similar_items(run_id, xml),
-                           layout_links=_layout_links(run_id, layouts))
+                           layout_links=_layout_links(run_id, layouts),
+                           just_generated=True)
 
 @web_bp.route('/stats')
 def stats():
