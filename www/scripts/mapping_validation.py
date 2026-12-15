@@ -17,6 +17,10 @@ def validate_mapping(mapping):
             raise ValueError('Image width and height must be positive numbers.')
     if 'show_title' in mapping and type(mapping['show_title']) is not bool:
         raise ValueError('Title visibility must be true or false.')
+    # inputs_complete: the card draws every input this hardware has, so a bound input it
+    # lacks does not exist on it (the card page then says so quietly, nothing to report).
+    if 'inputs_complete' in mapping and type(mapping['inputs_complete']) is not bool:
+        raise ValueError('"All inputs drawn" must be true or false.')
     for key, label in (('url_xy', 'URL'), ('title_xy', 'Title')):
         if key not in mapping:
             continue

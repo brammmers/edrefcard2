@@ -25,6 +25,63 @@ msgstr ""
 msgid "Your message could not be sent right now. Please try again later, or post it on the forum thread."
 msgstr ""
 
+#, python-format
+msgid "button %(list)s"
+msgstr ""
+
+#, python-format
+msgid "buttons %(list)s"
+msgstr ""
+
+#, python-format
+msgid "hat %(n)s"
+msgstr ""
+
+#, python-format
+msgid "hat %(n)s (%(dirs)s)"
+msgstr ""
+
+msgid "up"
+msgstr ""
+
+msgid "right"
+msgstr ""
+
+msgid "down"
+msgstr ""
+
+msgid "left"
+msgstr ""
+
+#, python-format
+msgid "axis %(list)s"
+msgstr ""
+
+#, python-format
+msgid "axes %(list)s"
+msgstr ""
+
+msgid "; "
+msgstr ""
+
+#, python-format
+msgid ""
+"%(device)s: your file binds %(inputs)s, which this card has no place for yet. Tell us with the "
+"link at the bottom of the page so we can add them."
+msgstr ""
+
+#, python-format
+msgid ""
+"your file binds %(inputs)s on the %(device)s, but this controller has no such controls. These "
+"bindings usually come from a preset loaded in the game: there is nothing to report."
+msgstr ""
+
+msgid "Some controls are not on this card yet:"
+msgstr ""
+
+msgid "Bindings not drawn:"
+msgstr ""
+
 msgid "Unknown controller detected"
 msgstr ""
 
@@ -108,18 +165,6 @@ msgstr ""
 
 #, python-format
 msgid "%(axis)s axis"
-msgstr ""
-
-msgid "up"
-msgstr ""
-
-msgid "down"
-msgstr ""
-
-msgid "left"
-msgstr ""
-
-msgid "right"
 msgstr ""
 
 #, python-format
@@ -756,6 +801,13 @@ msgid ""
 "<strong>Absolutely no personal identifying information is collected, stored, or "
 "processed</strong> beyond what is strictly necessary for the technical operation of the service "
 "and security, and what you choose to send us through the contact form (see section 3)."
+msgstr ""
+
+msgid ""
+"<strong>Audience measurement:</strong> We count visits with Umami, an open-source tool we host "
+"ourselves in Germany. It sets no cookie, keeps no IP address and builds no profile: we only see "
+"totals, such as pages viewed, countries, browsers and a few actions (a card generated, a PDF "
+"downloaded). We do not use Google Analytics, tracking pixels, or any third-party marketing tools."
 msgstr ""
 
 msgid ""

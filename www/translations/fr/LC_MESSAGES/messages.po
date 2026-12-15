@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:29+0100\n"
+"POT-Creation-Date: 2026-12-15 06:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -47,6 +47,67 @@ msgid "Your message could not be sent right now. Please try again later, or post
 msgstr ""
 "Votre message n’a pas pu être envoyé pour le moment. Réessayez plus tard, ou publiez-le sur le "
 "fil du forum."
+
+#, python-format
+msgid "button %(list)s"
+msgstr "bouton %(list)s"
+
+#, python-format
+msgid "buttons %(list)s"
+msgstr "boutons %(list)s"
+
+#, python-format
+msgid "hat %(n)s"
+msgstr "chapeau %(n)s"
+
+#, python-format
+msgid "hat %(n)s (%(dirs)s)"
+msgstr "chapeau %(n)s (%(dirs)s)"
+
+msgid "up"
+msgstr "haut"
+
+msgid "right"
+msgstr "droite"
+
+msgid "down"
+msgstr "bas"
+
+msgid "left"
+msgstr "gauche"
+
+#, python-format
+msgid "axis %(list)s"
+msgstr "axe %(list)s"
+
+#, python-format
+msgid "axes %(list)s"
+msgstr "axes %(list)s"
+
+msgid "; "
+msgstr " ; "
+
+#, python-format
+msgid ""
+"%(device)s: your file binds %(inputs)s, which this card has no place for yet. Tell us with the "
+"link at the bottom of the page so we can add them."
+msgstr ""
+"%(device)s : votre fichier assigne %(inputs)s, que cette carte ne représente pas encore. "
+"Signalez-le-nous avec le lien en bas de la page pour que nous puissions les ajouter."
+
+#, python-format
+msgid ""
+"your file binds %(inputs)s on the %(device)s, but this controller has no such controls. These "
+"bindings usually come from a preset loaded in the game: there is nothing to report."
+msgstr ""
+"votre fichier assigne %(inputs)s au contrôleur %(device)s, qui n’a pas ces commandes. Ces "
+"liaisons viennent en général d’un préréglage chargé dans le jeu : il n’y a rien à signaler."
+
+msgid "Some controls are not on this card yet:"
+msgstr "Des commandes manquent encore sur cette carte :"
+
+msgid "Bindings not drawn:"
+msgstr "Liaisons non dessinées :"
 
 msgid "Unknown controller detected"
 msgstr "Contrôleur inconnu détecté"
@@ -142,18 +203,6 @@ msgstr "Bouton %(n)s"
 #, python-format
 msgid "%(axis)s axis"
 msgstr "Axe %(axis)s"
-
-msgid "up"
-msgstr "haut"
-
-msgid "down"
-msgstr "bas"
-
-msgid "left"
-msgstr "gauche"
-
-msgid "right"
-msgstr "droite"
 
 #, python-format
 msgid "Hat %(n)s %(direction)s"
@@ -850,6 +899,18 @@ msgstr ""
 "contact (voir la section 3)."
 
 msgid ""
+"<strong>Audience measurement:</strong> We count visits with Umami, an open-source tool we host "
+"ourselves in Germany. It sets no cookie, keeps no IP address and builds no profile: we only see "
+"totals, such as pages viewed, countries, browsers and a few actions (a card generated, a PDF "
+"downloaded). We do not use Google Analytics, tracking pixels, or any third-party marketing tools."
+msgstr ""
+"<strong>Mesure d’audience :</strong> nous comptons les visites avec Umami, un outil libre que "
+"nous hébergeons nous-mêmes en Allemagne. Il ne dépose aucun cookie, ne conserve aucune adresse IP"
+" et ne construit aucun profil : nous ne voyons que des totaux, comme les pages vues, les pays, "
+"les navigateurs et quelques actions (une carte générée, un PDF téléchargé). Nous n’utilisons ni "
+"Google Analytics, ni pixel de suivi, ni aucun outil marketing tiers."
+
+msgid ""
 "<strong>No tracking:</strong> We do not use Google Analytics, tracking pixels, or any third-party"
 " marketing tools."
 msgstr ""
@@ -1422,6 +1483,3 @@ msgstr "Transposer mes assignations"
 msgid "No controller in this file: only keyboard and mouse."
 msgstr "Aucun contrôleur dans ce fichier : seulement clavier et souris."
 
-
-msgid "<strong>Audience measurement:</strong> We count visits with Umami, an open-source tool we host ourselves in Germany. It sets no cookie, keeps no IP address and builds no profile: we only see totals, such as pages viewed, countries, browsers and a few actions (a card generated, a PDF downloaded). We do not use Google Analytics, tracking pixels, or any third-party marketing tools."
-msgstr "<strong>Mesure d’audience :</strong> nous comptons les visites avec Umami, un outil libre que nous hébergeons nous-mêmes en Allemagne. Il ne dépose aucun cookie, ne conserve aucune adresse IP et ne construit aucun profil : nous ne voyons que des totaux, comme les pages vues, les pays, les navigateurs et quelques actions (une carte générée, un PDF téléchargé). Nous n’utilisons ni Google Analytics, ni pixel de suivi, ni aucun outil marketing tiers."
