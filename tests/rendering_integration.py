@@ -146,6 +146,9 @@ def run(root, installed_www):
     helper_env = {'database':types.SimpleNamespace(get_published_controller_mappings=lambda variants=False:published,
                                                    is_layout_variant=lambda row:False),
                   'createDataDrivenImage':renderer.createDataDrivenImage,'logError':lambda *args:None}
+    # render_data_driven builds its coverage notice with www/notices.py (imported inside it).
+    if str(root / 'www') not in sys.path:
+        sys.path.insert(0, str(root / 'www'))
     exec(compile(ast.Module(body=[helper],type_ignores=[]),'shared-generation-probe','exec'),helper_env)
     coverage_errors = models.Errors()
     helper_config = models.Config('coverage-probe'); helper_config.makeDir()
@@ -154,6 +157,7 @@ def run(root, installed_www):
     assert created == ['probe'] and handled == {'TEST::0'}
     assert 'Neg_Joy_RYAxis' in coverage_errors.misconfigurationWarnings
     assert 'Pos_Joy_RYAxis' in coverage_errors.misconfigurationWarnings
+    assert '<strong>Some controls are not on this card yet:</strong>' in coverage_errors.misconfigurationWarnings
     # Dense commands and a modifier-only button must remain present in every style.
     dense = json.loads(before)
     dense['boxes'] = [

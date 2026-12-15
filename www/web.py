@@ -128,14 +128,9 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
                 logError(f"data-driven: {dev_id} inputs not in mapping: {', '.join(miss)} "
                          f"-> /admin/mapping-editor?device={dev_id}&from={config.name}\n")
                 if errors is not None:
-                    import html
-                    warning = (
-                        f'<p data-controller-coverage="{html.escape(dev_id, quote=True)}">'
-                        '<strong>Incomplete controller card:</strong> '
-                        f'{html.escape(dev_id)} has bound inputs not covered by its template: '
-                        f'{html.escape(", ".join(miss))}. '
-                        'These commands are missing from the card. '
-                        'Please report this configuration reference.</p>')
+                    from notices import coverage_notice
+                    warning = coverage_notice(dev_id, m.get('title') or dev_id, miss,
+                                              extra=bool(m.get('inputs_complete')))
                     if warning not in errors.misconfigurationWarnings:
                         errors.misconfigurationWarnings += warning
         except Exception as e:
@@ -929,7 +924,7 @@ def show_binds(run_id):
                 # Keep unrelated stored notices, but recompute coverage and
                 # software detection from the current source and public mapping.
                 errors.misconfigurationWarnings = re.sub(
-                    r'<p data-controller-coverage="[^"]*">.*?</p>', '',
+                    r'<p data-controller-coverage="[^"]*"[^>]*>.*?</p>', '',
                     db_config.get('misconfiguration_warnings', ''), flags=re.DOTALL)
 
         else:
