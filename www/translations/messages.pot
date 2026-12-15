@@ -66,14 +66,14 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(device)s: your file binds %(inputs)s, which this card has no place for yet. Tell us with the "
+"%(device)s: your file binds inputs this card has no place for yet (%(inputs)s). Tell us with the "
 "link at the bottom of the page so we can add them."
 msgstr ""
 
 #, python-format
 msgid ""
-"your file binds %(inputs)s on the %(device)s, but this controller has no such controls. These "
-"bindings usually come from a preset loaded in the game: there is nothing to report."
+"your file binds inputs that the %(device)s does not have (%(inputs)s). They usually come from a "
+"preset loaded in the game: there is nothing to report."
 msgstr ""
 
 msgid "Some controls are not on this card yet:"

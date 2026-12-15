@@ -94,12 +94,13 @@ class CoverageTests(unittest.TestCase):
                          'buttons 7, 8; hat 2 (left); axis U')
 
     def test_english_names_the_controller_and_reads_the_inputs(self):
-        self.assertIn('<strong>Bindings not drawn:</strong> your file binds buttons 1-6, 11, 16; '
-                      'hat 1; axes X, Y, RZ on the VIRPIL ACE Rudder Pedals', EXTRA)
+        self.assertIn('<strong>Bindings not drawn:</strong> your file binds inputs that the VIRPIL ACE '
+                      'Rudder Pedals does not have (buttons 1-6, 11, 16; hat 1; axes X, Y, RZ).', EXTRA)
         self.assertIn('nothing to report', EXTRA)
         self.assertNotIn('report it', EXTRA)
         self.assertIn('<strong>Some controls are not on this card yet:</strong> Panel &lt;3&gt;: '
-                      'your file binds buttons 55, 59; hat 1 (up); axis X', GAP)
+                      'your file binds inputs this card has no place for yet (buttons 55, 59; hat 1 '
+                      '(up); axis X).', GAP)
         self.assertNotIn('<3>', GAP)
 
     def test_french_rebuilds_the_input_summary(self):

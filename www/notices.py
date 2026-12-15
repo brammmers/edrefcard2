@@ -92,11 +92,10 @@ def describe_inputs(keys, translate=False):
 # 'gap': the card has no place yet for controls the player bound; 'extra': the mapping
 # draws every input of the hardware (inputs_complete), so the bound inputs it lacks do
 # not exist on it (a preset loaded in the game, often).
-_COVERAGE_GAP = N_('%(device)s: your file binds %(inputs)s, which this card has no place for yet. '
+_COVERAGE_GAP = N_('%(device)s: your file binds inputs this card has no place for yet (%(inputs)s). '
                    'Tell us with the link at the bottom of the page so we can add them.')
-_COVERAGE_EXTRA = N_('your file binds %(inputs)s on the %(device)s, but this controller has no such '
-                     'controls. These bindings usually come from a preset loaded in the game: there '
-                     'is nothing to report.')
+_COVERAGE_EXTRA = N_('your file binds inputs that the %(device)s does not have (%(inputs)s). They '
+                     'usually come from a preset loaded in the game: there is nothing to report.')
 _COVERAGE_TITLE = {'gap': N_('Some controls are not on this card yet:'),
                    'extra': N_('Bindings not drawn:')}
 
