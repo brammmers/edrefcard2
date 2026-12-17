@@ -4,43 +4,63 @@ import re
 from flask.cli import with_appcontext
 
 @click.command('clean-cache')
-@click.option('--days', default=1, help='Delete files older than X days')
+@click.option('--days', default=2.0, show_default=True,
+              help='Delete the images of cards nobody opened for X days (2 at least).')
+@click.option('--max-gb', type=float, default=None,
+              help='Then delete the least recently used cards until the cache fits in X GB.')
+@click.option('--keep-top', default=500, show_default=True,
+              help='Keep the cards shown on the most days of the last month (0: none).')
+@click.option('--dry-run', is_flag=True, help='Report what would be deleted, delete nothing.')
 @with_appcontext
-def clean_cache_command(days):
-    """Delete generated images older than the specified number of days."""
+def clean_cache_command(days, max_gb, keep_top, dry_run):
+    """Bound the cache of generated card images (scripts/card_cache.py).
+
+    Only the *.jpg, *.pdf and *-render.json files of the card folders are
+    deleted, and they are drawn again on the next view. The .binds sources,
+    controller photos, database and backups are never touched.
+    """
     from flask import current_app
-    
+    from scripts import card_cache
+
     configs_dir = current_app.config['CONFIGS_FOLDER']
     if not configs_dir.exists():
         click.echo(f"Configs directory not found: {configs_dir}")
         return
 
     now = time.time()
-    cutoff = now - (days * 86400)
-    count = 0
-    
-    click.echo(f"Cleaning files older than {days} days in {configs_dir}...")
-    
-    # Generated cards live in the two-character prefix folders
-    # (configs/<id[:2]>/<id>-<template>.jpg). The previous top-level glob
-    # never matched anything. Cards are regenerated on their next view;
-    # .binds sources, controller photos and backups are never touched.
-    for folder in configs_dir.iterdir():
-        if not folder.is_dir() or len(folder.name) > 2:
-            continue
-        # card languages draw into <id[:2]>/<lang>/ (scripts/card_language.py)
-        subfolders = [folder] + [sub for sub in folder.iterdir()
-                                 if sub.is_dir() and len(sub.name) == 2]
-        for ext in ('*.jpg', '*.pdf', '*-render.json'):
-            for file_path in (f for sub in subfolders for f in sub.glob(ext)):
-                try:
-                    if file_path.stat().st_mtime < cutoff:
-                        file_path.unlink()
-                        count += 1
-                except OSError as e:
-                    click.echo(f"Error deleting {file_path}: {e}")
+    if days < card_cache.MIN_DAYS:
+        click.echo(f"--days {days:g} raised to {card_cache.MIN_DAYS}: access times "
+                   f"move once a day (relatime).")
+        days = card_cache.MIN_DAYS
+    try:
+        protected = card_cache.protected_ids(now, keep_top)
+    except Exception as e:  # never let a database problem stop the cleaning
+        click.echo(f"Popular cards unavailable ({e}): none kept on that ground.")
+        protected = set()
 
-    click.echo(f"Deleted {count} files.")
+    cards, orphans = card_cache.scan(configs_dir)
+    max_bytes = int(max_gb * 1e9) if max_gb is not None else None
+    evict, keep = card_cache.plan(cards, now, days, max_bytes, protected)
+
+    count = 0
+    if not dry_run:
+        for card in evict:
+            count += card.delete()
+        try:
+            card_cache.prune_use_days(now)
+        except Exception:
+            pass
+    else:
+        count = sum(len(card.files) for card in evict)
+
+    freed = sum(c.size for c in evict) / 1e9
+    left = sum(c.size for c in keep) / 1e9
+    kept_popular = sum(1 for c in keep if c.card_id in protected)
+    verb = 'Would delete' if dry_run else 'Deleted'
+    click.echo(f"{verb} {count} files.")
+    click.echo(f"Cache: {left:.1f} GB in {len(keep)} cards after cleaning, {freed:.1f} GB "
+               f"freed ({len(evict)} cards); {kept_popular} popular cards kept, "
+               f"{len(protected)} protected; {orphans} files without a card left alone.")
 
 
 @click.command('find-unsupported')

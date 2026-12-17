@@ -142,6 +142,16 @@ def init_db(db_path):
                 PRIMARY KEY (run_id, error)
             );
 
+            -- Days on which a card page was shown (one row per card and day),
+            -- so clean-cache keeps the images of the cards people come back to
+            -- (scripts/card_cache.py). Rows older than a month are pruned.
+            CREATE TABLE IF NOT EXISTS card_use_days (
+                config_id TEXT NOT NULL,
+                day TEXT NOT NULL,
+                PRIMARY KEY (config_id, day)
+            );
+            CREATE INDEX IF NOT EXISTS idx_card_use_days_day ON card_use_days(day);
+
             -- Create indexes
             CREATE INDEX IF NOT EXISTS idx_config_created ON configurations(created_at);
             CREATE INDEX IF NOT EXISTS idx_config_public ON configurations(is_public);
@@ -1011,6 +1021,38 @@ def list_unknown_devices():
             ORDER BY sighting_count DESC, last_seen DESC
         """).fetchall()
         return [dict(r) for r in rows]
+
+
+def record_card_use_day(config_id, day):
+    """Remember that a card was shown on this day (ISO date). Idempotent."""
+    with get_db() as conn:
+        conn.execute('INSERT OR IGNORE INTO card_use_days (config_id, day) VALUES (?, ?)',
+                     (config_id, day))
+
+
+def popular_card_ids(since_day, min_days, limit):
+    """Ids of the cards shown on the most distinct days since since_day
+    (at least min_days of them), most regular first, at most limit."""
+    if limit <= 0:
+        return []
+    with get_db() as conn:
+        rows = conn.execute(
+            'SELECT config_id, COUNT(*) AS days, MAX(day) AS last FROM card_use_days '
+            'WHERE day >= ? GROUP BY config_id HAVING days >= ? '
+            'ORDER BY days DESC, last DESC, config_id LIMIT ?',
+            (since_day, min_days, limit)).fetchall()
+    return [r['config_id'] for r in rows]
+
+
+def featured_card_ids():
+    with get_db() as conn:
+        return [r[0] for r in conn.execute('SELECT id FROM configurations WHERE is_featured = 1')]
+
+
+def prune_card_use_days(before_day):
+    """Forget the card views older than before_day. Returns the rows removed."""
+    with get_db() as conn:
+        return conn.execute('DELETE FROM card_use_days WHERE day < ?', (before_day,)).rowcount
 
 
 def dismiss_unknown_device(device_id):
