@@ -244,8 +244,12 @@ EDRefCard uses a hybrid storage approach:
 The application includes CLI commands for maintenance tasks:
 
 ```bash
-# Clean generated images older than 1 day
-flask --app www/app.py clean-cache --days 1
+# Bound the cache of generated cards: delete the cards nobody opened for
+# 2 days, then the least recently used until the cache fits in 20 GB. The 500
+# cards readers opened on the most days of the last month go last. Only
+# .jpg, .pdf and -render.json files of the card folders are deleted (drawn
+# again on the next view); .binds, controller photos and backups never are.
+flask --app www/app.py clean-cache --days 2 --max-gb 20 --keep-top 500 [--dry-run]
 
 # Find unsupported controls in a log file
 flask --app www/app.py find-unsupported error.log

@@ -25,6 +25,7 @@ import i18n
 from i18n import _
 from scripts import card_language
 from scripts import render_errors
+from scripts import card_cache
 
 
 
@@ -1063,6 +1064,11 @@ def show_binds(run_id):
                 'errors': errors.errors,
             },
         })
+
+    # Last use and days of use decide what the cache keeps (flask clean-cache)
+    if not source_missing and (cached is not None or rendered):
+        card_cache.record_use(run_id, images.pathWithNameAndSuffix('render', '.json'),
+                              reader=card_cache.counts_as_reader(request.headers.get('User-Agent')))
 
     # the shared link shows the card in the language it is displayed in
     refcard_url_dynamic = url_for('web.show_binds', run_id=run_id, _external=True,
