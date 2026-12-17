@@ -1,4 +1,5 @@
 import os
+import re
 import tempfile
 from pathlib import Path
 from flask import Blueprint, render_template, request, url_for, send_from_directory, current_app, abort, redirect
@@ -161,31 +162,52 @@ def _layout_links(run_id, layouts):
 # signature of everything it depends on. A view with an unchanged signature
 # and all its images still on disk serves the stored result without drawing.
 _RENDER_CACHE_VERSION = 1
+_DEVICE_ATTR = re.compile(r'\bDevice="([^"]+)"')
 _render_build_stamp = None
+
+
+# Modules that never take part in drawing a card: editing them must not redraw
+# every card. Any other module counts, new ones included.
+_NOT_DRAWING = frozenset({
+    'card_cache.py', 'card_search.py', 'command_popularity.py', 'home_cards.py',
+    'live_import.py', 'mapping_diff.py', 'mapping_lint.py', 'mapping_validation.py',
+    'pdf_import.py', 'render_errors.py', 'scaffold.py', 'transpose.py', 'unknown_report.py',
+})
 
 
 def _render_build():
     """Identifies the rendering code and artwork of this deployment, so a
-    new release never serves cards drawn by the previous one."""
+    new release never serves cards drawn by the previous one.
+
+    Built from the content of the files, not their dates: every deployment
+    checks the repository out again, so dates change even when nothing that
+    draws a card did, and every card was drawn again after each release."""
     global _render_build_stamp
     if _render_build_stamp is None:
+        import hashlib
         from scripts import __version__
         www = Path(__file__).resolve().parent
-        newest = 0
+        digest = hashlib.sha256(__version__.encode('utf-8'))
         for pattern in ('web.py', 'scripts/*.py', 'scripts/card_labels/*.json', 'res/*.jpg'):
-            for path in www.glob(pattern):
+            for path in sorted(www.glob(pattern)):
+                if path.name in _NOT_DRAWING and path.parent.name == 'scripts':
+                    continue
                 try:
-                    newest = max(newest, path.stat().st_mtime_ns)
+                    content = path.read_bytes()
                 except OSError:
-                    pass
-        _render_build_stamp = f'{__version__}:{newest}'
+                    continue
+                digest.update(path.relative_to(www).as_posix().encode('utf-8') + b'\0')
+                digest.update(hashlib.sha256(content).digest())
+        _render_build_stamp = f'{__version__}:{digest.hexdigest()[:16]}'
     return _render_build_stamp
 
 
 def _render_signature(xml, display_groups, styling, keyboard_display, card_lang='en', layouts=None):
     import hashlib
     import json
-    mappings, aliases = database.get_render_dependencies()
+    # only the hardware of this card: publishing a mapping or an alias for
+    # another controller leaves its cached images valid
+    mappings, aliases = database.get_render_dependencies(set(_DEVICE_ATTR.findall(xml)))
     extra = {'card_lang': card_lang} if card_lang != 'en' else {}  # English keeps its signatures
     if layouts:
         extra['layouts'] = sorted(layouts)

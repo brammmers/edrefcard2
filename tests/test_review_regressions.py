@@ -282,7 +282,9 @@ APP_PROBE = textwrap.dedent('''
         return [response.status_code, len(draws), 'cachecard-' in response.get_data(as_text=True)]
     cache_steps = [view(), view()]
     database.attach_legacy_device_alias('CACHE999', legacy_key, 'probe')
-    cache_steps.append(view())                       # shared dependency changed
+    cache_steps.append(view())                       # another controller's alias: kept
+    database.attach_legacy_device_alias('CACHE001', legacy_key, 'probe')
+    cache_steps.append(view())                       # this card's controller changed
     cache_steps.append(view())
     card.pathWithNameAndSuffix('fake', '.jpg').unlink()
     cache_steps.append(view())                       # an image was cleaned up
@@ -459,7 +461,8 @@ class AppRegressionTests(unittest.TestCase):
         self.assertEqual(self.out['cache'], [
             [200, 1, True],   # first view draws
             [200, 1, True],   # second view is served from the cache
-            [200, 2, True],   # a controller alias changed
+            [200, 1, True],   # another controller got an alias: still cached
+            [200, 2, True],   # this card's controller got an alias
             [200, 2, True],
             [200, 3, True],   # an image was removed from disk
             [200, 4, True],   # the .binds source changed
