@@ -5,6 +5,7 @@ EDRefCard Database Module
 SQLite database for storing configurations and device information.
 """
 
+import functools
 import sqlite3
 import datetime
 import json
@@ -940,13 +941,38 @@ def get_published_controller_mappings(variants=False):
     return result
 
 
-def get_render_dependencies():
-    """Compact description of everything shared that a rendered card depends on:
+_ANY_DEVICE = '*'  # a mapping whose hardware IDs cannot be read concerns every card
+
+
+@functools.lru_cache(maxsize=4)
+def _mapping_hardware_ids(mapping_versions):
+    """Hardware IDs each published mapping is drawn for, by mapping id.
+    mapping_versions = ((id, updated_at), ...): a new version of any mapping
+    gives a new key, so the cache never answers for an older document."""
+    result = {}
+    for row in get_published_controller_mappings(variants=True):
+        ids = {str(row.get('device_id') or '').upper()}
+        try:
+            m = json.loads(row['mapping_json'])
+            for did in [m.get('variant_of')] + list(m.get('device_ids') or []):
+                if did:
+                    ids.add(str(did).upper())
+        except Exception:
+            ids.add(_ANY_DEVICE)
+        result[row['id']] = ids - {''}
+    return result
+
+
+def get_render_dependencies(devices=None):
+    """Compact description of the shared data a rendered card depends on:
     the published controller mappings and the legacy hardware aliases.
 
     Part of the render-cache signature: publishing, unpublishing or editing a
-    mapping, or attaching an alias, changes this value and so invalidates
-    every cached card on its next view.
+    mapping, or attaching an alias, invalidates the cached cards it concerns on
+    their next view. With devices (the Device values of the card's .binds),
+    only the mappings and aliases of that hardware count, so publishing a card
+    for one controller no longer redraws every other card. Without devices, or
+    if the hardware of the mappings cannot be read, everything counts.
     """
     with get_db() as conn:
         mappings = conn.execute(
@@ -955,8 +981,19 @@ def get_render_dependencies():
         aliases = conn.execute(
             "SELECT device_id, legacy_key FROM legacy_device_aliases "
             "ORDER BY device_id").fetchall()
-    return [[row['id'], str(row['updated_at'])] for row in mappings], \
-           [[row['device_id'], row['legacy_key']] for row in aliases]
+    mappings = [[row['id'], str(row['updated_at'])] for row in mappings]
+    aliases = [[row['device_id'], row['legacy_key']] for row in aliases]
+    if devices is None:
+        return mappings, aliases
+    try:
+        wanted = {str(d).upper() for d in devices}
+        hardware = _mapping_hardware_ids(tuple(tuple(m) for m in mappings))
+        mappings = [m for m in mappings
+                    if hardware.get(m[0], {_ANY_DEVICE}) & (wanted | {_ANY_DEVICE})]
+        aliases = [a for a in aliases if str(a[0]).upper() in wanted]
+    except Exception:
+        pass  # everything counts, as before
+    return mappings, aliases
 
 
 def record_unknown_device(device_id, run_id):
