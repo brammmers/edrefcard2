@@ -438,10 +438,11 @@ class RenderingSafetyTests(unittest.TestCase):
     @staticmethod
     def _parser(etree, controls, supported):
         return functions('www/scripts/parser.py',
-                         ['parseBindings','_rewriteVPCDevice','_gamepadDevice',
+                         ['parseBindings','_rewriteVPCDevice','_gamepadDevice','_cm3SplitDevices',
                           '_mergeVirtualControllers','_lastButtons'], {
             '__name__':'standalone_probe', 'etree':etree,
             'VIRTUAL_CONTROLLER_DEVICES':frozenset(), 'VIRTUAL_CONTROLLER_SIZE':32, 'html':__import__('html'),
+            'CM3_SPLIT_IDS':('33448194', '33440194'), '_CM3_SPLIT_PARTS':('P0', 'P1', 'P2'),
             'OrderedDict':OrderedDict, 'controls':controls, 'supportedDevices':supported,
             'logError':lambda *args:None, 'mapping_software_warning':runtime.mapping_software_warning,
         })

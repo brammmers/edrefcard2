@@ -215,6 +215,8 @@ def parseBindings(runId, xml, displayGroups, errors):
     if len(tree.findall(".//*[@Device='33440197']")) > 0:
         vpcCM3Throttle32buttonmode = len(tree.findall(".//*[@DeviceIndex='1']")) > 0
         
+    cm3Split = _cm3SplitDevices(tree)
+
     _mergeVirtualControllers(tree, _lastButtons())
 
     xmlBindings = (tree.findall(".//Binding") +
@@ -240,6 +242,9 @@ def parseBindings(runId, xml, displayGroups, errors):
         device, deviceIndex = _rewriteVPCDevice(
             device, deviceIndex, vpcCM3Throttle32buttonmode
         )
+        split = cm3Split.get(device, {}).get(str(deviceIndex))
+        if split:
+            device, deviceIndex = split, '0'
 
         key = xmlBinding.get('Key')
         device = _gamepadDevice(device, deviceIndex, key)
@@ -395,6 +400,44 @@ def _gamepadDevice(device, deviceIndex, key):
         if device in handled or deviceKey in handled:
             return device
     return 'GamePad'
+
+
+# MongoosT-50CM3 throttles whose firmware reports these IDs (December 2026).
+# In 32-button mode the throttle shows up as several game controllers under the
+# same ID, one per DeviceIndex.
+CM3_SPLIT_IDS = ('33448194', '33440194')
+_CM3_SPLIT_PARTS = ('VPC-MongoosT-50CM3-Throttle-32B0', 'VPC-MongoosT-50CM3-Throttle-32B1',
+                    'VPC-MongoosT-50CM3-Throttle-32B2')
+
+
+def _cm3SplitDevices(tree):
+    """{device: {DeviceIndex: split part}} for the CM3 throttles bound under
+    several indexes (32-button mode). The part that carries the axes is 32B1,
+    as on the split templates; the other indexes take 32B0 then 32B2 in
+    order. Without axes to go by, indexes map in order. A throttle bound under
+    one index only (128-button mode) is left to the standard card."""
+    result = {}
+    for device in CM3_SPLIT_IDS:
+        indexes, withAxes = set(), set()
+        for element in tree.iter():
+            if not isinstance(element.tag, str) or element.get('Device') != device:
+                continue
+            try:
+                index = int(element.get('DeviceIndex') or 0)
+            except ValueError:
+                continue
+            indexes.add(index)
+            if 'Axis' in (element.get('Key') or ''):
+                withAxes.add(index)
+        if len(indexes) < 2:
+            continue
+        ordered = sorted(indexes)
+        if len(withAxes) == 1:
+            axes = withAxes.pop()
+            others = [i for i in ordered if i != axes]
+            ordered = others[:1] + [axes] + others[1:]
+        result[device] = {str(index): part for index, part in zip(ordered, _CM3_SPLIT_PARTS)}
+    return result
 
 
 def _rewriteVPCDevice(device, deviceIndex, vpcCM3Throttle32buttonmode):
