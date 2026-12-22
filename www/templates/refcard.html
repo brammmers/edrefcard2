@@ -229,8 +229,8 @@
                     <div class="dropdown">
                         <button class="btn-secondary">📄 {{ _('Download PDF') }} ▼</button>
                         <div class="dropdown-content">
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='A4', card=card_lang if card_lang and card_lang != 'en' else None) }}" data-umami-event="pdf" data-umami-event-format="A4">{{ _('A4 Format') }}</a>
-                            <a href="{{ url_for('web.download_pdf', run_id=run_id, format='Letter', card=card_lang if card_lang and card_lang != 'en' else None) }}" data-umami-event="pdf" data-umami-event-format="Letter">{{ _('Letter Format') }}</a>
+                            <form method="post" action="{{ url_for('web.download_pdf', run_id=run_id, format='A4', card=card_lang if card_lang and card_lang != 'en' else None) }}"><button type="submit" data-umami-event="pdf" data-umami-event-format="A4">{{ _('A4 Format') }}</button></form>
+                            <form method="post" action="{{ url_for('web.download_pdf', run_id=run_id, format='Letter', card=card_lang if card_lang and card_lang != 'en' else None) }}"><button type="submit" data-umami-event="pdf" data-umami-event-format="Letter">{{ _('Letter Format') }}</button></form>
                         </div>
                     </div>
                 </div>

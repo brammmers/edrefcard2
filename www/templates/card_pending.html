@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{# Shown instead of a card whose images are not ready (web.show_binds) and for a plain link to a
+   PDF (web.download_pdf). The browser asks for the drawing by itself; the button is for the
+   others. A PDF always waits for the click. #}
+
+{% block title %}{{ _('EDRefCard - Reference Card') }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{# The card page that follows counts the visit #}
+{% block tracker %}{% endblock %}
+
+{% block content %}
+<div id="container">
+    <div id="banner">
+        <h1>EDRefCard</h1>
+        <a href="{{ url_for('web.index') }}" class="banner-home-link" title="{{ _('Return to homepage') }}">✕</a>
+    </div>
+
+    <div id="content">
+        <form method="post" action="{{ action }}" id="draw" class="card-pending">
+            {% if title %}<h2>{{ title }}</h2>{% endif %}
+            {% if pdf %}
+            <button type="submit" class="btn-secondary">{{ _('Download PDF') }}</button>
+            {% else %}
+            <div id="drawing" role="status" hidden>
+                <p>{{ _('Drawing the card, a few seconds...') }}</p>
+                <div class="card-pending-bar"></div>
+            </div>
+            <button type="submit" class="btn-secondary" id="show">{{ _('Show the card') }}</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% if not pdf %}
+<script>
+    (function () {
+        document.getElementById('drawing').hidden = false;
+        document.getElementById('show').hidden = true;
+        document.getElementById('draw').submit();
+    })();
+</script>
+{% endif %}
+{% endblock %}
