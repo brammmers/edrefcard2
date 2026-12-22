@@ -104,7 +104,8 @@
                     <p class="field-help">{% trans trimmed folder=bindings_folder %}
                         It is in <code>{{ folder }}</code>,
                         usually <code>Custom.4.2.binds</code>. Nothing is stored: the file is only read to build the new one.
-                        {% endtrans %}</p>
+                        {% endtrans %}
+                        {% from "_copy_path.html" import copy_path with context %}{{ copy_path(bindings_folder) }}</p>
                 </div>
                 {% endif %}
 
@@ -147,6 +148,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('web.serve_static', filename='copy-path.js') }}"></script>
 <script>
 (function () {
     var download = document.getElementById('transpose-download');

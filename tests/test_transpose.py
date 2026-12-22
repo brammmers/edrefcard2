@@ -176,7 +176,7 @@ def make_app():
     app.config.update(RATELIMIT_STORAGE_URI='memory://', CONFIGS_FOLDER=Path('.'))
     web = Blueprint('web', __name__)
     for rule, name in (('/', 'index'), ('/privacy', 'privacy'), ('/ed.css', 'serve_css'),
-                       ('/binds/<run_id>', 'show_binds')):
+                       ('/binds/<run_id>', 'show_binds'), ('/static/<path:filename>', 'serve_static')):
         web.add_url_rule(rule, name, lambda **kw: '')
     app.register_blueprint(web)
     app.register_blueprint(contact.contact_bp)
@@ -210,6 +210,14 @@ class PageTests(unittest.TestCase):
         page = self.client.get('/transpose').get_data(as_text=True)
         self.assertIn('<option value="legacy:NewStick" >New Stick (120 cards)</option>', page)
         self.assertIn('type="file" id="bindings"', page)
+
+    def test_the_folder_of_the_bindings_can_be_copied(self):
+        import transpose_page
+        html = self.client.get('/transpose').get_data(as_text=True)
+        self.assertIn(f'data-copy="{transpose_page.BINDINGS_FOLDER}"', html)
+        home = (TEMPLATES / 'index.html').read_text(encoding='utf-8')
+        escaped = transpose_page.BINDINGS_FOLDER.replace('\\', '\\\\')
+        self.assertIn(f"copy_path('{escaped}')", home)
 
     def test_the_moved_file_is_offered_with_what_moved_where(self):
         response = self.post(old=OLD, target='legacy:NewStick')
