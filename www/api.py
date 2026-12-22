@@ -10,6 +10,7 @@ from scripts import (
 )
 from scripts import database
 from extensions import limiter
+from scripts.draw_lock import DRAW_LOCK
 from scripts.parser import ALL_DISPLAY_GROUPS
 
 
@@ -105,25 +106,26 @@ def generate_api():
         display_groups = list(ALL_DISPLAY_GROUPS)
         
         # 3. Generation Logic (shared with the web UI, see web.generate_legacy_images)
-        (physical_keys, modifiers, devices) = parseBindings(run_id, xml, display_groups, errors)
-
         from web import generate_legacy_images, render_data_driven
 
-        # Data-driven controllers (from controller_mappings), same path as the
-        # web UI: first, so that a published mapping replaces a legacy template.
-        dd_created, handled_dd = [], set()
-        try:
-            dd_created, handled_dd = render_data_driven(physical_keys, modifiers, devices,
-                                                        config, True, styling, errors)
-        except Exception as e:
-            logError(f'API data-driven render failed for {run_id}: {e}')
+        with DRAW_LOCK:
+            (physical_keys, modifiers, devices) = parseBindings(run_id, xml, display_groups, errors)
 
-        created_images, unsupported_devices = generate_legacy_images(
-            physical_keys, modifiers, devices, config, True, styling,
-            errors.misconfigurationWarnings, handled_dd)
+            # Data-driven controllers (from controller_mappings), same path as the
+            # web UI: first, so that a published mapping replaces a legacy template.
+            dd_created, handled_dd = [], set()
+            try:
+                dd_created, handled_dd = render_data_driven(physical_keys, modifiers, devices,
+                                                            config, True, styling, errors)
+            except Exception as e:
+                logError(f'API data-driven render failed for {run_id}: {e}')
 
-        if devices.get('Keyboard::0') is not None:
-            appendKeyboardImage(created_images, physical_keys, modifiers, display_groups, run_id, True)
+            created_images, unsupported_devices = generate_legacy_images(
+                physical_keys, modifiers, devices, config, True, styling,
+                errors.misconfigurationWarnings, handled_dd)
+
+            if devices.get('Keyboard::0') is not None:
+                appendKeyboardImage(created_images, physical_keys, modifiers, display_groups, run_id, True)
 
         created_images.extend(dd_created)
 

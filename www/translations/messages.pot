@@ -322,13 +322,25 @@ msgstr ""
 msgid "Privacy Policy & Legal Notice"
 msgstr ""
 
+msgid "EDRefCard - Reference Card"
+msgstr ""
+
+msgid "Return to homepage"
+msgstr ""
+
+msgid "Download PDF"
+msgstr ""
+
+msgid "Drawing the card, a few seconds..."
+msgstr ""
+
+msgid "Show the card"
+msgstr ""
+
 msgid "What's new - EDRefCard"
 msgstr ""
 
 msgid "New controllers and changes to the site, newest first"
-msgstr ""
-
-msgid "Return to homepage"
 msgstr ""
 
 msgid "New controller:"
@@ -912,9 +924,6 @@ msgstr ""
 msgid "Return to Home"
 msgstr ""
 
-msgid "EDRefCard - Reference Card"
-msgstr ""
-
 msgid "Report this controller through the contact form"
 msgstr ""
 
@@ -1032,9 +1041,6 @@ msgid "Copy to Clipboard"
 msgstr ""
 
 msgid "New controller? Move these bindings"
-msgstr ""
-
-msgid "Download PDF"
 msgstr ""
 
 msgid "A4 Format"

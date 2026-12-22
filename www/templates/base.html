@@ -27,7 +27,7 @@
   {% endblock %}
 
   {% block head %}{% endblock %}
-  {% from "_umami.html" import umami_tag with context %}{{ umami_tag() }}
+  {% block tracker %}{% from "_umami.html" import umami_tag with context %}{{ umami_tag() }}{% endblock %}
 </head>
 
 <body{% block body_attrs %}{% endblock %}>

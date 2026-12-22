@@ -152,7 +152,8 @@ APP_PROBE = textwrap.dedent('''
             config.makeDir()
             config.pathWithSuffix('.binds').write_text('<Root/>')
             Image.new('RGB', (600, 400), 'red').save(config.pathWithNameAndSuffix('device', '.jpg'))
-        response = client.get('/download/pdfcard/pdf')
+        out['pdf_link'] = client.get('/download/pdfcard/pdf').mimetype  # a page with the button
+        response = client.post('/download/pdfcard/pdf')
         with fitz.open(stream=response.get_data(), filetype='pdf') as pdf:
             out['pdf_pages'] = len(pdf)
         response.close()
@@ -278,7 +279,13 @@ APP_PROBE = textwrap.dedent('''
     database.create_configuration(config_id='cachecard', description='cache', display_groups=['Ship'])
 
     def view():
-        response = client.get('/binds/cachecard')
+        before = len(draws)
+        response = client.get('/binds/cachecard?lang=en')
+        if 'id="draw"' in response.get_data(as_text=True):  # not ready: the browser asks for it
+            assert len(draws) == before, 'GET drew the card'
+            response = client.post('/binds/cachecard?lang=en')
+            assert (response.status_code, response.headers['Location']) == (303, '/binds/cachecard?lang=en')
+            response = client.get(response.headers['Location'])
         return [response.status_code, len(draws), 'cachecard-' in response.get_data(as_text=True)]
     cache_steps = [view(), view()]
     database.attach_legacy_device_alias('CACHE999', legacy_key, 'probe')
@@ -291,7 +298,48 @@ APP_PROBE = textwrap.dedent('''
     card.pathWithSuffix('.binds').write_text(binds % '<!-- edited -->', encoding='utf-8')
     cache_steps.append(view())                       # the source changed
     out['cache'] = cache_steps
-    out['stale_images_left'] = draws
+    out['stale_images_left'] = list(draws)
+
+    # a card that fails to draw answers the POST itself: no endless round trip
+    def broken_legacy(*args, **kwargs):
+        raise RuntimeError('cannot draw')
+    web.generate_legacy_images = broken_legacy
+    card.pathWithSuffix('.binds').write_text(binds % '<!-- broken -->', encoding='utf-8')
+    response = client.post('/binds/cachecard')
+    out['broken'] = [response.status_code, 'cannot draw' in response.get_data(as_text=True)]
+    web.generate_legacy_images = fake_legacy
+
+    # an uploaded card is ready at once, and a file full of invented controllers
+    # sends one message for a few of them
+    import io, threading
+    messages = []
+    sent = threading.Event()
+    class Notifier:
+        @classmethod
+        def from_settings(cls):
+            return cls()
+        def send_notification(self, title, text):
+            messages.append(text)
+            sent.set()
+    bk.DiscordNotifier = Notifier
+    fakes = ''.join('<PrimaryFire><Primary Device="FAKE%04d" Key="Joy_1"/></PrimaryFire>' % i for i in range(300))
+    hostile = """<PrimaryFire><Primary Device="x'+alert(1)+'" Key="Joy_1"/></PrimaryFire>"""
+    drawn = len(draws)
+    response = client.post('/generate', data={'showship': 'on', 'bindings': (
+        io.BytesIO(('<Root PresetName="Custom">%s%s</Root>' % (hostile, fakes)).encode()), 'flood.binds')})
+    sent.wait(5)
+    unknown = [u['device_id'] for u in database.list_unknown_devices()]
+    page = client.get('/binds/flood').get_data(as_text=True)
+    out['flood'] = [response.status_code, len(messages), len([u for u in unknown if u.startswith('FAKE')]),
+                    [u for u in unknown if 'alert' in u], 'id="draw"' in page, len(draws) - drawn]
+    database.record_unknown_device('SAFE_ID-1', 'flood')
+    with database.get_db() as conn:  # an ID stored before the check existed
+        conn.execute("INSERT INTO unknown_device_sightings (device_id, last_run_id) VALUES (?, 'flood')",
+                     ("x'+alert(1)+'",))
+    page = client.get('/admin/controllers', headers=headers).get_data(as_text=True)
+    dismiss = [line for line in page.splitlines() if 'Dismiss ' in line and 'alert(1)' in line]
+    out['admin_xss'] = [len(dismiss), all('confirm("' in line and "'+alert" not in line for line in dismiss),
+                        'SAFE_ID-1' in page]
 
     # --- scheduler tick follows the settings without a restart
     import datetime as dt
@@ -421,6 +469,21 @@ class AppRegressionTests(unittest.TestCase):
         if self.out['pdf_pages'] is None:
             self.skipTest('PyMuPDF and Pillow required')
         self.assertEqual(self.out['pdf_pages'], 1)
+
+    def test_a_plain_link_to_a_pdf_never_makes_it(self):
+        if self.out['pdf_pages'] is None:
+            self.skipTest('PyMuPDF and Pillow required')
+        self.assertEqual(self.out['pdf_link'], 'text/html')
+
+    def test_a_card_that_cannot_be_drawn_answers_the_request_itself(self):
+        self.assertEqual(self.out['broken'], [200, True])
+
+    def test_a_file_full_of_invented_controllers_is_bounded(self):
+        # status, Discord messages, IDs recorded, unsafe IDs, page still to draw, drawings
+        self.assertEqual(self.out['flood'], [200, 1, 7, [], False, 1])
+
+    def test_a_device_id_never_leaves_its_string_in_the_admin_page(self):
+        self.assertEqual(self.out['admin_xss'], [1, True, True])
 
     def test_session_ends_when_password_changes_or_user_is_deleted(self):
         # login, page, page after reset, page after new login, page after delete

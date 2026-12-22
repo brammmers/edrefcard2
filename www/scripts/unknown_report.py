@@ -33,6 +33,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from . import binds_text
+
 logger = logging.getLogger(__name__)
 
 FILENAME = 'unknown_report.json'
@@ -58,10 +60,9 @@ VENDORS = {
 # Boards that many unrelated home-made or generic controllers share: never an alias.
 GENERIC_VENDORS = {'0079', '03EB', '1209', '2341', '1B4F', '0483', '16C0', '16D0', '0E8F'}
 
-_ACTION = re.compile(r'<(\w+)>((?:(?!</\1>).)*)</\1>', re.S)
 _SLOT = re.compile(r'Device="([0-9A-Fa-f]{8})"\s+Key="([^"]+)"')
 _BUTTON = re.compile(r'Joy_\d+$')
-_PRESET = re.compile(r'<Root\s[^>]*PresetName="([^"]*)"')
+_PRESET = re.compile(r'<Root\s[^<>]*PresetName="([^"]*)"')
 _USB_ID = re.compile(r'[0-9A-F]{8}')
 
 
@@ -92,12 +93,12 @@ def read_profiles(configs_dir, wanted):
         except OSError:
             continue
         seen = collections.defaultdict(set)
-        for match in _ACTION.finditer(xml):
-            for dev, key in _SLOT.findall(match.group(2)):
+        for _start, _end, command, inner in binds_text.blocks(xml):
+            for dev, key in _SLOT.findall(inner):
                 dev = dev.upper()
                 if dev in devices:
                     key = re.sub(r'^(Neg|Pos)_', '', key)
-                    profiles[dev][key][match.group(1)] += 1
+                    profiles[dev][key][command] += 1
                     seen[dev].add(key)
         preset = _PRESET.search(xml[:2000])
         for dev, keys in seen.items():

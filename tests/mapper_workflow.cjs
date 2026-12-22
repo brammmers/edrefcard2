@@ -120,6 +120,8 @@ async function run() {
     assert.equal(await mapper.locator('#title').inputValue(),'CI original');
     check('Saved draft reopens with the original title');
     await publicPage.goto(base + '/binds/ci-profile');
+    // The page first asks for the drawing (form #draw), then shows the card.
+    await publicPage.waitForFunction(() => document.querySelector('#container') && !document.querySelector('#draw'));
     check('Draft does not render publicly', await publicPage.locator('img.refcard-image').count()===0);
 
     await admin.goto(base + '/admin/controllers');
@@ -159,7 +161,7 @@ async function run() {
     const publishedTwo = await imageHash(publicPage);
     check('Publishing the reviewed draft changes the public card', publishedTwo!==publishedOne);
     for (const format of ['A4','Letter']) {
-      const pdf = await publicPage.request.get(base + '/download/ci-profile/pdf?format=' + format);
+      const pdf = await publicPage.request.post(base + '/download/ci-profile/pdf?format=' + format);
       assert.equal(pdf.status(),200);
       assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
       fs.writeFileSync(path.join(out,format+'.pdf'),await pdf.body());

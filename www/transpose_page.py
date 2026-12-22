@@ -144,6 +144,7 @@ def _result(xml, old, target, new_id):
 
 @transpose_bp.route('/transpose', methods=['GET', 'POST'])
 @limiter.limit('20 per hour', methods=['POST'])
+@limiter.limit('60 per minute', methods=['GET'])
 def transpose():
     try:
         catalog = tr.catalog()

@@ -1,6 +1,7 @@
 import os
 import re
 import tempfile
+import threading
 from pathlib import Path
 from flask import Blueprint, render_template, request, url_for, send_from_directory, current_app, abort, redirect
 from markupsafe import Markup, escape
@@ -27,6 +28,7 @@ from i18n import _
 from scripts import card_language
 from scripts import render_errors
 from scripts import card_cache
+from scripts.draw_lock import DRAW_LOCK
 
 
 
@@ -169,8 +171,8 @@ _render_build_stamp = None
 # Modules that never take part in drawing a card: editing them must not redraw
 # every card. Any other module counts, new ones included.
 _NOT_DRAWING = frozenset({
-    'card_cache.py', 'card_search.py', 'command_popularity.py', 'home_cards.py',
-    'live_import.py', 'mapping_diff.py', 'mapping_lint.py', 'mapping_validation.py',
+    'binds_text.py', 'card_cache.py', 'card_search.py', 'command_popularity.py', 'home_cards.py',
+    'draw_lock.py', 'live_import.py', 'mapping_diff.py', 'mapping_lint.py', 'mapping_validation.py',
     'pdf_import.py', 'render_errors.py', 'scaffold.py', 'transpose.py', 'unknown_report.py',
 })
 
@@ -281,6 +283,24 @@ def _store_render_cache(config, signature, result):
             os.unlink(temp_name)
 
 
+def _render_result(errors, created_images, data_driven_images, unsupported_devices,
+                   keyboard_layout_image, layouts):
+    """What the render cache keeps besides the images."""
+    return {
+        'created_images': created_images,
+        'data_driven_images': data_driven_images,
+        'unsupported_devices': unsupported_devices,
+        'keyboard_layout_image': keyboard_layout_image,
+        'layouts': layouts,
+        'errors': {
+            'unhandled_devices_warnings': errors.unhandledDevicesWarnings,
+            'misconfiguration_warnings': errors.misconfigurationWarnings,
+            'device_warnings': errors.deviceWarnings,
+            'errors': errors.errors,
+        },
+    }
+
+
 _IGNORED_DEVICES = ('Mouse::0', 'ArduinoLeonardo::0', 'vJoy::0', 'vJoy::1', '16D00AEA::0')
 
 
@@ -288,6 +308,40 @@ def _unknown_device_keys(devices, handled_dd=()):
     """Device keys of the bindings that no card draws (legacy or published mapping)."""
     return [key for key, device in devices.items()
             if device is None and key not in _IGNORED_DEVICES and key not in handled_dd]
+
+
+# Controllers recorded per file. Nobody owns more unknown ones, and a file made up of
+# thousands of invented IDs used to send one Discord message for each.
+_MAX_UNKNOWN_DEVICES = 8
+
+
+def _record_unknown_devices(run_id, device_keys):
+    """Feed the admin triage queue (/admin/controllers); one Discord message for the
+    file, only for controllers never seen before. Never raises."""
+    first_seen = []
+    device_ids = list(dict.fromkeys(key.split('::')[0] for key in device_keys))
+    for device_id in device_ids[:_MAX_UNKNOWN_DEVICES]:
+        logError(f'{run_id}: found unsupported device {device_id} '
+                 f'-> scaffold: /admin/mapping-editor?device={device_id}&from={run_id}\n')
+        try:
+            if database.record_unknown_device(device_id, run_id):
+                first_seen.append(device_id)
+        except Exception as e:
+            logError(f'{run_id}: cannot record unknown device sighting: {e}\n')
+    if first_seen:
+        # The player does not wait for Discord
+        threading.Thread(target=_notify_unknown_devices, args=(run_id, first_seen), daemon=True).start()
+
+
+def _notify_unknown_devices(run_id, device_ids):
+    try:
+        from admin.backup import DiscordNotifier
+        DiscordNotifier.from_settings().send_notification(
+            'New unknown controller',
+            f'Seen for the first time in config "{run_id}": {", ".join(device_ids)}. '
+            'Triage on /admin/controllers.')
+    except Exception as e:
+        logError(f'{run_id}: unknown controller notification not sent: {e}\n')
 
 
 def _unknown_controller_warning(run_id):
@@ -546,7 +600,8 @@ def home_thumb(run_id):
             if img.width > _HOME_THUMB_WIDTH:
                 img = img.resize((_HOME_THUMB_WIDTH, round(img.height * _HOME_THUMB_WIDTH / img.width)),
                                  Image.LANCZOS)
-            tmp = thumb.with_suffix('.tmp')
+            with tempfile.NamedTemporaryFile(dir=thumbs_dir, suffix='.tmp', delete=False) as out:
+                tmp = out.name
             img.save(tmp, 'JPEG', quality=80, optimize=True)
             os.replace(tmp, thumb)
         # Preview of the former naming (one per card, whatever its source).
@@ -671,6 +726,7 @@ def generate():
     keyboard_layout_image = False
     devices = {}
 
+    DRAW_LOCK.acquire()
     try:
         (physical_keys, modifiers, devices) = parseBindings(run_id, xml, display_groups, errors)
 
@@ -708,30 +764,28 @@ def generate():
         import traceback
         traceback.print_exc()
         errors.errors = '<h1>Unexpected System Error</h1><p>An unexpected error occurred while processing your request. Please try again later.</p>'
+    finally:
+        DRAW_LOCK.release()
     
-    for device_key in _unknown_device_keys(devices, handled_dd):
-        logError(f'{run_id}: found unsupported device {device_key} '
-                 f'-> scaffold: /admin/mapping-editor?device={device_key.split("::")[0]}&from={run_id}\n')
-        # Feed the admin triage queue (/admin/controllers); ping Discord
-        # only on the FIRST sighting of a device.
-        try:
-            if database.record_unknown_device(device_key.split('::')[0], run_id):
-                try:
-                    from admin.backup import DiscordNotifier
-                    DiscordNotifier.from_settings().send_notification(
-                        'New unknown controller',
-                        f'Device {device_key.split("::")[0]} seen for the first time '
-                        f'(config "{run_id}"). Triage it on /admin/controllers.')
-                except Exception:
-                    pass
-        except Exception as e:
-            logError(f'{run_id}: cannot record unknown device sighting: {e}\n')
+    unknown_devices = _unknown_device_keys(devices, handled_dd)
+    if unknown_devices:
+        _record_unknown_devices(run_id, unknown_devices)
         if errors.unhandledDevicesWarnings == '':
             errors.unhandledDevicesWarnings = _unknown_controller_warning(run_id)
     
     if len(created_images) == 0 and len(data_driven_images) == 0 and not keyboard_layout_image and not errors.misconfigurationWarnings and not errors.unhandledDevicesWarnings and not errors.errors:
         errors.errors = '<h1>The file supplied does not have any bindings for a supported controller or keyboard.</h1>'
     
+    # The card page then shows these images instead of drawing them again
+    if not errors.errors:
+        try:
+            _store_render_cache(
+                config, _render_signature(xml, display_groups, styling, keyboard_display),
+                _render_result(errors, created_images, data_driven_images, unsupported_devices,
+                               keyboard_layout_image, layouts))
+        except Exception as e:
+            logError(f'render cache not stored for {run_id}: {e}\n')
+
     # Store configuration in SQLite database (no longer using .replay pickle files)
     try:
 
@@ -898,10 +952,23 @@ def list_configs():
                            per_page=per_page)
 
 
-@web_bp.route('/binds/<run_id>')
+def _same_address():
+    """The address of this request, for a form or a redirect to itself."""
+    query = request.query_string.decode('utf-8', 'replace')
+    return request.path + ('?' + query if query else '')
+
+
+@web_bp.route('/binds/<run_id>', methods=['GET', 'POST'])
 @limiter.limit("60 per minute")
+@limiter.limit("20 per minute", methods=['POST'])
 def show_binds(run_id):
-    """Show a saved configuration."""
+    """Show a saved configuration.
+
+    GET shows a card whose images are ready, and never draws. Otherwise it answers with a
+    small page that asks for the drawing (POST) from the browser: in December 2026, 96 % of
+    the card pages were asked for by robots that load the address and nothing else, and
+    nearly all the drawing was done for them.
+    """
     import codecs
 
     # run_id comes straight from the URL: reject anything that is not a
@@ -982,7 +1049,19 @@ def show_binds(run_id):
         except Exception as e:
             logError(f'render cache unavailable for {run_id}: {e}\n')
 
+    drawing = cached is None and not source_missing
+    if drawing and request.method != 'POST':
+        response = current_app.make_response(render_template(
+            'card_pending.html', run_id=run_id, action=_same_address(),
+            title=(db_config or {}).get('description')))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    if drawing:
+        DRAW_LOCK.acquire()
     try:
+        if drawing and signature:  # drawn by another request while this one waited
+            cached = _load_render_cache(images, signature)
         if cached is not None:
             created_images = cached['created_images']
             data_driven_images = cached['data_driven_images']
@@ -1067,25 +1146,23 @@ def show_binds(run_id):
         # import traceback
         # traceback.print_exc()
         errors.errors = '<h1>Unexpected System Error</h1><p>An unexpected error occurred while processing your request. Please try again later.</p>'
+    finally:
+        if drawing:
+            DRAW_LOCK.release()
 
     if rendered and not errors.errors:
         render_errors.clear(run_id)
 
     # Only a complete, error-free render is worth remembering
     if rendered and signature and not errors.errors:
-        _store_render_cache(images, signature, {
-            'created_images': created_images,
-            'data_driven_images': data_driven_images,
-            'unsupported_devices': unsupported_devices,
-            'keyboard_layout_image': keyboard_layout_image,
-            'layouts': layouts,
-            'errors': {
-                'unhandled_devices_warnings': errors.unhandledDevicesWarnings,
-                'misconfiguration_warnings': errors.misconfigurationWarnings,
-                'device_warnings': errors.deviceWarnings,
-                'errors': errors.errors,
-            },
-        })
+        _store_render_cache(images, signature, _render_result(
+            errors, created_images, data_driven_images, unsupported_devices,
+            keyboard_layout_image, layouts))
+
+    # Back to the address of the card, unless its result could not be kept: the page
+    # would ask for the drawing again
+    if request.method == 'POST' and signature and _load_render_cache(images, signature) is not None:
+        return redirect(_same_address(), code=303)
 
     # Last use and days of use decide what the cache keeps (flask clean-cache)
     if not source_missing and (cached is not None or rendered):
@@ -1179,7 +1256,8 @@ def list_devices():
 def show_device(device_name):
     """Show a device's button layout."""
     try:
-        createBlockImage(device_name)
+        with DRAW_LOCK:
+            createBlockImage(device_name)
     except KeyError:
         return render_template('error.html',
                                error_message=_error_html(_('%(device)s is not a supported controller.', device=device_name))), 404
@@ -1345,12 +1423,19 @@ def generate_pdf(run_id, page_format='A4', card_lang='en'):
          
     return str(pdf_path)
 
-@web_bp.route('/download/<run_id>/pdf')
+@web_bp.route('/download/<run_id>/pdf', methods=['GET', 'POST'])
 @limiter.limit("30 per minute")
 def download_pdf(run_id):
-    """Download existing or generate new PDF."""
+    """Download existing or generate new PDF.
+
+    The buttons of the card page POST. A plain link (old addresses, robots) gets a page
+    with the button instead: a PDF takes seconds to make."""
     if not Config.isValidName(run_id):
         return _config_not_found()
+    if request.method != 'POST':
+        if not Config(run_id).pathWithSuffix('.binds').exists() and database.get_configuration(run_id) is None:
+            return _config_not_found(run_id)
+        return render_template('card_pending.html', run_id=run_id, action=_same_address(), pdf=True)
 
     format_type = request.args.get('format', 'A4')
     if format_type not in ['A4', 'Letter']:
@@ -1359,7 +1444,8 @@ def download_pdf(run_id):
     lang_suffix = '' if card_lang == 'en' else f'-{card_lang}'
 
     try:
-        pdf_path = generate_pdf(run_id, format_type, card_lang)
+        with DRAW_LOCK:
+            pdf_path = generate_pdf(run_id, format_type, card_lang)
         if pdf_path and os.path.exists(pdf_path):
              return send_from_directory(
                 os.path.dirname(pdf_path),

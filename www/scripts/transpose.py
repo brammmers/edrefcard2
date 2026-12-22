@@ -27,6 +27,8 @@ import re
 import time
 from pathlib import Path
 
+from . import binds_text
+
 # Cards read for the statistics of one controller.
 SAMPLE = 400
 # A target needs this many cards to be offered.
@@ -39,20 +41,17 @@ STATS_DIR = '_transpose'
 
 NOT_CONTROLLERS = {'Keyboard', 'Mouse', '{NoDevice}', ''}
 
-_BLOCK = re.compile(r'<(\w+)>((?:(?!</\1>).)*)</\1>', re.S)
-_SLOT = re.compile(r'<(Primary|Secondary|Binding)\s+Device="([^"]*)"\s+Key="([^"]*)"\s*'
-                   r'(?:/>|>(.*?)</\1>)', re.S)
 _MODIFIER = re.compile(r'<Modifier\s+Device="([^"]*)"\s+Key="([^"]*)"\s*/>')
 
 
 def slots(xml):
     """(command, slot, device, key, [(modifier device, key), ...]) for every bound slot."""
-    for block in _BLOCK.finditer(xml):
-        for slot in _SLOT.finditer(block.group(2)):
+    for _start, _end, command, inner in binds_text.blocks(xml):
+        for slot in binds_text.SLOT.finditer(inner):
             device, key = slot.group(2), slot.group(3)
             if device in ('{NoDevice}', '') or not key:
                 continue
-            yield block.group(1), slot.group(1), device, key, _MODIFIER.findall(slot.group(4) or '')
+            yield command, slot.group(1), device, key, _MODIFIER.findall(slot.group(4) or '')
 
 
 def controllers_in(xml):
@@ -315,9 +314,5 @@ def rewrite(xml, old_device, new_device, rows):
                                 f'<Modifier Device="{new_device}" Key="{new}"', 1)
         return text
 
-    def block(match):
-        command = match.group(1)
-        inner = _SLOT.sub(lambda m: slot(m, command), match.group(2))
-        return f'<{command}>{inner}</{command}>'
-
-    return _BLOCK.sub(block, xml)
+    return binds_text.replace_blocks(
+        xml, lambda command, inner: binds_text.SLOT.sub(lambda m: slot(m, command), inner))

@@ -855,19 +855,67 @@ main {
   border-radius: var(--radius-md);
 }
 
-.dropdown-content a {
+.dropdown-content a,
+.dropdown-content button {
   color: var(--text-primary);
   padding: 12px 16px;
   text-decoration: none;
   display: block;
 }
 
-.dropdown-content a:hover {
+.dropdown-content button {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-content a:hover,
+.dropdown-content button:hover {
   background-color: var(--bg-glass);
 }
 
-.dropdown:hover .dropdown-content {
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content {
   display: block;
+}
+
+/* Page shown while a card is being drawn (card_pending.html) */
+.card-pending {
+  padding: var(--spacing-xl) 0;
+  text-align: center;
+}
+
+.card-pending [hidden] {
+  display: none;
+}
+
+.card-pending-bar {
+  width: min(320px, 80%);
+  height: 4px;
+  margin: var(--spacing-lg) auto;
+  overflow: hidden;
+  background: var(--border-color);
+}
+
+.card-pending-bar::before {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--ed-orange);
+  animation: card-pending 1.4s ease-in-out infinite;
+}
+
+@keyframes card-pending {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-pending-bar::before { width: 100%; animation: none; }
 }
 
 /* ===== Analytics Dashboard ===== */
