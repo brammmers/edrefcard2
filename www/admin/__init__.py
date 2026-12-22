@@ -1006,8 +1006,10 @@ def controllers():
             'lint': lint_summary(lint_mapping(m)),
         })
     _, role = current_user()
+    # One pass over the mappings, not one database read per unknown device
+    mapped_ids = {str(did).upper() for m in mappings for did in [m['device_id'], *m['device_ids']] if did}
     unknown = [u for u in database.list_unknown_devices()
-               if _find_mapping_for_device(u['device_id']) is None]
+               if u['device_id'].upper() not in mapped_ids]
     # Legacy controllers: baked artwork + coords in bindingsData.py (read-only
     # here; migrating one to data-driven = create a mapping for its device IDs)
     from scripts.bindingsData import supportedDevices, apply_legacy_device_aliases
@@ -1487,6 +1489,7 @@ def mapping_editor_import_pdf():
     pre-positioned no_chrome box with its Joy mapping."""
     from flask import jsonify
     from scripts.pdf_import import extract_mapping_from_pdf
+    from scripts.draw_lock import DRAW_LOCK
     f = request.files.get('pdf')
     if not f or not f.filename:
         return jsonify({'error': 'No PDF provided'}), 400
@@ -1499,7 +1502,8 @@ def mapping_editor_import_pdf():
     from uuid import uuid4
     name = f'{name[:100]}-{uuid4().hex}'
     try:
-        mapping, jpg = extract_mapping_from_pdf(pdf_bytes)
+        with DRAW_LOCK:
+            mapping, jpg = extract_mapping_from_pdf(pdf_bytes)
     except Exception as e:
         return jsonify({'error': f'Cannot parse this PDF: {e}'}), 400
     cdir = Config.configsPath() / 'controllers'

@@ -41,7 +41,7 @@
                            title="Raw mapping_json (open in a new tab; importable in the editor via Import JSON)">JSON</a>
                         {% if role == 'admin' and not loop.first %}
                         <form method="post" action="{{ url_for('admin.controllers_rollback') }}"
-                              onsubmit="return confirm('Restore &quot;{{ mapping.device_name }}&quot; to version #{{ v.id }} of {{ v.saved_at }}?')">
+                              onsubmit='return confirm({{ ("Restore \"" ~ mapping.device_name ~ "\" to version #" ~ v.id ~ " of " ~ v.saved_at ~ "?")|tojson }})'>
                             <input type="hidden" name="version_id" value="{{ v.id }}">
                             <input type="hidden" name="base_updated_at" value="{{ mapping.updated_at }}">
                             <button class="btn btn-outline btn-sm" type="submit"

@@ -47,7 +47,7 @@
                             <button class="btn btn-outline btn-sm" type="submit">Reset</button>
                         </form>
                         <form method="post" action="{{ url_for('admin.users_delete') }}"
-                              onsubmit="return confirm('Delete user {{ u.username }}?')">
+                              onsubmit='return confirm({{ ("Delete user " ~ u.username ~ "?")|tojson }})'>
                             <input type="hidden" name="user_id" value="{{ u.id }}">
                             <button class="btn btn-danger btn-sm" type="submit">Delete</button>
                         </form>

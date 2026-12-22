@@ -1000,7 +1000,12 @@ def record_unknown_device(device_id, run_id):
     """Upsert a sighting of an unmapped controller (admin triage queue).
 
     Returns True when this is the FIRST sighting of the device (callers can
-    notify on new hardware without spamming on every upload)."""
+    notify on new hardware without spamming on every upload).
+
+    The ID comes from an uploaded file: anything that does not look like the
+    name of a controller is refused, so it never reaches the admin pages."""
+    if not isinstance(device_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', device_id):
+        return False
     with get_db() as conn:
         known = conn.execute(
             "SELECT 1 FROM unknown_device_sightings WHERE device_id = ?",

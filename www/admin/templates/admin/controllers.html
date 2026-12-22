@@ -132,7 +132,7 @@
                         </form>
                         {% endif %}
                         <form method="post" action="{{ url_for('admin.controllers_dismiss') }}"
-                              onsubmit="return confirm('Dismiss {{ u.device_id }}?')">
+                              onsubmit='return confirm({{ ("Dismiss " ~ u.device_id ~ "?")|tojson }})'>
                             <input type="hidden" name="device_id" value="{{ u.device_id }}">
                             <button class="btn btn-danger btn-sm" type="submit">Dismiss</button>
                         </form>
@@ -233,7 +233,7 @@
                         </form>
                         {% if role == 'admin' %}
                         <form method="post" action="{{ url_for('admin.controllers_delete') }}"
-                              onsubmit="return confirm('Delete mapping &quot;{{ m.device_name }}&quot;? Its version history is kept.')">
+                              onsubmit='return confirm({{ ("Delete mapping \"" ~ m.device_name ~ "\"? Its version history is kept.")|tojson }})'>
                             <input type="hidden" name="mapping_id" value="{{ m.id }}">
                             <button class="btn btn-outline btn-sm" type="submit"
                                     style="color:var(--danger,#c0392b)" title="Delete this mapping (admin)">Delete</button>
