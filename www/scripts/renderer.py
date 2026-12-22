@@ -198,7 +198,10 @@ def createKeyboardImage(physicalKeys, modifiers, source, imageDevices,
                                             and modifierControl.get('Key') is not None):
                                         bindInfo['Modifiers'].append(modifierControl.get('Key'))
 
-                        outputs[control['Group']][control['Name']] = bindInfo
+                        # A command can sit on several keys, and two commands can
+                        # share a label: each key keeps its line
+                        line = (control['Name'], itemKey, tuple(bindInfo['Modifiers']))
+                        outputs[control['Group']][line] = bindInfo
 
             # Everything to write, in order: (text, is_title, surround, newLine)
             entries = []
@@ -601,6 +604,11 @@ def _writeCenteredWrapableText(context, sourceImg, x, y, w, h, text):
         y2 = int(round(y + (h - stdH) / 2 + m.ascender))
         ctx.text(x=x2, y=y2, body=t)
 
+    # ImageMagick refuses to measure an empty line, and a space at the end of a
+    # label used to make one: the whole card failed.
+    text = ' '.join(text.split())
+    if not text:
+        return
     metrics = context.get_font_metrics(sourceImg, 'A', multiline=False)
     stdH = metrics.text_height
     maxLines = max(int(h / stdH), 1)
