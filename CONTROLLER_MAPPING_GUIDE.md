@@ -18,8 +18,8 @@ Mappings are data, not code: they are drawn in the admin **Mapping Editor**, sto
 image, versioned, and published without a code change or a redeploy. When a published mapping exists for a
 controller, it takes over the older hand-coded template of `bindingsData.py`.
 
-Controllers without a mapping and without a legacy template still get a card: a photo-less text layout listing
-the bindings by group, so no upload ends in an error.
+A controller without a mapping and without a legacy template gets no card: the page says it is unknown, links to
+the contact form, and the controller joins the unknown devices of the Controllers page.
 
 ## Becoming a mapper
 
