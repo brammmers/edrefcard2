@@ -1,0 +1,8 @@
+{# Copy the folder of the bindings: a page cannot open the file picker on a folder of its choice,
+   but pasting a path in the picker's "File name" box goes there. Shown on Windows only (copy-path.js). #}
+{% macro copy_path(folder) %}
+<span class="copy-path" hidden>
+  <button type="button" data-copy="{{ folder }}" data-done="{{ _('Copied!') }}" data-umami-event="copy-path">{{ _('Copy the path') }}</button>
+  <span class="copy-path-hint" role="status" data-hint="{{ _('Now click the box to choose your file, paste the path into “File name” and press Enter.') }}"></span>
+</span>
+{% endmacro %}

@@ -13,6 +13,7 @@
 {% macro day(d) %}{{ d|date_short }}{% endmacro %}
 
 {% block content %}
+{% from "_copy_path.html" import copy_path with context %}
 <div class="wrap">
   <header class="top">
     <a class="logo" href="{{ url_for('web.index') }}">
@@ -78,7 +79,8 @@
         </label>
         <input id="fileupload" name="bindings" type="file" accept=".binds" required>
       </div>
-      <p class="path">{{ _('Found in') }} <code>%LOCALAPPDATA%\Frontier Developments\Elite Dangerous\Options\Bindings</code></p>
+      <p class="path">{{ _('Found in') }} <code>%LOCALAPPDATA%\Frontier Developments\Elite Dangerous\Options\Bindings</code>
+        {{ copy_path('%LOCALAPPDATA%\\Frontier Developments\\Elite Dangerous\\Options\\Bindings') }}</p>
     </div></div>
 
     <div class="panel cham"><div class="in">
@@ -202,4 +204,5 @@
 
 {% block scripts %}
 <script src="{{ url_for('web.serve_static', filename='file-upload.js') }}"></script>
+<script src="{{ url_for('web.serve_static', filename='copy-path.js') }}"></script>
 {% endblock %}

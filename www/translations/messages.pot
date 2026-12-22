@@ -291,6 +291,15 @@ msgid ""
 "Standard."
 msgstr ""
 
+msgid "Copied!"
+msgstr ""
+
+msgid "Copy the path"
+msgstr ""
+
+msgid "Now click the box to choose your file, paste the path into “File name” and press Enter."
+msgstr ""
+
 msgid "Language"
 msgstr ""
 
@@ -1070,9 +1079,6 @@ msgstr ""
 msgid ""
 "You can replace your existing custom binds file with the downloaded .binds file to use these "
 "controls."
-msgstr ""
-
-msgid "Copied!"
 msgstr ""
 
 msgid "Find a card - EDRefCard"

@@ -155,6 +155,13 @@ body.home {
 .preview-value { color: var(--text); overflow-wrap: anywhere; }
 .path { margin: 14px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .path code { font: 500 13px/1.4 var(--body); color: #C9C4BA; background: rgba(255, 255, 255, .04); padding: 2px 6px; }
+.copy-path { display: block; margin-top: 10px; }
+.copy-path[hidden] { display: none; }
+.copy-path button { font: 600 13px/1 var(--display); font-stretch: 115%; color: var(--orange); background: none; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; }
+.copy-path button:hover { background: rgba(255, 140, 0, .1); }
+.copy-path button:focus-visible { outline: 2px solid var(--shield); outline-offset: 2px; }
+.copy-path-hint { display: block; margin-top: 8px; color: #C9C4BA; }
+.copy-path-hint:empty { display: none; }
 
 .sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .sw label {

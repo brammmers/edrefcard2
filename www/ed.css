@@ -889,6 +889,37 @@ main {
   display: block;
 }
 
+/* "Copy the path" next to the folder of the bindings (_copy_path.html) */
+.copy-path {
+  display: block;
+  margin-top: var(--spacing-sm);
+}
+
+.copy-path[hidden],
+.copy-path-hint:empty {
+  display: none;
+}
+
+.copy-path button {
+  padding: 6px 12px;
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--ed-orange);
+  font: inherit;
+  cursor: pointer;
+}
+
+.copy-path button:hover {
+  background: rgba(255, 140, 0, 0.1);
+}
+
+.copy-path-hint {
+  display: block;
+  margin-top: var(--spacing-sm);
+  color: var(--text-primary);
+}
+
 /* Page shown while a card is being drawn (card_pending.html) */
 .card-pending {
   padding: var(--spacing-xl) 0;
