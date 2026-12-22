@@ -863,6 +863,13 @@ main {
   display: block;
 }
 
+.dropdown-content form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .dropdown-content button {
   width: 100%;
   border: 0;
