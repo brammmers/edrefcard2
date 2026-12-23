@@ -112,6 +112,11 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
         # them onto index 0 (parser._mergeVirtualControllers).
         if any(f'{dev_id}::{i}' in devices for i in m.get('legacy_when_index_present') or []):
             continue
+        # Half of a set whose legacy card draws both parts (Warthog stick and
+        # throttle): the photo card is for the players who use this half alone.
+        bound_ids = {key.split('::')[0].upper() for key in devices}
+        if any(str(other).upper() in bound_ids for other in m.get('legacy_when_device_present') or []):
+            continue
         try:
             createDataDrivenImage(m, config, public, physicalKeys=physical_keys,
                                   modifiers=modifiers, styling=styling,
