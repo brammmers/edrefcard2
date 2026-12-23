@@ -554,6 +554,16 @@ class FlowLayoutAndPrecedenceTests(unittest.TestCase):
                          ([], set()))
         self.assertEqual(rendered, [0])
 
+        # half of a set: the photo card only when the other half is not bound
+        mapping = {'image': 'throttle', 'device_ids': ['STECS'], 'boxes': [],
+                   'legacy_when_device_present': ['Stick']}
+        web['database'].get_published_controller_mappings = lambda variants=False: [
+            {'status': 'published', 'device_id': 'STECS', 'mapping_json': json.dumps(mapping)}]
+        self.assertEqual(web['render_data_driven']({}, {}, {'STECS::0': {}, 'Other::0': None}, None, False, 'Group'),
+                         (['throttle'], {'STECS::0'}))
+        self.assertEqual(web['render_data_driven']({}, {}, {'STECS::0': {}, 'Stick::0': {}}, None, False, 'Group'),
+                         ([], set()))
+
 
 if __name__ == '__main__':
     unittest.main()
