@@ -78,9 +78,9 @@ def _template_override(name):
 
 # Import data files
 try:
-    from .bindingsData import supportedDevices, hotasDetails
+    from .bindingsData import supportedDevices, hotasDetails, extraBoxes
 except ImportError:  # pragma: no cover
-    from bindingsData import supportedDevices, hotasDetails
+    from bindingsData import supportedDevices, hotasDetails, extraBoxes
 
 # Import styles (lazy to avoid circular imports)
 _styles_initialized = False
@@ -1214,6 +1214,9 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
             # Add URL to title
             writeUrlToDrawing(config, context, public, source, baked_title=True)
 
+            for box in _boundExtraBoxes(physicalKeys, imageDevices, deviceIndex):
+                _drawExtraBox(context, box)
+
             for physicalKeySpec, physicalKey in physicalKeys.items():
                 itemDevice = physicalKey.get('Device')
                 itemDeviceIndex = int(physicalKey.get('DeviceIndex'))
@@ -1406,6 +1409,57 @@ def createHOTASImage(physicalKeys, modifiers, source, imageDevices, biggestFontS
             sourceImg.save(filename=str(filePath))
     
     return True
+
+
+def _boundExtraBoxes(physicalKeys, imageDevices, deviceIndex):
+    """Boxes missing from the artwork (bindingsData.extraBoxes) that this card needs:
+    those with at least one bound input."""
+    boxes = []
+    for device, candidates in extraBoxes.items():
+        if device not in imageDevices:
+            continue
+        bound = {key.get('Key') for key in physicalKeys.values()
+                 if key.get('Device') == device and int(key.get('DeviceIndex')) == deviceIndex}
+        boxes += [box for box in candidates if bound & {key for key, _symbol in box['rows']}]
+    return boxes
+
+
+def _drawExtraBox(context, box):
+    """Draw the frame of such a box in the style of the templates; the commands are
+    then written in it like in any other box."""
+    x, y, width, rows = box['x'], box['y'], box['width'], box['rows']
+    height = 16 + 56 * len(rows)
+    context.push()
+    context.stroke_color = Color('Black')
+    context.stroke_width = 8
+    context.stroke_line_cap = 'round'
+    if box.get('leader'):
+        context.line(*box['leader'])
+    context.fill_color = Color('White')
+    context.rectangle(left=x, top=y, width=width, height=height)
+    context.stroke_width = 2
+    context.stroke_color = Color('#9A9A9A')
+    for row in range(1, len(rows)):
+        context.line((x + 4, y + 8 + 56 * row), (x + width - 4, y + 8 + 56 * row))
+    context.stroke_width = 8
+    context.stroke_color = Color('Black')
+    context.line((x + 60, y), (x + 60, y + height))
+    context.stroke_width = 0
+    context.stroke_color = Color('transparent')
+    context.fill_color = Color('Black')
+    if box.get('title'):
+        context.font = getFontPath('SemiBold', 'Normal')
+        context.font_size = 38
+        context.text(x=x, y=y - 18, body=card_language.text(box['title']))
+    for row, (_key, symbol) in enumerate(rows):
+        middle = y + 36 + 56 * row
+        if symbol in ('L', 'R'):
+            context.font = getFontPath('SemiBold', 'Normal')
+            context.font_size = 36
+            context.text(x=x + 21, y=middle + 13, body=card_language.text(symbol))
+        else:
+            _drawGlyph(context, symbol, x + 32, middle, 38)
+    context.pop()
 
 
 def layoutText(img, context, texts, hotasDetail, biggestFontSize):

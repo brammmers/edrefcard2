@@ -450,6 +450,9 @@
   "Legend": "Légende",
   "Modified": "Avec modificateur",
   "Hold": "Maintenir",
-  "No keycaps for: ": "Pas de touche pour : "
+  "No keycaps for: ": "Pas de touche pour : ",
+  "Rudder pedals": "Palonnier",
+  "L": "G",
+  "R": "D"
  }
 }
