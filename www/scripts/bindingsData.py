@@ -4572,6 +4572,32 @@ hotasDetails = {
     },
 }
 
+# Inputs the artwork of a template leaves out. Their box is drawn by the renderer,
+# and only on the cards that bind one of them: a box baked into the image would stay
+# empty for everybody else. Positions are those of the frame; rows are 56 px high,
+# with the symbol (a glyph of renderer._drawGlyph, or 'L' / 'R') in a 60 px column.
+extraBoxes = {
+    # TFRP rudder pedals plugged into the back of the TWCS throttle, which reports
+    # them as its own axes (Thrustmaster "TWCS - PC Generic Mapping": Slider 1 =
+    # rudder, YR = left pedal, XR = right pedal). The T.16000M preset of the game
+    # also puts the sensor range on Slider 1.
+    'T16000MTHROTTLE': [
+        {'title': 'Rudder pedals', 'x': 180, 'y': 1470, 'width': 805,
+         'rows': [('Joy_VAxis', 'axis_h'), ('Joy_RYAxis', 'L'), ('Joy_RXAxis', 'R')]},
+    ],
+    # Left lever; the artwork only has a box for the right one (Joy_ZAxis)
+    'ThrustMasterWarthogThrottle': [
+        {'x': 40, 'y': 308, 'width': 380, 'leader': [(360, 380), (560, 480)],
+         'rows': [('Joy_RZAxis', 'axis_v')]},
+    ],
+}
+for _device, _boxes in extraBoxes.items():
+    for _box in _boxes:
+        for _row, (_key, _symbol) in enumerate(_box['rows']):
+            hotasDetails[_device].setdefault(_key, {
+                'Type': 'Analogue' if _key.endswith('Axis') else 'Digital',
+                'x': _box['x'] + 64, 'y': _box['y'] + 8 + 56 * _row, 'width': _box['width'] - 76})
+
 keymap = {
     'Key_Comma': ',',
     'Key_SemiColon': ';',
