@@ -21,6 +21,10 @@ def validate_mapping(mapping):
     # lacks does not exist on it (the card page then says so quietly, nothing to report).
     if 'inputs_complete' in mapping and type(mapping['inputs_complete']) is not bool:
         raise ValueError('"All inputs drawn" must be true or false.')
+    # reads_keyboard: a keypad that types keyboard keys; its rows hold Key_* codes and
+    # show the keyboard commands (web.render_data_driven).
+    if 'reads_keyboard' in mapping and type(mapping['reads_keyboard']) is not bool:
+        raise ValueError('"Reads the keyboard" must be true or false.')
     for key, label in (('url_xy', 'URL'), ('title_xy', 'Title')):
         if key not in mapping:
             continue
