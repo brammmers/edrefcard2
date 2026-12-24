@@ -897,8 +897,9 @@ msgid ""
 msgstr ""
 
 msgid ""
-"<strong>Storage:</strong> the message is only kept in the maintainers' mailboxes. It is not "
-"stored in the website's database."
+"<strong>Storage:</strong> the message passes through the providers hosting this site and its "
+"mail server, then is only kept in the maintainers' mailboxes, run by an email provider. It is "
+"not stored in the website's database."
 msgstr ""
 
 msgid ""
