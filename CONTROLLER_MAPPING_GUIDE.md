@@ -95,7 +95,8 @@ or by direct message. An admin creates it from **Users**.
   verify the mirrored variant before it is published.
 - **Keypads that type keyboard keys** (Razer Tartarus): the joystick part of the file is only the game's
   default preset. Set `"reads_keyboard": true` in the mapping and use `Key_*` codes (`Key_W`, `Key_LeftShift`):
-  the card then shows the keyboard commands, for the key layout set by the maker.
+  the card then shows the keyboard commands, for the key layout set by the maker. `Joy_*` rows on such a card show
+  the keypad's own joystick inputs; leave their box without an anchor point when the player chooses which key sends them.
 - **Photos** must be usable: ask if you are unsure about the rights. No AI-generated images.
 
 The full in-app version of this guide is at `/admin/help`, linked from the editor.

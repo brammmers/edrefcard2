@@ -573,10 +573,14 @@ class FlowLayoutAndPrecedenceTests(unittest.TestCase):
         self.assertEqual(web['render_data_driven']({}, {}, {'PAD::0': None, 'PAD::1': None, 'Keyboard::0': {}},
                                                    None, False, 'Group'),
                          (['keypad'], {'PAD::0', 'PAD::1'}))
-        self.assertEqual(calls, [(['Keyboard'], 0)])
+        self.assertEqual(calls, [(['Keyboard', 'PAD'], 0)])
         # no keyboard command at all: nothing to draw, and nothing unknown either
         self.assertEqual(web['render_data_driven']({}, {}, {'PAD::1': None}, None, False, 'Group'),
                          ([], {'PAD::1'}))
+        # unless the card also holds the keypad's own joystick inputs
+        mapping['boxes'] = [{'rows': [{'joy': 'Key_W'}, {'joy': 'Joy_XAxis'}]}]
+        self.assertEqual(web['render_data_driven']({}, {}, {'PAD::0': None}, None, False, 'Group'),
+                         (['keypad'], {'PAD::0'}))
 
 
 if __name__ == '__main__':
