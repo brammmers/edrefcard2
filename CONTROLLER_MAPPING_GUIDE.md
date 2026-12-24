@@ -93,6 +93,9 @@ or by direct message. An admin creates it from **Users**.
   axis is split into two digital directions.
 - **Left and right variants** share a layout but not always their hardware IDs, button numbers or axes:
   verify the mirrored variant before it is published.
+- **Keypads that type keyboard keys** (Razer Tartarus): the joystick part of the file is only the game's
+  default preset. Set `"reads_keyboard": true` in the mapping and use `Key_*` codes (`Key_W`, `Key_LeftShift`):
+  the card then shows the keyboard commands, for the key layout set by the maker.
 - **Photos** must be usable: ask if you are unsure about the rights. No AI-generated images.
 
 The full in-app version of this guide is at `/admin/help`, linked from the editor.

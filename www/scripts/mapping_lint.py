@@ -18,7 +18,11 @@ _JOY_CODE = re.compile(
 # Looks like a joystick code but is not one: wrong case, space, missing part.
 _JOY_LOOKALIKE = re.compile(r'\s*(?:neg[_ ]|pos[_ ])?joy', re.IGNORECASE)
 
+# Codes of the keyboard, for a keypad that types keyboard keys (reads_keyboard).
+_KEY_CODE = re.compile(r'Key_[A-Za-z0-9_]+')
+
 EXAMPLES = 'Joy_1, Joy_XAxis, Joy_POV1Up'
+KEY_EXAMPLES = 'Key_W, Key_LeftShift'
 
 
 def _pair(value):
@@ -83,7 +87,12 @@ def lint_mapping(mapping):
             if not isinstance(joy, str):
                 add('error', f'"{name}" has an input code that is not text.', index)
                 continue
-            if _JOY_CODE.fullmatch(joy):
+            if mapping.get('reads_keyboard') is True:
+                if not _KEY_CODE.fullmatch(joy):
+                    add('error', f'"{name}": "{joy}" is not a keyboard key code, this keypad card reads '
+                                 f'the keyboard (expected e.g. {KEY_EXAMPLES}).', index)
+                    continue
+            elif _JOY_CODE.fullmatch(joy):
                 pass
             elif joy != joy.strip() or _JOY_LOOKALIKE.match(joy):
                 add('error', f'"{name}": "{joy}" is not a valid input code, it will never match a '
