@@ -117,18 +117,20 @@ def render_data_driven(physical_keys, modifiers, devices, config, public, stylin
         bound_ids = {key.split('::')[0].upper() for key in devices}
         if any(str(other).upper() in bound_ids for other in m.get('legacy_when_device_present') or []):
             continue
-        # A keypad that types keyboard keys (Razer Tartarus): its joystick
-        # bindings only tell that it is plugged in, the card shows the keyboard
-        # commands of the keys it sends. One card, whatever the index.
+        # A keypad that types keyboard keys (Razer Tartarus): the card shows the
+        # keyboard commands of the keys it sends. Its Joy_* rows, if any, hold its
+        # own joystick inputs (Tartarus Pro, analog keys). One card, whatever the index.
         keyboard = bool(m.get('reads_keyboard'))
-        if keyboard and (m['image'] in created or 'Keyboard::0' not in devices):
+        own_inputs = any(str(row.get('joy') or '').startswith(('Joy_', 'Neg_Joy_', 'Pos_Joy_'))
+                         for box in m.get('boxes', []) for row in box.get('rows', []))
+        if keyboard and (m['image'] in created or ('Keyboard::0' not in devices and not own_inputs)):
             handled.add(device_key)
             continue
         draw_idx = 0 if keyboard else idx
         try:
             createDataDrivenImage(m, config, public, physicalKeys=physical_keys,
                                   modifiers=modifiers, styling=styling,
-                                  imageDevices=['Keyboard'] if keyboard else [dev_id],
+                                  imageDevices=['Keyboard', dev_id] if keyboard else [dev_id],
                                   deviceIndex=draw_idx)
             created.append(m['image'] if draw_idx == 0 else f"{m['image']}-{draw_idx}")
             handled.add(device_key)

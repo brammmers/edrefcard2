@@ -87,13 +87,14 @@ def lint_mapping(mapping):
             if not isinstance(joy, str):
                 add('error', f'"{name}" has an input code that is not text.', index)
                 continue
-            if mapping.get('reads_keyboard') is True:
-                if not _KEY_CODE.fullmatch(joy):
-                    add('error', f'"{name}": "{joy}" is not a keyboard key code, this keypad card reads '
-                                 f'the keyboard (expected e.g. {KEY_EXAMPLES}).', index)
-                    continue
+            if mapping.get('reads_keyboard') is True and _KEY_CODE.fullmatch(joy):
+                pass  # a keypad shows the keys it types, beside its own inputs if it has some
             elif _JOY_CODE.fullmatch(joy):
                 pass
+            elif mapping.get('reads_keyboard') is True:
+                add('error', f'"{name}": "{joy}" is neither a keyboard key ({KEY_EXAMPLES}) '
+                             f'nor an input code ({EXAMPLES}).', index)
+                continue
             elif joy != joy.strip() or _JOY_LOOKALIKE.match(joy):
                 add('error', f'"{name}": "{joy}" is not a valid input code, it will never match a '
                              f'binding (expected e.g. {EXAMPLES}).', index)
