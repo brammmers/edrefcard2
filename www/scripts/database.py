@@ -321,22 +321,27 @@ def _uses_controllers(controllers):
         params.extend(sorted(values))
         return f"{expression} IN ({', '.join('?' * len(values))})"
 
+    def spaced(ids):   # some game files carry a space before the ID (TRIM doubles the time)
+        return {space + i for i in ids for space in ('', ' ')}
+
     plain = set().union(*(c.ids for c in controllers if not c.template and not c.unless))
     if plain:
-        parts.append(within(device, plain))
+        parts.append(within(device, spaced(plain)))
     for c in controllers:
         if c.unless:
-            parts.append(f"({within(device, c.ids)} AND config_id NOT IN "
-                         f"(SELECT config_id FROM config_devices WHERE {within(device, c.unless)}))")
+            parts.append(f"({within(device, spaced(c.ids))} AND config_id NOT IN "
+                         f"(SELECT config_id FROM config_devices WHERE {within(device, spaced(c.unless))}))")
     legacy = [c for c in controllers if c.template]
     if legacy:
         ids = set().union(*(c.ids for c in legacy))
         part = within('device_display_name', {c.template for c in legacy})
         if ids:
-            part += (f" OR (device_display_name IS NULL AND ({within(device, ids)}"
-                     f" OR {within('UPPER(device_key)', ids)}))")
+            # No name stored, or one that is no template of the site: the ID answers
+            known = set().union(*(c.templates for c in legacy))
+            part += (f" OR ((device_display_name IS NULL OR NOT {within('device_display_name', known)})"
+                     f" AND ({within(device, spaced(ids))} OR {within('UPPER(device_key)', spaced(ids))}))")
         taken = set().union(*(c.taken for c in legacy))
-        parts.append(f"(({part}) AND NOT {within(device, taken)})" if taken else f'({part})')
+        parts.append(f"(({part}) AND NOT {within(device, spaced(taken))})" if taken else f'({part})')
     if not parts:
         return '0', []
     return f"c.id IN (SELECT config_id FROM config_devices WHERE {' OR '.join(parts)})", params

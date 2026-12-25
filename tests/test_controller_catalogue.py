@@ -54,6 +54,14 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(self.names('WHStick::0=warthog|WHThrottle::0=warthog'), [NAMES['Warthog']])
         self.assertEqual(self.names('WHThrottle::0='), ['Thrustmaster HOTAS Warthog Throttle'])
 
+    def test_a_stored_name_that_is_no_template_gives_way_to_the_id(self):
+        self.assertEqual(self.names('334400D4::0=RIGHT VPC Stick ALPHA'), [NAMES['VPC-ALPHA-Right']])
+        self.assertEqual(self.names('334444B0::0=R-VPC Stick AEROMAX'), ['VIRPIL CDT-AEROMAX R Flightstick'])
+        self.assertEqual(self.names('WHStick::0=Joystick - HOTAS|WHThrottle::0=Throttle - HOTAS'), [NAMES['Warthog']])
+        self.assertEqual(self.names('ABCD1234::0=vJoy Device'), ['vJoy Device'])       # no controller for this ID
+        # a template of the site stays the answer, whatever the ID says
+        self.assertEqual(self.names('334400D4::0=t16000mfcs'), [NAMES['T16000MFCS']])
+
 
 class ListTests(unittest.TestCase):
     def setUp(self):
@@ -65,9 +73,13 @@ class ListTests(unittest.TestCase):
                 ('byname', 'Other', {'VIRPILRAeromax::1': None}),
                 ('bytitle', 'AeroMax travel', {'Keyboard::0': 'keyboard'}),
                 ('oldcard', 'Old', {'T16000MFCS::0': 't16000mfcs'}),
-                ('alias', 'Alpha later', {'334400D4::0': None}),
+                ('alias', 'Alpha later', {' 334400D4::0': None}),  # space seen in real files
                 ('fullset', 'Both', {'WHStick::0': 'warthog', 'WHThrottle::0': 'warthog'}),
-                ('halfset', 'Half', {'WHThrottle::0': 'warthog'})):
+                ('halfset', 'Half', {'WHThrottle::0': 'warthog'}),
+                ('product', 'Product name', {'334400D4::0': 'RIGHT VPC Stick', 'Keyboard::0': 'keyboard'}),
+                ('othertpl', 'Known template', {'334400D4::0': 't16000mfcs'}),
+                ('productset', 'Product names', {'WHStick::0': 'Stick - HOTAS', 'WHThrottle::0': 'Throttle - HOTAS'}),
+                ('nobody', 'Unknown', {'ABCD1234::0': 'vJoy Device'})):
             database.create_configuration(config_id=card, description=title, display_groups=['Ship'])
             with database.get_db() as conn:
                 conn.executemany('INSERT INTO config_devices (config_id, device_key, device_display_name) '
@@ -90,20 +102,29 @@ class ListTests(unittest.TestCase):
     def test_a_controller_name_finds_the_cards_that_store_its_id(self):
         self.assertEqual(self.search('aeromax'), {'byid', 'byname', 'bytitle'})
         self.assertEqual(self.search('virpil aeromax'), {'byid', 'byname'})
-        self.assertEqual(self.search('T.16000M'), {'oldcard'})
-        self.assertEqual(self.search('constellation alpha'), {'alias'})
+        self.assertEqual(self.search('T.16000M'), {'oldcard', 'othertpl'})
+        self.assertEqual(self.search('constellation alpha'), {'alias', 'product'})
         self.assertEqual(self.search('nothing such'), set())
 
     def test_the_filter_covers_photo_cards_and_aliases(self):
         self.assertEqual(self.filter('photo:334444B0'), {'byid', 'byname'})
-        self.assertEqual(self.filter('T16000MFCS', 'VPC-ALPHA-Right'), {'oldcard', 'alias'})
+        self.assertEqual(self.filter('T16000MFCS', 'VPC-ALPHA-Right'), {'oldcard', 'alias', 'product', 'othertpl'})
         self.assertEqual(self.filter('gone'), set())
-        self.assertEqual(len(database.list_configurations()[0]), 7)
+        self.assertEqual(len(database.list_configurations()[0]), 11)
 
     def test_half_of_a_set_and_the_full_set_are_told_apart(self):
-        self.assertEqual(self.filter('Warthog'), {'fullset'})
+        self.assertEqual(self.filter('Warthog'), {'fullset', 'productset'})
         self.assertEqual(self.filter('photo:WHThrottle'), {'halfset'})
-        self.assertEqual(self.filter('Warthog', 'photo:WHThrottle'), {'fullset', 'halfset'})
+        self.assertEqual(self.filter('Warthog', 'photo:WHThrottle'), {'fullset', 'halfset', 'productset'})
+
+    def test_a_name_that_is_no_template_does_not_hide_the_alias(self):
+        self.assertEqual(self.filter('VPC-ALPHA-Right'), {'alias', 'product'})
+        self.assertEqual(self.filter('T16000MFCS'), {'oldcard', 'othertpl'})
+        self.assertEqual(self.search('vjoy'), {'nobody'})                              # the stored text
+        with_nobody = [c.value for c in self.all if 'nobody' in self.filter(c.value)]
+        self.assertEqual(with_nobody, [])
+        counts = cc.count_cards(database.public_card_devices(), self.all)
+        self.assertEqual((counts['VPC-ALPHA-Right'], counts['T16000MFCS']), (2, 2))
 
     def test_the_counts_of_the_devices_page_are_the_cards_of_the_filter(self):
         with database.get_db() as conn:
@@ -120,6 +141,11 @@ class ListTests(unittest.TestCase):
             rows, _total = database.list_configurations(controllers=[controller])
             for row in rows:
                 self.assertIn(controller.name, cc.names_of(row['device_pairs'], lookup, TEMPLATES))
+        for row in database.list_configurations()[0]:
+            shown = set(cc.names_of(row['device_pairs'], lookup, TEMPLATES))
+            for controller in self.all:
+                if controller.name in shown:
+                    self.assertIn(row['id'], self.filter(controller.value), controller.value)
 
 
 if __name__ == '__main__':

@@ -19,12 +19,16 @@ class Controller:
 
     template: name stored with a card, for a legacy controller; taken: the IDs
     that photo cards took over from the templates. unless: for the photo card of
-    half of a set, the IDs of the other half (the legacy card draws both)."""
-    __slots__ = ('value', 'name', 'ids', 'template', 'taken', 'unless')
+    half of a set, the IDs of the other half (the legacy card draws both).
+    templates: every template name of the site. Any other name stored with a card
+    (the product name a game file gives, a template since removed) says nothing of
+    the controller: its hardware ID does."""
+    __slots__ = ('value', 'name', 'ids', 'template', 'taken', 'unless', 'templates')
 
-    def __init__(self, value, name, ids, template=None, taken=frozenset(), unless=frozenset()):
+    def __init__(self, value, name, ids, template=None, taken=frozenset(), unless=frozenset(),
+                 templates=frozenset()):
         self.value, self.name, self.ids, self.template = value, name, ids, template
-        self.taken, self.unless = taken, unless
+        self.taken, self.unless, self.templates = taken, unless, templates
 
 
 def catalogue(supported, legacy_name, mappings):
@@ -37,9 +41,10 @@ def catalogue(supported, legacy_name, mappings):
             photo.append(Controller(f"photo:{row.get('device_id')}", row['device_name'], ids,
                                     unless=_ids(mapping.get('legacy_when_device_present'))))
     taken = frozenset().union(*(c.ids for c in photo))
+    templates = frozenset(info.get('Template', key) for key, info in supported.items())
     legacy = [Controller(key, legacy_name(key),
                          {d for d in _ids(info.get('HandledDevices')) if d.split('::')[0] not in taken},
-                         info.get('Template', key), taken)
+                         info.get('Template', key), taken, templates=templates)
               for key, info in supported.items() if key != 'Keyboard']
     return sorted(photo + legacy, key=lambda c: c.name.lower())
 
@@ -66,6 +71,7 @@ def count_cards(rows, controllers):
         if c.template:
             by_template.setdefault(c.template, []).append(c)
     taken = frozenset().union(*(c.taken for c in controllers))
+    templates = frozenset().union(*(c.templates for c in controllers))
     for card, key, template in rows:
         cards.setdefault(card, []).append(((key or '').strip().upper(), template))
     for devices in cards.values():
@@ -75,7 +81,7 @@ def count_cards(rows, controllers):
             device = key.split('::')[0]
             if device in taken:
                 used.update(c.value for c in by_id[device] if not c.unless & present)
-            elif template:
+            elif template in templates:
                 used.update(c.value for c in by_template.get(template, ()))
             else:
                 used.update(c.value for c in by_id.get(device, []) + by_id.get(key, []))
@@ -87,8 +93,9 @@ def count_cards(rows, controllers):
 def names_of(device_pairs, lookup, templates, keyboard='Keyboard'):
     """Names of the controllers of one card, from its 'key=template' pairs, the
     keyboard last: its photo card, else the template stored with the card, else
-    the template its hardware ID belongs to now (alias added later). A device
-    the site does not know is left out."""
+    the template its hardware ID belongs to now (alias added later), else the
+    name stored with the card when it is no template. A device with neither is
+    left out."""
     pairs = [p.partition('=') for p in (device_pairs or '').split('|')]
     present = {key.split('::')[0].strip().upper() for key, _sep, _template in pairs}
     names, has_keyboard = set(), False
@@ -101,9 +108,12 @@ def names_of(device_pairs, lookup, templates, keyboard='Keyboard'):
             known = lookup.get(device) or lookup.get(key)
             if known and not known.template and not known.unless & present:
                 names.add(known.name)
+            elif template in templates:
+                names.add(templates[template])
+            elif known:
+                if known.template:
+                    names.add(known.name)
             elif template:
-                names.add(templates.get(template, template))
-            elif known and known.template:
-                names.add(known.name)
+                names.add(template)
     shown = sorted(names, key=str.lower)
     return shown + [keyboard] if has_keyboard else shown
