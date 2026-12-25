@@ -101,11 +101,12 @@ def _uploaded_xml():
     return xml, None
 
 
-def _controllers(xml, catalog):
-    """Controllers of the file, named when EDRefCard knows them."""
+def _controllers(xml, catalog, keypads):
+    """Controllers of the file, named when EDRefCard knows them. A keypad whose
+    bindings are only the game's default preset is left out (tr.keypads)."""
     names = {device: target['name'] for target in catalog for device, _ in target['ids']}
-    return [{'id': device, 'name': names.get(device), 'count': count}
-            for device, count in tr.controllers_in(xml)]
+    return [{'id': device, 'name': names.get(device) or keypads.get(device.upper()), 'count': count}
+            for device, count in tr.controllers_in(xml) if keypads.get(device.upper(), True)]
 
 
 def _result(xml, old, target, new_id):
@@ -151,7 +152,12 @@ def transpose():
     except Exception as e:
         logError(f'transpose: catalog unavailable: {e}\n')
         catalog = []
-    context = {'catalog': catalog, 'error': None, 'result': None, 'values': {},
+    try:
+        keypads = tr.keypads()
+    except Exception as e:
+        logError(f'transpose: keypads unavailable: {e}\n')
+        keypads = {}
+    context = {'catalog': catalog, 'keypads': keypads, 'error': None, 'result': None, 'values': {},
                'bindings_folder': BINDINGS_FOLDER,
                'ids_json': {t['ref']: t['ids'] for t in catalog}}
     run_id = (request.values.get('from') or '').strip()
@@ -159,7 +165,7 @@ def transpose():
     if run_id and xml is None:
         run_id = ''
     context['from_card'] = run_id
-    context['controllers'] = _controllers(xml, catalog) if xml else []
+    context['controllers'] = _controllers(xml, catalog, keypads) if xml else []
 
     if request.method == 'GET':
         return render_template('transpose.html', **context)
@@ -173,7 +179,7 @@ def transpose():
         if error:
             context['error'] = error
             return render_template('transpose.html', **context), 400
-        context['controllers'] = _controllers(xml, catalog)
+        context['controllers'] = _controllers(xml, catalog, keypads)
     target = next((t for t in catalog if t['ref'] == values['target']), None)
     present = {c['id'] for c in context['controllers']}
     if values['old'] not in present:

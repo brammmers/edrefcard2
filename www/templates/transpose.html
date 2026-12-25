@@ -169,6 +169,8 @@
     var idsNode = document.getElementById('transpose-ids');
     if (!idsNode) return;
     var ids = JSON.parse(idsNode.textContent);
+    // keypads that type keyboard keys: a name, or '' when their bindings are only the game's default preset
+    var keypads = {{ keypads|tojson }};
     var names = {};
     var targetSelect = document.getElementById('target');
     Object.keys(ids).forEach(function (ref) {
@@ -221,7 +223,9 @@
             while ((m = re.exec(text))) {
                 if (['Keyboard', 'Mouse', '{NoDevice}', ''].indexOf(m[2]) < 0) counts[m[2]] = (counts[m[2]] || 0) + 1;
             }
-            var devices = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+            var devices = Object.keys(counts).filter(function (id) {
+                return keypads[id.toUpperCase()] !== '';
+            }).sort(function (a, b) { return counts[b] - counts[a]; });
             old.innerHTML = '';
             if (!devices.length) {
                 var none = document.createElement('option');
@@ -234,7 +238,7 @@
             devices.forEach(function (id) {
                 var option = document.createElement('option');
                 option.value = id;
-                option.textContent = (names[id] || labels.unknown) + ' (' + id + ')';
+                option.textContent = (names[id] || keypads[id.toUpperCase()] || labels.unknown) + ' (' + id + ')';
                 old.appendChild(option);
             });
             old.disabled = false;

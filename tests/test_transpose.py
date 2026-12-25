@@ -2,12 +2,14 @@
 import io
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from flask import Blueprint, Flask
 
+from scripts import database
 from scripts import transpose as tr
 
 OLD, NEW = '11111111', '22222222'
@@ -160,6 +162,44 @@ class HelperTests(unittest.TestCase):
                          ['Button 12', 'RZ axis', 'X axis +', 'Hat 2 left', 'U axis', 'Key_A'])
 
 
+class KeypadTests(unittest.TestCase):
+    """Razer Tartarus: a keypad that types keyboard keys is not a controller to move to."""
+    ROWS = [{'id': i, 'device_id': ids[0], 'device_name': name,
+             'mapping_json': json.dumps({'device_ids': ids, 'reads_keyboard': keypad,
+                                         'boxes': [{'rows': [{'joy': key}]} for key in keys]})}
+            for i, name, ids, keypad, keys in (
+                (1, 'Photo stick', ['AAAA0001'], False, ['Joy_1']),
+                (2, 'Keypad', ['aaaa0002'], True, ['Key_W']),
+                (3, 'Analog keypad', ['AAAA0003'], True, ['Key_W', 'Joy_XAxis']))]
+
+    def test_only_a_keypad_with_its_own_joystick_inputs_has_a_name(self):
+        with patch('scripts.database.get_published_controller_mappings', return_value=self.ROWS):
+            self.assertEqual(tr.keypads(), {'AAAA0002': '', 'AAAA0003': 'Analog keypad'})
+
+    def test_keypads_are_not_in_the_catalog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = database.DB_PATH
+            try:
+                database.init_db(Path(tmp) / 'test.db')
+                with database.get_db() as conn:
+                    conn.execute('PRAGMA foreign_keys = OFF')
+                    conn.executemany('INSERT INTO config_devices (config_id, device_key) VALUES (?, ?)',
+                                     [(f'c{n}', f'{device}::0') for n in range(tr.MIN_CARDS)
+                                      for device in ('AAAA0001', 'aaaa0002', 'AAAA0003')])
+                with patch('scripts.database.get_published_controller_mappings', return_value=self.ROWS), \
+                     patch.dict(tr._CATALOG, {'data': None, 'at': 0}):
+                    self.assertEqual([t['ref'] for t in tr.catalog()], ['mapping:1'])
+            finally:
+                database.DB_PATH = saved
+
+    def test_the_file_lists_only_the_controllers_one_can_leave(self):
+        import transpose_page
+        xml = ('<Root><A><Primary Device="AAAA0002" Key="Joy_1" /></A><B><Primary Device="AAAA0003" Key="Joy_2" /></B>'
+               '<C><Primary Device="BBBB0001" Key="Joy_3" /></C></Root>')
+        found = transpose_page._controllers(xml, [], {'AAAA0002': '', 'AAAA0003': 'Analog keypad'})
+        self.assertEqual({c['id']: c['name'] for c in found}, {'AAAA0003': 'Analog keypad', 'BBBB0001': None})
+
+
 TEMPLATES = Path(__file__).resolve().parents[1] / 'www' / 'templates'
 CATALOG = [{'ref': 'legacy:NewStick', 'name': 'New Stick', 'cards': 120, 'ids': [[NEW, 100], ['22222223', 20]]},
            {'ref': 'mapping:7', 'name': 'Old Stick', 'cards': 50, 'ids': [[OLD, 50]]}]
@@ -192,6 +232,7 @@ def make_app():
 class PageTests(unittest.TestCase):
     def setUp(self):
         for target, value in (('scripts.transpose.catalog', CATALOG),
+                              ('scripts.transpose.keypads', {}),
                               ('scripts.transpose.stats', DATA)):
             p = patch(target, return_value=value)
             p.start()

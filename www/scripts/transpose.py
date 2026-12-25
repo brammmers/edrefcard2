@@ -93,6 +93,28 @@ _CATALOG = {'at': 0.0, 'data': None}
 _CATALOG_SECONDS = 3600
 
 
+def keypads():
+    """{hardware ID: name} of the keypads that type keyboard keys (reads_keyboard
+    cards, Razer Tartarus). None is offered as a new controller: which key sends
+    what is set by each player. The name is '' when the keypad has no joystick
+    input of its own: its bindings in a file are the game's default preset, not
+    a controller to leave."""
+    from . import database
+    found = {}
+    for row in database.get_published_controller_mappings():
+        try:
+            mapping = json.loads(row.get('mapping_json') or '{}')
+        except ValueError:
+            continue
+        if not mapping.get('reads_keyboard'):
+            continue
+        own = any('Joy_' in str(line.get('joy') or '')
+                  for box in mapping.get('boxes') or [] for line in box.get('rows') or [])
+        for device in mapping.get('device_ids') or [row['device_id']]:
+            found[str(device).upper()] = (row.get('device_name') or '') if own else ''
+    return found
+
+
 def catalog():
     """Controllers a player can move to: those with enough stored cards.
 
@@ -116,6 +138,8 @@ def catalog():
             mapping = json.loads(row.get('mapping_json') or '{}')
         except ValueError:
             mapping = {}
+        if mapping.get('reads_keyboard'):
+            continue  # see keypads()
         ids = {str(d) for d in mapping.get('device_ids') or [row['device_id']]}
         name = row.get('device_name') or mapping.get('title') or f'mapping {row["id"]}'
         targets[f'mapping:{row["id"]}'] = {'name': name, 'ids': ids}
