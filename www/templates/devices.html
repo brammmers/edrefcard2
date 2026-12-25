@@ -10,45 +10,34 @@
     </div>
 
     <div id="content">
-        {% if dd_devices %}
-        <p>{% trans %}<strong>Recently added</strong> (community-mapped on the new engine):{% endtrans %}</p>
-        <ul>
-            {% for device in dd_devices %}
-            <li>
+        {% macro controller(device) %}
+            <li{% if not device.count %} class="no-cards"{% endif %}>
+                {% if device.count %}
+                <a class="controller-cards" href="{{ url_for('web.list_configs', deviceFilter=device.filter) }}">{{ device.name }}</a>
+                {% else %}
                 <strong>{{ device.name }}</strong>
-                <a href="{{ url_for('web.list_configs', deviceFilter=device.filter) }}"
-                    title="{{ _('Search configurations using this device') }}" style="margin-left: 0.5rem; text-decoration: none;">
-                    🔍 <span class="badge"
-                        style="background-color: #eee; color: #333; padding: 2px 6px; border-radius: 4px; font-size: 0.8em;">{{
-                        device.count }}</span>
-                </a>
+                {% endif %}
+                <span class="card-count">{% trans count=device.count, total=device.count|number %}{{ total }} card{% pluralize %}{{ total }} cards{% endtrans %}</span>
                 <div class="supported-ids">
                     {{ _('Device IDs: %(ids)s', ids=device.handled_devices | join(', ')) }}
+                    {% if device.key %}
+                    · <a class="empty-card" href="{{ url_for('web.show_device', device_name=device.key) }}">{{ _('see the empty card') }}</a>
+                    {% endif %}
                 </div>
             </li>
-            {% endfor %}
+        {% endmacro %}
+
+        {% if dd_devices %}
+        <p>{% trans %}<strong>Recently added</strong> (community-mapped on the new engine):{% endtrans %}</p>
+        <ul class="controller-list">
+            {% for device in dd_devices %}{{ controller(device) }}{% endfor %}
         </ul>
         {% endif %}
 
         <p>{{ _('EDRefCard supports the following controllers and input devices:') }}</p>
 
-        <ul>
-            {% for device in devices %}
-            <li>
-                <a href="{{ url_for('web.show_device', device_name=device.name) }}">
-                    <strong>{{ device.get('label', device.name) }}</strong>
-                </a>
-                <a href="{{ url_for('web.list_configs', deviceFilter=device.name) }}"
-                    title="{{ _('Search configurations using this device') }}" style="margin-left: 0.5rem; text-decoration: none;">
-                    🔍 <span class="badge"
-                        style="background-color: #eee; color: #333; padding: 2px 6px; border-radius: 4px; font-size: 0.8em;">{{
-                        device.count }}</span>
-                </a>
-                <div class="supported-ids">
-                    {{ _('Device IDs: %(ids)s', ids=device.handled_devices | join(', ')) }}
-                </div>
-            </li>
-            {% endfor %}
+        <ul class="controller-list">
+            {% for device in devices %}{{ controller(device) }}{% endfor %}
         </ul>
 
         <p class="text-muted mt-2">

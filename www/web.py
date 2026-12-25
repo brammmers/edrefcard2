@@ -1220,54 +1220,33 @@ def show_binds(run_id):
 
 @web_bp.route('/devices')
 def list_devices():
-    """List all supported devices."""
-    from scripts.database import get_device_counts
+    """List all supported devices, each with the public cards that use it."""
+    from scripts import controller_catalogue as cc
+    from scripts.bindingsData import apply_legacy_device_aliases
+    mappings, counts = [], {}
     try:
-        from scripts.bindingsData import apply_legacy_device_aliases
         apply_legacy_device_aliases(database.list_legacy_device_aliases())
-    except Exception:
-        pass
-    try:
-        counts = get_device_counts(public_only=True)
-    except Exception:
-        counts = {}
-
-
-    devices = []
-    for name in sorted(supportedDevices.keys()):
-        template = supportedDevices[name].get('Template', name)
-        count = counts.get(template, counts.get(name, 0))
-        
-        devices.append({
-            'name': name,
-            'label': legacy_name(name),
-            'count': count,
-            'handled_devices': supportedDevices[name]['HandledDevices'],
-        })
-
-    # Community-mapped controllers (published data-driven mappings)
-    import json as _json
-    dd_devices = []
-    try:
-        for row in database.get_published_controller_mappings():
-            if row.get('status', 'published') != 'published':
-                continue
-            try:
-                ids = _json.loads(row['mapping_json']).get('device_ids') or [row['device_id']]
-            except Exception:
-                ids = [row['device_id']]
-            dd_devices.append({
-                'name': row['device_name'],
-                'handled_devices': ids,
-                'filter': f"photo:{row['device_id']}",
-                'count': database.count_configs_for_device_ids(ids),
-            })
-        dd_devices.sort(key=lambda d: d['name'].lower())
+        mappings = database.get_published_controller_mappings()
     except Exception as e:
-        logError(f'devices page: cannot load data-driven mappings: {e}\n')
+        logError(f'devices page: cannot load the photo cards: {e}\n')
+    controllers = cc.catalogue(supportedDevices, legacy_name, mappings)
+    try:
+        counts = cc.count_cards(database.public_card_devices(), controllers)
+    except Exception as e:
+        logError(f'devices page: cannot count the cards: {e}\n')
 
-    devices.sort(key=lambda d: d['label'].lower())
-    return render_template('devices.html', devices=devices, dd_devices=dd_devices)
+    # name, filter: value of the /list filter; key: legacy controller, whose
+    # empty card /device/<key> shows
+    devices = [{
+        'name': c.name,
+        'filter': c.value,
+        'key': c.value if c.template else None,
+        'count': counts.get(c.value, 0),
+        'handled_devices': supportedDevices[c.value]['HandledDevices'] if c.template else sorted(c.ids),
+    } for c in controllers]
+    return render_template('devices.html',
+                           devices=[d for d in devices if d['key']],
+                           dd_devices=[d for d in devices if not d['key']])
 
 @web_bp.route('/device/<device_name>')
 def show_device(device_name):

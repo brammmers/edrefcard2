@@ -614,28 +614,12 @@ def get_controller_cards(days, today=None):
     return total, [(row[0], row[1]) for row in pairs]
 
 
-def get_device_counts(public_only=False):
-    """Get count of configurations for each device type.
-    
-    Args:
-        public_only: If True, only count public configurations with descriptions.
-        
-    Returns:
-        Dictionary mapping device_display_name to count
-    """
-    where_clause = ""
-    if public_only:
-        where_clause = "WHERE c.is_public = 1 AND c.description != ''"
-        
+def public_card_devices():
+    """(card id, device key, stored template) of every public card."""
     with get_db() as conn:
-        rows = conn.execute(f"""
-            SELECT cd.device_display_name, COUNT(DISTINCT cd.config_id) as count
-            FROM config_devices cd
-            JOIN configurations c ON cd.config_id = c.id
-            {where_clause}
-            GROUP BY cd.device_display_name
-        """).fetchall()
-        return {r['device_display_name']: r['count'] for r in rows}
+        return [tuple(r) for r in conn.execute(
+            'SELECT cd.config_id, cd.device_key, cd.device_display_name FROM config_devices cd '
+            'JOIN configurations c ON c.id = cd.config_id WHERE c.is_public = 1')]
 
 
 def get_all_device_names():
@@ -1227,22 +1211,6 @@ def detach_legacy_device_alias(device_id, legacy_key, actor):
             raise ValueError(f'{device_id} is attached to {existing["legacy_key"]}, not {legacy_key}.')
         conn.execute('DELETE FROM legacy_device_aliases WHERE device_id = ?', (device_id,))
     log_mapping_action('detach-alias', actor, None, device_id, legacy_key)
-
-
-def count_configs_for_device_ids(device_ids):
-    """Count distinct configurations using any of these hardware IDs.
-
-    config_devices.device_key is '<ID>::<index>'; data-driven devices have no
-    display name there, so counting by key prefix is the reliable route.
-    """
-    if not device_ids:
-        return 0
-    with get_db() as conn:
-        clauses = " OR ".join("device_key LIKE ?" for _ in device_ids)
-        row = conn.execute(
-            f"SELECT COUNT(DISTINCT config_id) AS n FROM config_devices WHERE {clauses}",
-            [f"{did}::%" for did in device_ids]).fetchone()
-        return row['n'] if row else 0
 
 
 def list_recent_configs_for_device_ids(device_ids, limit=15):

@@ -56,6 +56,34 @@ def device_lookup(controllers):
     return {device: c for c in reversed(controllers) for device in c.ids}
 
 
+def count_cards(rows, controllers):
+    """{controller value: cards the filter of /list finds}, in one pass over the
+    (card id, device key, template) rows of the public cards."""
+    by_id, by_template, cards, found = {}, {}, {}, {c.value: 0 for c in controllers}
+    for c in controllers:
+        for device in c.ids:
+            by_id.setdefault(device, []).append(c)
+        if c.template:
+            by_template.setdefault(c.template, []).append(c)
+    taken = frozenset().union(*(c.taken for c in controllers))
+    for card, key, template in rows:
+        cards.setdefault(card, []).append(((key or '').strip().upper(), template))
+    for devices in cards.values():
+        present = {key.split('::')[0] for key, _template in devices}
+        used = set()
+        for key, template in devices:
+            device = key.split('::')[0]
+            if device in taken:
+                used.update(c.value for c in by_id[device] if not c.unless & present)
+            elif template:
+                used.update(c.value for c in by_template.get(template, ()))
+            else:
+                used.update(c.value for c in by_id.get(device, []) + by_id.get(key, []))
+        for value in used:
+            found[value] += 1
+    return found
+
+
 def names_of(device_pairs, lookup, templates, keyboard='Keyboard'):
     """Names of the controllers of one card, from its 'key=template' pairs, the
     keyboard last: its photo card, else the template stored with the card, else

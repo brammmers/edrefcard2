@@ -559,6 +559,55 @@ tr:hover td {
   transform: translateX(5px);
 }
 
+/* /devices: the whole block opens the cards of the controller */
+#content ul.controller-list li {
+  position: relative;
+}
+
+.controller-list .controller-cards {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.controller-list .controller-cards::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.controller-list li:hover .controller-cards {
+  color: var(--ed-orange);
+}
+
+.controller-list .controller-cards:focus-visible {
+  outline: none;
+}
+
+.controller-list .controller-cards:focus-visible::after {
+  outline: 2px solid var(--ed-orange);
+}
+
+.controller-list .card-count {
+  margin-left: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* above the link that covers the block */
+.controller-list .empty-card {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+#content ul.controller-list li.no-cards:hover {
+  background: rgba(0, 0, 0, 0.2);
+  transform: none;
+}
+
 div.supported-ids {
   font-size: 0.8rem;
   color: var(--text-muted);

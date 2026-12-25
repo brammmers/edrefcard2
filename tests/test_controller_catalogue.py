@@ -105,6 +105,15 @@ class ListTests(unittest.TestCase):
         self.assertEqual(self.filter('photo:WHThrottle'), {'halfset'})
         self.assertEqual(self.filter('Warthog', 'photo:WHThrottle'), {'fullset', 'halfset'})
 
+    def test_the_counts_of_the_devices_page_are_the_cards_of_the_filter(self):
+        with database.get_db() as conn:
+            conn.execute("UPDATE configurations SET is_public = 0 WHERE id = 'byname'")
+        counts = cc.count_cards(database.public_card_devices(), self.all)
+        self.assertEqual(counts['photo:334444B0'], 1)
+        for controller in self.all:
+            _rows, total = database.list_configurations(controllers=[controller])
+            self.assertEqual(counts[controller.value], total, controller.value)
+
     def test_the_names_shown_are_the_ones_found(self):
         lookup = cc.device_lookup(self.all)
         for controller in self.all:

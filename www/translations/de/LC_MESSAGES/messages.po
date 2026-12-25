@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:13+0100\n"
+"POT-Creation-Date: 2026-12-25 10:23+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -13,7 +13,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.16.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 msgid "Please choose what your message is about."
 msgstr "Bitte wähle, worum es geht."
@@ -525,15 +525,21 @@ msgstr "EDRefCard - Unterstützte Geräte"
 msgid "Supported Devices"
 msgstr "Unterstützte Geräte"
 
-msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
-msgstr "<strong>Neu hinzugefügt</strong> (von der Community mit der neuen Engine erfasst):"
-
-msgid "Search configurations using this device"
-msgstr "Konfigurationen mit diesem Gerät suchen"
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] "%(total)s Karte"
+msgstr[1] "%(total)s Karten"
 
 #, python-format
 msgid "Device IDs: %(ids)s"
 msgstr "Geräte-IDs: %(ids)s"
+
+msgid "see the empty card"
+msgstr "leere Karte ansehen"
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr "<strong>Neu hinzugefügt</strong> (von der Community mit der neuen Engine erfasst):"
 
 msgid "EDRefCard supports the following controllers and input devices:"
 msgstr "EDRefCard unterstützt die folgenden Controller und Eingabegeräte:"

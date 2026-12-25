@@ -459,14 +459,20 @@ msgstr ""
 msgid "Supported Devices"
 msgstr ""
 
-msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
-msgstr ""
-
-msgid "Search configurations using this device"
-msgstr ""
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "Device IDs: %(ids)s"
+msgstr ""
+
+msgid "see the empty card"
+msgstr ""
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
 msgstr ""
 
 msgid "EDRefCard supports the following controllers and input devices:"
