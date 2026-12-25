@@ -187,8 +187,8 @@ _render_build_stamp = None
 # Modules that never take part in drawing a card: editing them must not redraw
 # every card. Any other module counts, new ones included.
 _NOT_DRAWING = frozenset({
-    'binds_text.py', 'card_cache.py', 'card_search.py', 'command_popularity.py', 'home_cards.py',
-    'draw_lock.py', 'live_import.py', 'mapping_diff.py', 'mapping_lint.py', 'mapping_validation.py',
+    'binds_text.py', 'card_cache.py', 'card_search.py', 'command_popularity.py', 'controller_catalogue.py',
+    'home_cards.py', 'draw_lock.py', 'live_import.py', 'mapping_diff.py', 'mapping_lint.py', 'mapping_validation.py',
     'pdf_import.py', 'render_errors.py', 'scaffold.py', 'transpose.py', 'unknown_report.py',
 })
 
@@ -914,12 +914,17 @@ def list_configs():
     
     per_page = 20  # Number of items per page
 
-    # Resolve names to templates for database filtering
-    selected_templates = []
-    if device_filters:
-        for controller in device_filters:
-            device_info = supportedDevices.get(controller, {})
-            selected_templates.append(device_info.get('Template', controller))
+    # Controllers by the name the site gives them, photo cards and aliases included
+    from scripts import controller_catalogue as cc
+    from scripts.bindingsData import apply_legacy_device_aliases
+    mappings = []
+    try:
+        apply_legacy_device_aliases(database.list_legacy_device_aliases())
+        mappings = database.get_published_controller_mappings()
+    except Exception as e:
+        logError(f'list: cannot load the photo cards: {e}\n')
+    controllers = cc.catalogue(supportedDevices, legacy_name, mappings)
+    selected = [c for c in controllers if c.value in device_filters]
 
     # Retrieve configurations from database
     db_configs, total_configs = database.list_configurations(
@@ -927,16 +932,15 @@ def list_configs():
         per_page=per_page, 
         public_only=True,
         search=search_query if search_query else None,
-        device_filters=selected_templates if selected_templates else None
+        search_controllers=cc.matching(controllers, search_query),
+        controllers=selected if device_filters else None
     )
-    
+
+    lookup = cc.device_lookup(controllers)
+    templates = _home_device_names(mappings)
     configs = []
     for db_config in db_configs:
         config = dict(db_config)
-        
-        # Parse device names for display
-        device_names = config.get('device_names', '') or ''
-        controllers_list = [d.strip() for d in device_names.split(',') if d.strip()]
         
         # Format timestamp (US date format, no time)
         created_at = config.get('created_at', '')
@@ -950,18 +954,14 @@ def list_configs():
         configs.append({
             'url': url_for('web.show_binds', run_id=config['id'], _external=True),
             'description': config.get('description') or '',  # empty: "Untitled" in the template
-            'controllers': ', '.join(sorted(legacy_name(d) if d in supportedDevices else d
-                                            for d in controllers_list)),
+            'controllers': ', '.join(cc.names_of(config.get('device_pairs'), lookup, templates,
+                                                 keyboard=_('Keyboard'))),
             'date': date_str,
         })
     
-    controllers = sorted(supportedDevices.keys(), key=lambda k: legacy_name(k).lower())
-    selected_controllers = set(device_filters)
-    
     return render_template('list.html',
                            controllers=controllers,
-                           controller_names={k: legacy_name(k) for k in controllers},
-                           selected_controllers=selected_controllers,
+                           selected_controllers={c.value for c in selected},
                            items=configs,
                            total=total_configs,
                            page=page,
@@ -1259,6 +1259,7 @@ def list_devices():
             dd_devices.append({
                 'name': row['device_name'],
                 'handled_devices': ids,
+                'filter': f"photo:{row['device_id']}",
                 'count': database.count_configs_for_device_ids(ids),
             })
         dd_devices.sort(key=lambda d: d['name'].lower())

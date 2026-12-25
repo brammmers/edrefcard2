@@ -311,6 +311,37 @@ def get_configuration(config_id):
         return config
 
 
+def _uses_controllers(controllers):
+    """SQL condition (and its values) for the cards using one of these controllers
+    (controller_catalogue.Controller), the same way the page names them."""
+    device = "UPPER(substr(device_key, 1, instr(device_key || '::', '::') - 1))"
+    parts, params = [], []
+
+    def within(expression, values):
+        params.extend(sorted(values))
+        return f"{expression} IN ({', '.join('?' * len(values))})"
+
+    plain = set().union(*(c.ids for c in controllers if not c.template and not c.unless))
+    if plain:
+        parts.append(within(device, plain))
+    for c in controllers:
+        if c.unless:
+            parts.append(f"({within(device, c.ids)} AND config_id NOT IN "
+                         f"(SELECT config_id FROM config_devices WHERE {within(device, c.unless)}))")
+    legacy = [c for c in controllers if c.template]
+    if legacy:
+        ids = set().union(*(c.ids for c in legacy))
+        part = within('device_display_name', {c.template for c in legacy})
+        if ids:
+            part += (f" OR (device_display_name IS NULL AND ({within(device, ids)}"
+                     f" OR {within('UPPER(device_key)', ids)}))")
+        taken = set().union(*(c.taken for c in legacy))
+        parts.append(f"(({part}) AND NOT {within(device, taken)})" if taken else f'({part})')
+    if not parts:
+        return '0', []
+    return f"c.id IN (SELECT config_id FROM config_devices WHERE {' OR '.join(parts)})", params
+
+
 def list_configurations(page=1, per_page=50, public_only=True, search=None, device_filter=None, **kwargs):
     """List configurations with pagination.
     
@@ -320,7 +351,10 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
         public_only: Only show public configurations
         search: Search term for description
         device_filter: Filter by device name (LIKE)
-        **kwargs: Additional filters like device_filters (list of names for IN)
+        **kwargs: Additional filters like device_filters (list of names for IN),
+            search_controllers (controller_catalogue.Controller entries whose name
+            matches the search, found besides the text) and controllers (cards
+            using one of these, the filter of /list)
     
     Returns:
         Tuple of (list of configs, total count)
@@ -335,21 +369,28 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
     if search:
         # Search in description OR in device names (both display_name and device_key)
         # Using parameterized queries to prevent SQL injection
-        where_clauses.append("""(
+        named, named_params = _uses_controllers(kwargs.get('search_controllers') or [])
+        where_clauses.append(f"""(
             c.description LIKE ? 
             OR c.id IN (
                 SELECT config_id FROM config_devices 
                 WHERE device_display_name LIKE ? OR device_key LIKE ?
             )
+            OR {named}
         )""")
         search_pattern = f"%{search}%"
-        params.extend([search_pattern, search_pattern, search_pattern])
+        params.extend([search_pattern, search_pattern, search_pattern, *named_params])
     
     if device_filter:
         where_clauses.append("""
             c.id IN (SELECT config_id FROM config_devices WHERE device_display_name LIKE ?)
         """)
         params.append(f"%{device_filter}%")
+
+    if kwargs.get('controllers') is not None:  # an unknown controller finds nothing
+        used, used_params = _uses_controllers(kwargs['controllers'])
+        where_clauses.append(used)
+        params.extend(used_params)
 
     device_filters = kwargs.get('device_filters')
     if device_filters:
@@ -368,7 +409,9 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
         
         # Get page of results
         rows = conn.execute(f"""
-            SELECT c.*, GROUP_CONCAT(DISTINCT cd.device_display_name) as device_names
+            SELECT c.*, GROUP_CONCAT(DISTINCT cd.device_display_name) as device_names,
+                   GROUP_CONCAT(cd.device_key || '=' || IFNULL(cd.device_display_name, ''), '|')
+                       AS device_pairs
             FROM configurations c
             LEFT JOIN config_devices cd ON c.id = cd.config_id
             WHERE {where_sql}
