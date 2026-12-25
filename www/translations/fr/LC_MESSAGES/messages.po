@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:57+0100\n"
+"POT-Creation-Date: 2026-12-25 10:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -256,6 +256,9 @@ msgstr "Structure XML non valide"
 msgid "File validation failed"
 msgstr "La vérification du fichier a échoué"
 
+msgid "Keyboard"
+msgstr "Clavier"
+
 #, python-format
 msgid "Configuration \"%(ref)s\" invalid"
 msgstr "Configuration « %(ref)s » non valide"
@@ -359,7 +362,9 @@ msgid "Copy the path"
 msgstr "Copier le chemin"
 
 msgid "Now click the box to choose your file, paste the path into “File name” and press Enter."
-msgstr "Cliquez maintenant sur la zone de fichier, collez le chemin dans « Nom du fichier », puis appuyez sur Entrée."
+msgstr ""
+"Cliquez maintenant sur la zone de fichier, collez le chemin dans « Nom du fichier », puis appuyez"
+" sur Entrée."
 
 msgid "Language"
 msgstr "Langue"
@@ -531,21 +536,24 @@ msgstr "EDRefCard - Périphériques pris en charge"
 msgid "Supported Devices"
 msgstr "Périphériques pris en charge"
 
-msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
-msgstr "<strong>Ajoutés récemment</strong> (décrits par la communauté avec le nouveau moteur) :"
-
-msgid "Configurations using this device"
-msgstr "Configurations qui utilisent ce périphérique"
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] "%(total)s carte"
+msgstr[1] "%(total)s cartes"
 
 #, python-format
 msgid "Device IDs: %(ids)s"
 msgstr "Identifiants : %(ids)s"
 
+msgid "see the empty card"
+msgstr "voir la carte vide"
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr "<strong>Ajoutés récemment</strong> (décrits par la communauté avec le nouveau moteur) :"
+
 msgid "EDRefCard supports the following controllers and input devices:"
 msgstr "EDRefCard prend en charge les contrôleurs et périphériques suivants :"
-
-msgid "Search configurations using this device"
-msgstr "Chercher les configurations qui utilisent ce périphérique"
 
 #, python-format
 msgid "Don't see your device? <a href=\"%(forum)s\">Request support on the forums</a>."
@@ -697,9 +705,6 @@ msgstr "Par type"
 
 msgid "None"
 msgstr "Aucun"
-
-msgid "Keyboard"
-msgstr "Clavier"
 
 msgid "Text list"
 msgstr "Liste texte"
@@ -1022,13 +1027,13 @@ msgstr ""
 "transmission à des tiers."
 
 msgid ""
-"<strong>Storage:</strong> the message passes through the providers hosting this site and its "
-"mail server, then is only kept in the maintainers' mailboxes, run by an email provider. It is "
-"not stored in the website's database."
+"<strong>Storage:</strong> the message passes through the providers hosting this site and its mail"
+" server, then is only kept in the maintainers' mailboxes, run by an email provider. It is not "
+"stored in the website's database."
 msgstr ""
-"<strong>Conservation :</strong> le message passe par les prestataires qui hébergent le site et "
-"sa messagerie, puis il est seulement gardé dans les boîtes des responsables du site, gérées par "
-"un fournisseur de messagerie. Il n’est pas enregistré dans la base de données du site."
+"<strong>Conservation :</strong> le message passe par les prestataires qui hébergent le site et sa"
+" messagerie, puis il est seulement gardé dans les boîtes des responsables du site, gérées par un "
+"fournisseur de messagerie. Il n’est pas enregistré dans la base de données du site."
 
 msgid ""
 "<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR), and your consent for "

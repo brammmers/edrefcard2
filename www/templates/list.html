@@ -34,8 +34,8 @@
                     </label>
                     <select name="deviceFilter" id="deviceFilter" multiple size="5">
                         {% for controller in controllers %}
-                        <option value="{{ controller }}" {% if controller in selected_controllers %}selected{% endif %}>
-                            {{ controller_names.get(controller, controller) }}
+                        <option value="{{ controller.value }}" {% if controller.value in selected_controllers %}selected{% endif %}>
+                            {{ controller.name }}
                         </option>
                         {% endfor %}
                     </select>

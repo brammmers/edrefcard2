@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EDRefCard \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:57+0100\n"
+"POT-Creation-Date: 2026-12-25 10:23+0100\n"
 "PO-Revision-Date: 2026-11-29 10:43+0100\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -254,6 +254,9 @@ msgstr "Ungültige XML-Struktur erkannt"
 
 msgid "File validation failed"
 msgstr "Prüfung der Datei fehlgeschlagen"
+
+msgid "Keyboard"
+msgstr "Tastatur"
 
 #, python-format
 msgid "Configuration \"%(ref)s\" invalid"
@@ -522,21 +525,24 @@ msgstr "EDRefCard - Unterstützte Geräte"
 msgid "Supported Devices"
 msgstr "Unterstützte Geräte"
 
-msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
-msgstr "<strong>Neu hinzugefügt</strong> (von der Community mit der neuen Engine erfasst):"
-
-msgid "Configurations using this device"
-msgstr "Konfigurationen mit diesem Gerät"
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] "%(total)s Karte"
+msgstr[1] "%(total)s Karten"
 
 #, python-format
 msgid "Device IDs: %(ids)s"
 msgstr "Geräte-IDs: %(ids)s"
 
+msgid "see the empty card"
+msgstr "leere Karte ansehen"
+
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr "<strong>Neu hinzugefügt</strong> (von der Community mit der neuen Engine erfasst):"
+
 msgid "EDRefCard supports the following controllers and input devices:"
 msgstr "EDRefCard unterstützt die folgenden Controller und Eingabegeräte:"
-
-msgid "Search configurations using this device"
-msgstr "Konfigurationen mit diesem Gerät suchen"
 
 #, python-format
 msgid "Don't see your device? <a href=\"%(forum)s\">Request support on the forums</a>."
@@ -686,9 +692,6 @@ msgstr "Nach Art"
 
 msgid "None"
 msgstr "Keine"
-
-msgid "Keyboard"
-msgstr "Tastatur"
 
 msgid "Text list"
 msgstr "Textliste"
@@ -1006,14 +1009,13 @@ msgstr ""
 "Weitergabe an Dritte."
 
 msgid ""
-"<strong>Storage:</strong> the message passes through the providers hosting this site and its "
-"mail server, then is only kept in the maintainers' mailboxes, run by an email provider. It is "
-"not stored in the website's database."
+"<strong>Storage:</strong> the message passes through the providers hosting this site and its mail"
+" server, then is only kept in the maintainers' mailboxes, run by an email provider. It is not "
+"stored in the website's database."
 msgstr ""
 "<strong>Speicherung:</strong> Die Nachricht läuft über die Anbieter, die diese Website und ihren "
-"Mailserver hosten, und liegt danach nur in den Postfächern der Betreuer bei einem "
-"E-Mail-Anbieter. Sie wird "
-"nicht in der Datenbank der Website gespeichert."
+"Mailserver hosten, und liegt danach nur in den Postfächern der Betreuer bei einem E-Mail-"
+"Anbieter. Sie wird nicht in der Datenbank der Website gespeichert."
 
 msgid ""
 "<strong>Legal basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR), and your consent for "

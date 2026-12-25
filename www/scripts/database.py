@@ -311,6 +311,37 @@ def get_configuration(config_id):
         return config
 
 
+def _uses_controllers(controllers):
+    """SQL condition (and its values) for the cards using one of these controllers
+    (controller_catalogue.Controller), the same way the page names them."""
+    device = "UPPER(substr(device_key, 1, instr(device_key || '::', '::') - 1))"
+    parts, params = [], []
+
+    def within(expression, values):
+        params.extend(sorted(values))
+        return f"{expression} IN ({', '.join('?' * len(values))})"
+
+    plain = set().union(*(c.ids for c in controllers if not c.template and not c.unless))
+    if plain:
+        parts.append(within(device, plain))
+    for c in controllers:
+        if c.unless:
+            parts.append(f"({within(device, c.ids)} AND config_id NOT IN "
+                         f"(SELECT config_id FROM config_devices WHERE {within(device, c.unless)}))")
+    legacy = [c for c in controllers if c.template]
+    if legacy:
+        ids = set().union(*(c.ids for c in legacy))
+        part = within('device_display_name', {c.template for c in legacy})
+        if ids:
+            part += (f" OR (device_display_name IS NULL AND ({within(device, ids)}"
+                     f" OR {within('UPPER(device_key)', ids)}))")
+        taken = set().union(*(c.taken for c in legacy))
+        parts.append(f"(({part}) AND NOT {within(device, taken)})" if taken else f'({part})')
+    if not parts:
+        return '0', []
+    return f"c.id IN (SELECT config_id FROM config_devices WHERE {' OR '.join(parts)})", params
+
+
 def list_configurations(page=1, per_page=50, public_only=True, search=None, device_filter=None, **kwargs):
     """List configurations with pagination.
     
@@ -320,7 +351,10 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
         public_only: Only show public configurations
         search: Search term for description
         device_filter: Filter by device name (LIKE)
-        **kwargs: Additional filters like device_filters (list of names for IN)
+        **kwargs: Additional filters like device_filters (list of names for IN),
+            search_controllers (controller_catalogue.Controller entries whose name
+            matches the search, found besides the text) and controllers (cards
+            using one of these, the filter of /list)
     
     Returns:
         Tuple of (list of configs, total count)
@@ -335,21 +369,28 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
     if search:
         # Search in description OR in device names (both display_name and device_key)
         # Using parameterized queries to prevent SQL injection
-        where_clauses.append("""(
+        named, named_params = _uses_controllers(kwargs.get('search_controllers') or [])
+        where_clauses.append(f"""(
             c.description LIKE ? 
             OR c.id IN (
                 SELECT config_id FROM config_devices 
                 WHERE device_display_name LIKE ? OR device_key LIKE ?
             )
+            OR {named}
         )""")
         search_pattern = f"%{search}%"
-        params.extend([search_pattern, search_pattern, search_pattern])
+        params.extend([search_pattern, search_pattern, search_pattern, *named_params])
     
     if device_filter:
         where_clauses.append("""
             c.id IN (SELECT config_id FROM config_devices WHERE device_display_name LIKE ?)
         """)
         params.append(f"%{device_filter}%")
+
+    if kwargs.get('controllers') is not None:  # an unknown controller finds nothing
+        used, used_params = _uses_controllers(kwargs['controllers'])
+        where_clauses.append(used)
+        params.extend(used_params)
 
     device_filters = kwargs.get('device_filters')
     if device_filters:
@@ -368,7 +409,9 @@ def list_configurations(page=1, per_page=50, public_only=True, search=None, devi
         
         # Get page of results
         rows = conn.execute(f"""
-            SELECT c.*, GROUP_CONCAT(DISTINCT cd.device_display_name) as device_names
+            SELECT c.*, GROUP_CONCAT(DISTINCT cd.device_display_name) as device_names,
+                   GROUP_CONCAT(cd.device_key || '=' || IFNULL(cd.device_display_name, ''), '|')
+                       AS device_pairs
             FROM configurations c
             LEFT JOIN config_devices cd ON c.id = cd.config_id
             WHERE {where_sql}
@@ -571,28 +614,12 @@ def get_controller_cards(days, today=None):
     return total, [(row[0], row[1]) for row in pairs]
 
 
-def get_device_counts(public_only=False):
-    """Get count of configurations for each device type.
-    
-    Args:
-        public_only: If True, only count public configurations with descriptions.
-        
-    Returns:
-        Dictionary mapping device_display_name to count
-    """
-    where_clause = ""
-    if public_only:
-        where_clause = "WHERE c.is_public = 1 AND c.description != ''"
-        
+def public_card_devices():
+    """(card id, device key, stored template) of every public card."""
     with get_db() as conn:
-        rows = conn.execute(f"""
-            SELECT cd.device_display_name, COUNT(DISTINCT cd.config_id) as count
-            FROM config_devices cd
-            JOIN configurations c ON cd.config_id = c.id
-            {where_clause}
-            GROUP BY cd.device_display_name
-        """).fetchall()
-        return {r['device_display_name']: r['count'] for r in rows}
+        return [tuple(r) for r in conn.execute(
+            'SELECT cd.config_id, cd.device_key, cd.device_display_name FROM config_devices cd '
+            'JOIN configurations c ON c.id = cd.config_id WHERE c.is_public = 1')]
 
 
 def get_all_device_names():
@@ -1184,22 +1211,6 @@ def detach_legacy_device_alias(device_id, legacy_key, actor):
             raise ValueError(f'{device_id} is attached to {existing["legacy_key"]}, not {legacy_key}.')
         conn.execute('DELETE FROM legacy_device_aliases WHERE device_id = ?', (device_id,))
     log_mapping_action('detach-alias', actor, None, device_id, legacy_key)
-
-
-def count_configs_for_device_ids(device_ids):
-    """Count distinct configurations using any of these hardware IDs.
-
-    config_devices.device_key is '<ID>::<index>'; data-driven devices have no
-    display name there, so counting by key prefix is the reliable route.
-    """
-    if not device_ids:
-        return 0
-    with get_db() as conn:
-        clauses = " OR ".join("device_key LIKE ?" for _ in device_ids)
-        row = conn.execute(
-            f"SELECT COUNT(DISTINCT config_id) AS n FROM config_devices WHERE {clauses}",
-            [f"{did}::%" for did in device_ids]).fetchone()
-        return row['n'] if row else 0
 
 
 def list_recent_configs_for_device_ids(device_ids, limit=15):

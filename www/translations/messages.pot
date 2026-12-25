@@ -217,6 +217,9 @@ msgstr ""
 msgid "File validation failed"
 msgstr ""
 
+msgid "Keyboard"
+msgstr ""
+
 #, python-format
 msgid "Configuration \"%(ref)s\" invalid"
 msgstr ""
@@ -456,20 +459,23 @@ msgstr ""
 msgid "Supported Devices"
 msgstr ""
 
-msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
-msgstr ""
-
-msgid "Configurations using this device"
-msgstr ""
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "Device IDs: %(ids)s"
 msgstr ""
 
-msgid "EDRefCard supports the following controllers and input devices:"
+msgid "see the empty card"
 msgstr ""
 
-msgid "Search configurations using this device"
+msgid "<strong>Recently added</strong> (community-mapped on the new engine):"
+msgstr ""
+
+msgid "EDRefCard supports the following controllers and input devices:"
 msgstr ""
 
 #, python-format
@@ -617,9 +623,6 @@ msgid "By type"
 msgstr ""
 
 msgid "None"
-msgstr ""
-
-msgid "Keyboard"
 msgstr ""
 
 msgid "Text list"
@@ -897,9 +900,9 @@ msgid ""
 msgstr ""
 
 msgid ""
-"<strong>Storage:</strong> the message passes through the providers hosting this site and its "
-"mail server, then is only kept in the maintainers' mailboxes, run by an email provider. It is "
-"not stored in the website's database."
+"<strong>Storage:</strong> the message passes through the providers hosting this site and its mail"
+" server, then is only kept in the maintainers' mailboxes, run by an email provider. It is not "
+"stored in the website's database."
 msgstr ""
 
 msgid ""
