@@ -270,7 +270,9 @@ class TemplateSafetyTests(unittest.TestCase):
         rendered = self.env.get_template('admin/controllers.html').render(
             mappings=[{'id': 1, 'device_name': 'Published example', 'status': 'published'},
                       {'id': 2, 'device_name': 'Draft example', 'status': 'draft'}],
-            unknown=[{'device_id': 'UNKNOWN'}], legacy=[], audit=[], role='mapper')
+            unknown=[{'device_id': 'UNKNOWN'}], unknown_groups=[('Older, no match', [{'device_id': 'UNKNOWN'}])],
+            legacy=[], audit=[], role='mapper')
+        self.assertIn('Older, no match (1)', rendered)
         self.assertLess(rendered.index('Draft example'), rendered.index('Published example'))
         self.assertLess(rendered.index('Controller mappings'), rendered.index('id="unknown-devices"'))
         self.assertIn('<details class="card" id="unknown-devices">', rendered)

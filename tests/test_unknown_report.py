@@ -69,6 +69,22 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(ur.confidence(rejected, 165), 'possible')
         self.assertIsNone(ur.confidence({**strong, 'score': 0.4}, 38))
         self.assertIsNone(ur.confidence(None, 38))
+        # 334401F7 on 2026-12-28: a single axis proves nothing
+        self.assertIsNone(ur.confidence({'score': 0.9, 'buttons': None, 'other': 0.9, 'unmatched': 0.0}, 8, 1))
+
+    def test_groups_follow_the_report(self):
+        def entry(name, level=None, first_seen='2026-12-01 10:00:00'):
+            return {'device_id': name, 'first_seen': first_seen, 'match': {'confidence': level}}
+        devices = [entry('OLD'), entry('NEW', first_seen='2026-12-26 10:00:00'),
+                   entry('MAYBE', 'possible'), entry('SURE', 'strong')]
+        report = {'generated_at': '2026-12-28T08:30:13+00:00'}
+        self.assertEqual(ur.new_since(report), '2026-12-21 08:30:13')
+        self.assertEqual(ur.new_since({**report, 'previous_at': '2026-12-20T08:00:00+00:00'}),
+                         '2026-12-20 08:00:00')
+        self.assertIsNone(ur.new_since({}))
+        groups = ur.grouped(devices, ur.new_since(report))
+        self.assertEqual([[e['device_id'] for e in g] for g in groups],
+                         [['SURE'], ['MAYBE'], ['NEW'], ['OLD']])
 
 
 class ReportTests(unittest.TestCase):
@@ -137,6 +153,7 @@ class ReportTests(unittest.TestCase):
         ur.write({**ur.load(self.configs), 'generated_at': week_old}, self.configs)
         text = ur.run_weekly(self.configs, MONDAY_8, notifier, 'https://x/')
         self.assertIn('TFlightStickX', text)
+        self.assertEqual(ur.load(self.configs)['previous_at'], week_old)
         self.assertEqual(notifier.sent[0][0], 'Unknown controllers: weekly report')
         report = ur.load(self.configs)
         report['generated_at'] = MONDAY_8.isoformat()

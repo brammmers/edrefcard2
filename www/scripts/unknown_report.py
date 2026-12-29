@@ -30,7 +30,7 @@ import math
 import random
 import re
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import binds_text
@@ -44,6 +44,9 @@ REPORT_WEEKDAY, REPORT_HOUR = 0, 8
 SAMPLE = 120
 # Fewer cards than this for the unknown ID: the scores are only a hint.
 MIN_CARDS = 3
+# Fewer inputs than this: nothing is proposed. A single axis bound to the throttle matches
+# any controller (334401F7, one axis, was "likely" a WarBRD stick on 2026-12-28).
+MIN_INPUTS = 5
 # Discord limits an embed description to 4096 characters.
 MAX_LENGTH = 3800
 
@@ -130,12 +133,12 @@ def compare(prof_u, uses_u, prof_k):
             'unmatched': round(unmatched / total, 3)}
 
 
-def confidence(match, cards):
+def confidence(match, cards, inputs=MIN_INPUTS):
     """'strong', 'possible' or None.
 
     Thresholds from the 2026-12-12 review: attached variants scored buttons 0.65 / 0.80 and
     axes 0.89 / 0.85; 33448194, rejected (another button numbering), reaches buttons 0.60."""
-    if match is None or match['score'] < 0.45:
+    if match is None or match['score'] < 0.45 or inputs < MIN_INPUTS:
         return None
     parts_ok = all(match[p] is None or match[p] >= 0.62 for p in ('buttons', 'other'))
     if match['score'] >= 0.6 and parts_ok and match['unmatched'] <= 0.25 and cards >= MIN_CARDS:
@@ -221,7 +224,7 @@ def compute(configs_dir, seed=1):
                 if scores and (best is None or scores['score'] > best['score']):
                     best = {**scores, 'known_id': k, **known[k]}
             if best:
-                best['confidence'] = confidence(best, entry['cards'])
+                best['confidence'] = confidence(best, entry['cards'], entry['inputs'])
                 entry['match'] = best
         devices.append(entry)
     rank = {'strong': 0, 'possible': 1, None: 2}
@@ -262,13 +265,34 @@ def _line(entry, web_root):
     return head
 
 
+def new_since(data):
+    """Date (database format) after which an ID counts as new: the report before this one,
+    or a week before it when that date is not stored."""
+    if not data or not data.get('generated_at'):
+        return None
+    before = data.get('previous_at')
+    if not before:
+        before = (datetime.fromisoformat(data['generated_at']) - timedelta(days=7)).isoformat()
+    return before.replace('T', ' ')[:19]
+
+
+def grouped(devices, since=None):
+    """(strong, possible, new, others): the groups of the Discord report and of
+    /admin/controllers, so that both always show the same thing."""
+    groups = ([], [], [], [])
+    for entry in devices:
+        level = (entry.get('match') or {}).get('confidence')
+        if level:
+            groups[0 if level == 'strong' else 1].append(entry)
+        else:
+            groups[2 if since and str(entry.get('first_seen') or '') > since else 3].append(entry)
+    return groups
+
+
 def summary(data, web_root, since=None):
     """Discord text: likely aliases, then the IDs first seen since the previous report."""
     devices = data['devices']
-    strong = [e for e in devices if (e['match'] or {}).get('confidence') == 'strong']
-    possible = [e for e in devices if (e['match'] or {}).get('confidence') == 'possible']
-    new = [e for e in devices if since and e['first_seen'] > since
-           and not (e['match'] or {}).get('confidence')]
+    strong, possible, new, _others = grouped(devices, since)
     lines = [f'{len(devices)} unknown IDs pending. '
              f'[Review them]({web_root}admin/controllers#unknown-devices)']
     for title, group in (('Same hardware as a supported controller, likely', strong),
@@ -286,7 +310,9 @@ def summary(data, web_root, since=None):
 
 
 def refresh(configs_dir):
+    previous = load(configs_dir)
     data = compute(configs_dir)
+    data['previous_at'] = previous.get('generated_at') if previous else None
     write(data, configs_dir)
     return data
 

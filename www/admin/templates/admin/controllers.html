@@ -11,8 +11,7 @@
         flex-wrap: wrap;
     }
     #unknown-devices .attach-form select {
-        min-width: 260px;
-        max-width: 390px;
+        max-width: 190px;
         padding: 0.42rem 0.65rem;
         color: var(--text-primary);
         background: #101925;
@@ -41,10 +40,30 @@
     #unknown-devices .attach-form option[value^="legacy:"] {
         color: #a9c7ff;
     }
+    #unknown-devices th,
+    #unknown-devices td {
+        padding: 0.75rem 0.5rem;
+    }
+    #unknown-devices td code,
+    #unknown-devices td a[href^="/binds/"] {
+        overflow-wrap: anywhere;
+    }
+    #unknown-devices .last-seen {
+        white-space: nowrap;
+    }
+    #unknown-devices .actions {
+        flex-wrap: wrap;
+    }
+    #unknown-devices .group-row th {
+        color: var(--ed-orange);
+        font-size: 0.95rem;
+        padding-top: 1.5rem;
+        text-align: left;
+        text-transform: none;
+    }
     #unknown-devices .attach-key {
         color: var(--text-muted);
         font-size: 0.72rem;
-        white-space: nowrap;
     }
 </style>
 <div class="page-header">
@@ -82,8 +101,10 @@
                 <th>Actions</th>
             </tr>
         </thead>
+        {% for title, items in unknown_groups %}
         <tbody>
-            {% for u in unknown %}
+            <tr class="group-row"><th colspan="6" scope="rowgroup">{{ title }} ({{ items|length }})</th></tr>
+            {% for u in items %}
             <tr>
                 <td><code>{{ u.device_id }}</code>{% if u.get('vendor') %}<br><span class="attach-key">{{ u.vendor }}</span>{% endif %}</td>
                 <td class="usage-match">
@@ -107,7 +128,7 @@
                 </td>
                 <td>{{ u.sighting_count }}</td>
                 <td>{% if u.last_run_id %}<a href="/binds/{{ u.last_run_id }}" target="_blank" style="color:var(--ed-orange)">{{ u.last_run_id }}</a>{% endif %}</td>
-                <td>{{ u.last_seen }}</td>
+                <td class="last-seen" title="{{ u.last_seen }}">{{ (u.last_seen or '')|string|truncate(10, True, '') }}</td>
                 <td>
                     <div class="actions">
                         <a class="btn btn-primary btn-sm"
@@ -141,11 +162,24 @@
             </tr>
             {% endfor %}
         </tbody>
+        {% endfor %}
     </table>
     {% else %}
     <p style="color:var(--text-secondary)">No unknown devices pending. 🎉</p>
     {% endif %}
 </details>
+<script>
+    // The link of the Discord report (#unknown-devices) opens the folded list
+    function openUnknownDevices() {
+        const list = document.getElementById('unknown-devices');
+        if (location.hash === '#unknown-devices') {
+            list.open = true;
+            list.scrollIntoView();
+        }
+    }
+    openUnknownDevices();
+    window.addEventListener('hashchange', openUnknownDevices);
+</script>
 {% endmacro %}
 
 <div class="card">
