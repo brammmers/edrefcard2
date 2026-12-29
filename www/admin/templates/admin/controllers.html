@@ -11,8 +11,7 @@
         flex-wrap: wrap;
     }
     #unknown-devices .attach-form select {
-        min-width: 260px;
-        max-width: 390px;
+        max-width: 190px;
         padding: 0.42rem 0.65rem;
         color: var(--text-primary);
         background: #101925;
@@ -41,6 +40,20 @@
     #unknown-devices .attach-form option[value^="legacy:"] {
         color: #a9c7ff;
     }
+    #unknown-devices th,
+    #unknown-devices td {
+        padding: 0.75rem 0.5rem;
+    }
+    #unknown-devices td code,
+    #unknown-devices td a[href^="/binds/"] {
+        overflow-wrap: anywhere;
+    }
+    #unknown-devices .last-seen {
+        white-space: nowrap;
+    }
+    #unknown-devices .actions {
+        flex-wrap: wrap;
+    }
     #unknown-devices .group-row th {
         color: var(--ed-orange);
         font-size: 0.95rem;
@@ -51,7 +64,6 @@
     #unknown-devices .attach-key {
         color: var(--text-muted);
         font-size: 0.72rem;
-        white-space: nowrap;
     }
 </style>
 <div class="page-header">
@@ -116,7 +128,7 @@
                 </td>
                 <td>{{ u.sighting_count }}</td>
                 <td>{% if u.last_run_id %}<a href="/binds/{{ u.last_run_id }}" target="_blank" style="color:var(--ed-orange)">{{ u.last_run_id }}</a>{% endif %}</td>
-                <td>{{ u.last_seen }}</td>
+                <td class="last-seen" title="{{ u.last_seen }}">{{ (u.last_seen or '')|string|truncate(10, True, '') }}</td>
                 <td>
                     <div class="actions">
                         <a class="btn btn-primary btn-sm"
