@@ -1132,8 +1132,8 @@ def prune_card_use_days(before_day):
 def dismiss_unknown_device(device_id):
     """Remove a device from the unknown-sightings queue."""
     with get_db() as conn:
-        conn.execute("DELETE FROM unknown_device_sightings WHERE device_id = ?",
-                     (device_id,))
+        conn.execute("DELETE FROM unknown_device_sightings WHERE UPPER(device_id) = UPPER(?)",
+                     (device_id,))   # the attach form sends the ID in capitals
 
 
 def get_new_controller_dates():

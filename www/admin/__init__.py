@@ -1006,10 +1006,13 @@ def controllers():
             'lint': lint_summary(lint_mapping(m)),
         })
     _, role = current_user()
-    # One pass over the mappings, not one database read per unknown device
-    mapped_ids = {str(did).upper() for m in mappings for did in [m['device_id'], *m['device_ids']] if did}
+    # Same queue as the weekly report: neither the IDs of a mapping (drafts included) nor
+    # those of a legacy card or one of its aliases.
+    from scripts import unknown_report
+    supported_ids = {str(did).upper() for m in mappings for did in [m['device_id'], *m['device_ids']] if did}
+    supported_ids.update(unknown_report.known_devices())
     unknown = [u for u in database.list_unknown_devices()
-               if u['device_id'].upper() not in mapped_ids]
+               if u['device_id'].upper() not in supported_ids]
     # Legacy controllers: baked artwork + coords in bindingsData.py (read-only
     # here; migrating one to data-driven = create a mapping for its device IDs)
     from scripts.bindingsData import supportedDevices, apply_legacy_device_aliases
@@ -1050,7 +1053,6 @@ def controllers():
 
     # Usage comparison of the weekly report (scripts/unknown_report.py): the
     # supported controller of the same manufacturer each ID behaves like.
-    from scripts import unknown_report
     report = unknown_report.load(Config.configsPath()) or {}
     by_id = {entry['device_id']: entry for entry in report.get('devices', [])}
     for unknown_item in unknown:
@@ -1058,14 +1060,24 @@ def controllers():
         match = entry.get('match') or {}
         unknown_item['vendor'] = unknown_report.vendor(unknown_item['device_id'])
         unknown_item['report'] = entry
+        unknown_item['match'] = match
+        unknown_item['cards'] = entry.get('cards') or 0
         unknown_item['usage_match'] = match if match.get('confidence') else None
         ranked = [(name_clue_score(unknown_item.get('last_run_id'), target), target)
                   for target in legacy_targets]
         unknown_item['legacy_suggestions'] = [target for score, target in
                                               sorted(ranked, key=lambda item: (-item[0], item[1]['key']))
                                               if score > 0][:5]
+    # Groups and order of the Discord message: likely, possible, new, then all the others
+    unknown.sort(key=lambda item: (-item['cards'], -item['sighting_count'], item['device_id']))
+    titles = ('Same hardware as a supported controller, likely',
+              'Possibly the same hardware, check the inputs',
+              'New since the last report, no match', 'Older, no match')
+    unknown_groups = [(title, items) for title, items in
+                      zip(titles, unknown_report.grouped(unknown, unknown_report.new_since(report)),
+                          strict=True) if items]
     return render_template('admin/controllers.html', mappings=mappings,
-                           unknown=unknown, mappings_legacy=legacy_targets,
+                           unknown=unknown, unknown_groups=unknown_groups, mappings_legacy=legacy_targets,
                            legacy=legacy, role=role, report_date=report.get('generated_at'),
                            audit=database.list_mapping_audit(25))
 
