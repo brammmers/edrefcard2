@@ -4573,6 +4573,7 @@ hotasDetails = {
 # and only on the cards that bind one of them: a box baked into the image would stay
 # empty for everybody else. Positions are those of the frame; rows are 56 px high,
 # with the symbol (a glyph of renderer._drawGlyph, or 'L' / 'R') in a 60 px column.
+# 'stroke' (8 by default) and 'leader_ink' follow the lines of the template.
 extraBoxes = {
     # TFRP rudder pedals plugged into the back of the TWCS throttle, which reports
     # them as its own axes (Thrustmaster "TWCS - PC Generic Mapping": Slider 1 =
@@ -4590,12 +4591,13 @@ extraBoxes = {
     # WINCTRL's own drawing of the stick: the twist is Z, the mini-stick RX and RY. The
     # stick has no RZ axis, but the game's presets and some players put commands on it.
     '4098BC2A': [
-        {'x': 1300, 'y': 576, 'width': 740, 'leader': [(1670, 566), (1670, 576)],
+        {'x': 1300, 'y': 576, 'width': 740, 'stroke': 4,
+         'leader': [(1670, 562), (1670, 574)], 'leader_ink': '#B30000',
          'rows': [('Joy_RXAxis', 'axis_h'), ('Joy_RYAxis', 'axis_v')]},
-        {'title': 'RZ', 'x': 1080, 'y': 1850, 'width': 480, 'rows': [('Joy_RZAxis', 'axis_rot')]},
+        {'title': 'RZ', 'x': 1080, 'y': 1850, 'width': 480, 'stroke': 4, 'rows': [('Joy_RZAxis', 'axis_rot')]},
     ],
     '4098BC29': [
-        {'title': 'RZ', 'x': 120, 'y': 2040, 'width': 520, 'rows': [('Joy_RZAxis', 'axis_rot')]},
+        {'title': 'RZ', 'x': 120, 'y': 2040, 'width': 520, 'stroke': 4, 'rows': [('Joy_RZAxis', 'axis_rot')]},
     ],
 }
 for _device, _boxes in extraBoxes.items():
