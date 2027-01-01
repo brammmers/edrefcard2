@@ -924,7 +924,8 @@ def list_configs():
     except Exception as e:
         logError(f'list: cannot load the photo cards: {e}\n')
     controllers = cc.catalogue(supportedDevices, legacy_name, mappings)
-    selected = [c for c in controllers if c.value in device_filters]
+    wanted = cc.replaced_by(supportedDevices, controllers, device_filters)
+    selected = [c for c in controllers if c.value in wanted]
 
     # Retrieve configurations from database
     db_configs, total_configs = database.list_configurations(
