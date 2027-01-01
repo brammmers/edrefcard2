@@ -4446,8 +4446,8 @@ hotasDetails = {
                        
     },
     
-    '4098BC2A': { # Wingwin Ursa Minor Fighter (Right)
-        'displayName': 'Wingwin Ursa Minor Fighter (Right)',
+    '4098BC2A': { # Winwing Ursa Minor Fighter (Right)
+        'displayName': 'Winwing Ursa Minor Fighter (Right)',
         'Joy_1': {'Type': 'Digital', 'x': 644, 'y': 1205, 'width': 400, 'height': 80},
         'Joy_2': {'Type': 'Digital', 'x': 1044, 'y': 1205, 'width': 400, 'height': 80},
         'Joy_3': {'Type': 'Digital', 'x': 644, 'y': 1285, 'width': 400, 'height': 80},
@@ -4463,7 +4463,6 @@ hotasDetails = {
         'Joy_13': {'Type': 'Digital', 'x': 3284, 'y': 1408, 'width': 400, 'height': 80},
         'Joy_14': {'Type': 'Digital', 'x': 3284, 'y': 1485, 'width': 400, 'height': 80},
         'Joy_15': {'Type': 'Digital', 'x': 2000, 'y': 2030, 'width': 400, 'height': 80},  #Not sure
-        'Joy_16': {'Type': 'Digital', 'x': 2884, 'y': 1190 , 'width': 400, 'height': 80},  #Not sure
         'Joy_17': {'Type': 'Digital', 'x': 2400, 'y': 2030, 'width': 400, 'height': 80},  #Not sure
         'Joy_18': {'Type': 'Digital', 'x': 2600, 'y': 2030, 'width': 400, 'height': 80},  #Not sure
         'Joy_19': {'Type': 'Digital', 'x': 2800, 'y': 2030, 'width': 400, 'height': 80},  #Not sure
@@ -4501,15 +4500,13 @@ hotasDetails = {
         'Joy_POV1Right': {'Type': 'Digital', 'x': 124, 'y': 487, 'width': 400, 'height': 80}, # PoV right
         'Joy_POV1Down': {'Type': 'Digital', 'x': 124, 'y': 567, 'width': 400, 'height': 80}, # PoV down
         'Joy_POV1Left': {'Type': 'Digital', 'x': 124, 'y': 647, 'width': 400, 'height': 80}, # PoV left
-        'Joy_XAxis': {'Type': 'Analogue', 'x': 524, 'y': 2040, 'width': 400, 'height': 80},
-        'Joy_YAxis': {'Type': 'Analogue', 'x': 84, 'y': 2040, 'width': 400, 'height': 80},
-        'Joy_RZAxis': {'Type': 'Analogue', 'x': 974, 'y': 2040, 'width': 400, 'height': 80},
+        'Joy_XAxis': {'Type': 'Analogue', 'x': 84, 'y': 2040, 'width': 400, 'height': 80},
+        'Joy_YAxis': {'Type': 'Analogue', 'x': 524, 'y': 2040, 'width': 400, 'height': 80},
+        'Joy_ZAxis': {'Type': 'Analogue', 'x': 974, 'y': 2040, 'width': 400, 'height': 80}, # Twist
         'Joy_UAxis': {'Type': 'Analogue', 'x': 644, 'y': 1732, 'width': 400, 'height': 80}, # Slider?
-        'Joy_RXAxis': {'Type': 'Analogue', 'x': 124, 'y': 835, 'width': 400, 'height': 80}, # Pov Axis up/down
-        'Joy_RYAxis': {'Type': 'Analogue', 'x': 124, 'y': 915, 'width': 400, 'height': 80}, # Pov Axis left/right
     },
-    '4098BC29': { # Wingwin Ursa Minor Fighter (Left)
-        'displayName': 'Wingwin Ursa Minor Fighter (Left)',
+    '4098BC29': { # Winwing Ursa Minor Fighter (Left)
+        'displayName': 'Winwing Ursa Minor Fighter (Left)',
         'Joy_1': {'Type': 'Digital', 'x': 367, 'y': 1398, 'width': 400, 'height': 80},
         'Joy_2': {'Type': 'Digital', 'x': 767, 'y': 1398, 'width': 400, 'height': 80},
         'Joy_3': {'Type': 'Digital', 'x': 367, 'y': 1478, 'width': 400, 'height': 80},
@@ -4565,10 +4562,10 @@ hotasDetails = {
         'Joy_POV1Left': {'Type': 'Digital', 'x': 3947, 'y': 613, 'width': 400, 'height': 80}, # PoV left
         'Joy_YAxis': {'Type': 'Analogue', 'x': 3467, 'y': 2013, 'width': 400, 'height': 80},
         'Joy_XAxis': {'Type': 'Analogue', 'x': 3957, 'y': 2013, 'width': 400, 'height': 80},
-        'Joy_RZAxis': {'Type': 'Analogue', 'x': 2977, 'y': 2013, 'width': 400, 'height': 80},
+        'Joy_ZAxis': {'Type': 'Analogue', 'x': 2977, 'y': 2013, 'width': 400, 'height': 80}, # Twist
         'Joy_UAxis': {'Type': 'Analogue', 'x': 2987, 'y': 1735, 'width': 400, 'height': 80}, # Slider?
-        'Joy_RXAxis': {'Type': 'Analogue', 'x': 3547, 'y': 801, 'width': 400, 'height': 80}, # Pov Axis up/down
-        'Joy_RYAxis': {'Type': 'Analogue', 'x': 3547, 'y': 881, 'width': 400, 'height': 80}, # Pov Axis left/right
+        'Joy_RXAxis': {'Type': 'Analogue', 'x': 3624, 'y': 801, 'width': 322, 'height': 80}, # Mini-stick left/right
+        'Joy_RYAxis': {'Type': 'Analogue', 'x': 3624, 'y': 881, 'width': 322, 'height': 80}, # Mini-stick up/down
     },
 }
 
@@ -4576,6 +4573,7 @@ hotasDetails = {
 # and only on the cards that bind one of them: a box baked into the image would stay
 # empty for everybody else. Positions are those of the frame; rows are 56 px high,
 # with the symbol (a glyph of renderer._drawGlyph, or 'L' / 'R') in a 60 px column.
+# 'stroke' (8 by default) and 'leader_ink' follow the lines of the template.
 extraBoxes = {
     # TFRP rudder pedals plugged into the back of the TWCS throttle, which reports
     # them as its own axes (Thrustmaster "TWCS - PC Generic Mapping": Slider 1 =
@@ -4589,6 +4587,17 @@ extraBoxes = {
     'ThrustMasterWarthogThrottle': [
         {'x': 40, 'y': 308, 'width': 380, 'leader': [(360, 380), (560, 480)],
          'rows': [('Joy_RZAxis', 'axis_v')]},
+    ],
+    # WINCTRL's own drawing of the stick: the twist is Z, the mini-stick RX and RY. The
+    # stick has no RZ axis, but the game's presets and some players put commands on it.
+    '4098BC2A': [
+        {'x': 1300, 'y': 576, 'width': 740, 'stroke': 4,
+         'leader': [(1670, 562), (1670, 574)], 'leader_ink': '#B30000',
+         'rows': [('Joy_RXAxis', 'axis_h'), ('Joy_RYAxis', 'axis_v')]},
+        {'title': 'RZ', 'x': 1080, 'y': 1850, 'width': 480, 'stroke': 4, 'rows': [('Joy_RZAxis', 'axis_rot')]},
+    ],
+    '4098BC29': [
+        {'title': 'RZ', 'x': 120, 'y': 2040, 'width': 520, 'stroke': 4, 'rows': [('Joy_RZAxis', 'axis_rot')]},
     ],
 }
 for _device, _boxes in extraBoxes.items():

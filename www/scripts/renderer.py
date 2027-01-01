@@ -1429,19 +1429,22 @@ def _drawExtraBox(context, box):
     then written in it like in any other box."""
     x, y, width, rows = box['x'], box['y'], box['width'], box['rows']
     height = 16 + 56 * len(rows)
+    stroke = box.get('stroke', 8)
     context.push()
-    context.stroke_color = Color('Black')
+    context.stroke_color = Color(box.get('leader_ink', 'Black'))
     context.stroke_width = 8
     context.stroke_line_cap = 'round'
     if box.get('leader'):
         context.line(*box['leader'])
+    context.stroke_color = Color('Black')
+    context.stroke_width = stroke
     context.fill_color = Color('White')
     context.rectangle(left=x, top=y, width=width, height=height)
     context.stroke_width = 2
     context.stroke_color = Color('#9A9A9A')
     for row in range(1, len(rows)):
         context.line((x + 4, y + 8 + 56 * row), (x + width - 4, y + 8 + 56 * row))
-    context.stroke_width = 8
+    context.stroke_width = stroke
     context.stroke_color = Color('Black')
     context.line((x + 60, y), (x + 60, y + height))
     context.stroke_width = 0
