@@ -39,6 +39,19 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual([c.value for c in self.all],
                          ['Warthog', 'photo:WHThrottle', 'T16000MFCS', 'photo:334444B0', 'VPC-ALPHA-Right'])
 
+    def test_a_template_with_a_photo_card_for_every_id_is_left_out(self):
+        both = MAPPINGS + [mapping('VIRPIL ALPHA R', '33444130'), mapping('VIRPIL ALPHA R (old)', '334400D4')]
+        self.assertIn('VPC-ALPHA-Right', [c.value for c in cc.catalogue(SUPPORTED, NAMES.get, both[:-1])])
+        every = cc.catalogue(SUPPORTED, NAMES.get, both)
+        self.assertNotIn('VPC-ALPHA-Right', [c.value for c in every])
+        # the links to its filter show the cards that replaced it, the others are unchanged
+        self.assertEqual(cc.replaced_by(SUPPORTED, every, ['VPC-ALPHA-Right', 'Warthog', 'photo:334444B0', 'nope']),
+                         {'photo:33444130', 'photo:334400D4', 'Warthog', 'photo:334444B0', 'nope'})
+        # the card of half a set does not replace the template of the full set
+        halves = [mapping('Throttle', 'WHThrottle', legacy_when_device_present=['WHStick']),
+                  mapping('Stick', 'WHStick', legacy_when_device_present=['WHThrottle'])]
+        self.assertIn('Warthog', [c.value for c in cc.catalogue(SUPPORTED, NAMES.get, halves)])
+
     def test_a_search_matches_every_word_of_a_name(self):
         self.assertEqual([c.value for c in cc.matching(self.all, 'aeromax virpil')], ['photo:334444B0'])
         self.assertEqual(cc.matching(self.all, 'aeromax thrustmaster'), [])

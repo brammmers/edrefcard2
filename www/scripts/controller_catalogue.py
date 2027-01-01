@@ -33,7 +33,9 @@ class Controller:
 
 def catalogue(supported, legacy_name, mappings):
     """Every controller of the site, by name. A hardware ID with a published
-    photo card belongs to that card, even if a legacy template lists it too."""
+    photo card belongs to that card, even if a legacy template lists it too. A
+    template whose every ID has one is left out: no card is drawn with it any more
+    (see replaced_by)."""
     photo = []
     for row, mapping in _documents(mappings):
         ids = _ids(mapping.get('device_ids') or [row.get('device_id')])
@@ -45,8 +47,28 @@ def catalogue(supported, legacy_name, mappings):
     legacy = [Controller(key, legacy_name(key),
                          {d for d in _ids(info.get('HandledDevices')) if d.split('::')[0] not in taken},
                          info.get('Template', key), taken, templates=templates)
-              for key, info in supported.items() if key != 'Keyboard']
+              for key, info in supported.items()
+              if key != 'Keyboard' and not _replacement(info, photo)]
     return sorted(photo + legacy, key=lambda c: c.name.lower())
+
+
+def _replacement(info, photo):
+    """The photo cards drawn instead of a template, or [] while it still draws something
+    (an ID without photo card, or the full set of a card made for half of it)."""
+    ids = {d.split('::')[0] for d in _ids(info.get('HandledDevices'))}
+    cards = [c for c in photo if c.ids & ids and not c.unless]
+    return cards if ids and ids <= frozenset().union(*(c.ids for c in cards)) else []
+
+
+def replaced_by(supported, controllers, values):
+    """The filter values of an old link, those of the templates left out of the catalogue
+    turned into the photo cards drawn instead."""
+    photo = [c for c in controllers if not c.template]
+    wanted = set()
+    for value in values or []:
+        cards = _replacement(supported[value], photo) if value in supported else []
+        wanted.update([c.value for c in cards] or [value])
+    return wanted
 
 
 def matching(controllers, text):
